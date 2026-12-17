@@ -1,10 +1,12 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { destroySession } from '../functions/sessions.ts';
 import { PENDING_MS, pendingCookie, pendingUser, useCode } from '../functions/two-factor.ts';
+import { sendVerification, verifyEmail } from '../functions/verification.ts';
 import { createGuest, getUser, googleSignIn, login, register, requestReset, resetPassword, type User } from '../functions/users.ts';
 import { safeEqual, token } from '../libs/crypto.ts';
 import { AppError, notFound } from '../libs/errors.ts';
 import { failureLimiter } from '../libs/limiter.ts';
+import { verifyIdToken } from '../libs/google.ts';
 import { sendMail } from '../libs/mail.ts';
 import { body, cookieOptions, query, safeNext, signIn, tight, type Body, type Ctx } from '../libs/web.ts';
 
@@ -60,7 +62,7 @@ export default function authRoutes(app: FastifyInstance, ctx: Ctx) {
     const identity = (b.identity ?? '').trim();
     const key = identity.toLowerCase();
     if (config.rateLimit) failures.check(key);
-    let user;
+    let user: User;
     try {
       user = await login(db, identity, b.password ?? '');
     } catch (error) {
@@ -74,6 +76,7 @@ export default function authRoutes(app: FastifyInstance, ctx: Ctx) {
   app.get('/register', (req, reply) => reply.page('pages/register', { title: 'Create account', values: {}, next: query(req).next }));
   app.post('/register', tight(5, '10 minutes'), (req, reply) => form(req, reply, 'pages/register', 'Create account', async (b) => {
     const id = await register(db, (b.username ?? '').trim(), (b.email ?? '').trim(), b.password ?? '', req.user);
+    await sendVerification(db, config, (await getUser(db, id))!);
     await signIn(ctx, req, reply, id);
     return reply.redirect(safeNext(b.next), 303);
   }));
@@ -87,6 +90,16 @@ export default function authRoutes(app: FastifyInstance, ctx: Ctx) {
     if (req.sid) await destroySession(db, req.sid);
     reply.clearCookie('bh_s', { path: '/' });
     return reply.redirect('/', 303);
+  });
+
+  app.get('/verify-email', tight(20, '10 minutes'), async (req, reply) => {
+    try {
+      await verifyEmail(db, query(req).token ?? '');
+    } catch (error) {
+      if (!(error instanceof AppError)) throw error;
+      return reply.page('pages/error', { title: 'Email not confirmed', message: error.message, status: error.status }, error.status);
+    }
+    return reply.redirect(req.user ? '/portal/settings?verified=1' : '/login', 303);
   });
 
   app.get('/forgot', (_req, reply) => reply.page('pages/forgot', { title: 'Reset password', values: {} }));
@@ -134,12 +147,7 @@ export default function authRoutes(app: FastifyInstance, ctx: Ctx) {
     });
     const { id_token } = (await response.json()) as { id_token?: string };
     if (!response.ok || !id_token) throw new AppError('Google sign-in failed.');
-    // The token came straight from Google over TLS, which OpenID Connect accepts in place of a signature check.
-    const claims = JSON.parse(Buffer.from(id_token.split('.')[1], 'base64url').toString());
-    if (claims.aud !== config.google.clientId || !/^(https:\/\/)?accounts\.google\.com$/.test(claims.iss)
-      || claims.exp * 1000 < Date.now() || claims.email_verified !== true) {
-      throw new AppError('Google sign-in failed.');
-    }
+    const claims = await verifyIdToken(id_token, config.google.clientId);
     const userId = await googleSignIn(db, String(claims.sub), String(claims.email), req.user);
     return finish(req, reply, (await getUser(db, userId))!, '/portal');
   });

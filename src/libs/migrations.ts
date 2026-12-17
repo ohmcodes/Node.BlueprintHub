@@ -215,4 +215,15 @@ export const migrations: string[] = [
   `,
   // Default values the author typed for variables, as JSON of name to text: a paste does not carry them.
   "ALTER TABLE blueprints ADD COLUMN variable_defaults TEXT NOT NULL DEFAULT '{}'",
+  // Proof that an account's email reaches its owner. Google addresses arrive verified.
+  `
+  ALTER TABLE users ADD COLUMN email_verified_at INTEGER;
+  UPDATE users SET email_verified_at = created_at WHERE id IN (SELECT user_id FROM identities WHERE provider = 'google');
+  CREATE TABLE email_verifications (
+    id TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    email TEXT NOT NULL,
+    expires_at INTEGER NOT NULL
+  );
+  `,
 ];

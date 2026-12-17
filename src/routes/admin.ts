@@ -135,7 +135,7 @@ export default function adminRoutes(app: FastifyInstance, ctx: Ctx) {
       if (!(await listBackups(config)).some((x) => x.name === b.name)) throw notFound();
       if (!await verifyPassword(b.password ?? '', req.user!.password_hash)) return failed('Wrong password.', 403);
       if (b.confirm !== '1') return failed('Tick the box to confirm the restore.', 400);
-      let kept;
+      let kept: string;
       try {
         kept = await restoreBackup(db, config, b.name!);
       } catch (error) {

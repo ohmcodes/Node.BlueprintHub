@@ -14,9 +14,11 @@
     localStorage.setItem('bh-theme', JSON.stringify(theme));
   }
 
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
   let timer;
   window.bhTheme = {
     get: () => ({ ...theme }),
+    /** @param {Partial<BhTheme>} change */
     set(change) {
       Object.assign(theme, change);
       apply();
@@ -26,7 +28,7 @@
       timer = setTimeout(() => fetch('/portal/theme', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ ...theme, _csrf: document.querySelector('meta[name=csrf]').content }),
+        body: new URLSearchParams({ ...theme, _csrf: document.querySelector('meta[name=csrf]')?.getAttribute('content') ?? '' }),
       }), 400);
     },
   };

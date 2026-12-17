@@ -12,7 +12,7 @@
     <li>View counts are a number per blueprint. They do not record who looked.</li>
   </ul>
   <h2>Why</h2>
-  <p>To run your account, show what you post to the people you choose, send password reset mail, answer your messages, and stop abuse. We do not sell your data, show advertising or use analytics.</p>
+  <p>To run your account, show what you post to the people you choose, send password reset and email confirmation mail, answer your messages, and stop abuse. We do not sell your data, show advertising or use analytics.</p>
   <h2>Who can see it</h2>
   <ul>
     <li>Your username, bio, avatar, comments, star counts and public collections are visible to others. Your email is not shown to other users.</li>
@@ -26,7 +26,7 @@
   </ul>
   <h2>Other services</h2>
   <ul>
-    <li>Password reset mail passes through an email delivery provider.</li>
+    <li>Password reset and email confirmation mail passes through an email delivery provider.</li>
     <li>If you sign in with Google, Google learns that you did.</li>
     <li>Images in a description that are hosted elsewhere are loaded from that host, which sees your network address.</li>
     <li>Feedback is a public GitHub issue, and Discord and other links lead to services with their own policies.</li>

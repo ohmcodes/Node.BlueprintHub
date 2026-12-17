@@ -7,6 +7,7 @@ const MAX_AREA = 32e6;
 const URLS = /url\(\s*(["']?)(.*?)\1\s*\)/g;
 
 /** Each file is fetched once per page. */
+/** @type {Map<string, Promise<string>>} */
 const files = new Map();
 function dataUrl(/** @type {string} */ url) {
   let found = files.get(url);
@@ -28,11 +29,14 @@ function dataUrl(/** @type {string} */ url) {
 /** Replaces every file address in a piece of CSS with the file itself. */
 async function inline(/** @type {string} */ css, /** @type {string} */ base) {
   const wanted = [...new Set([...css.matchAll(URLS)].map((m) => m[2]).filter((u) => !u.startsWith('data:')))];
-  const found = new Map(await Promise.all(wanted.map(async (u) => [u, await dataUrl(new URL(u, base).href)])));
+  const found = new Map(await Promise.all(wanted.map(async (u) => /** @type {[string, string]} */ ([u, await dataUrl(new URL(u, base).href)]))));
   return css.replace(URLS, (all, _quote, u) => (found.has(u) ? `url("${found.get(u)}")` : all));
 }
 
-/** The page's own style rules, imported sheets included. */
+/**
+ * The page's own style rules, imported sheets included.
+ * @returns {Promise<string>}
+ */
 async function styles(/** @type {CSSStyleSheet} */ sheet) {
   const base = sheet.href ?? location.href;
   const parts = await Promise.all([...sheet.cssRules].map((rule) => (rule instanceof CSSImportRule

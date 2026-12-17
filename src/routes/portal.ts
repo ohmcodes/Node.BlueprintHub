@@ -2,6 +2,7 @@ import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { FastifyInstance } from 'fastify';
 import { deleteAccount, exportData } from '../functions/account.ts';
+import { sendVerification } from '../functions/verification.ts';
 import { myBlueprints, search } from '../functions/blueprints.ts';
 import { getUserByName, ICON_COLORS, updateProfile, updateTheme } from '../functions/users.ts';
 import {
@@ -59,7 +60,15 @@ export default function portalRoutes(app: FastifyInstance, { db, config }: Ctx) 
 
   app.get('/portal/settings', (req, reply) => {
     if (!req.user) return reply.redirect('/login?next=/portal/settings', 303);
-    return reply.page('portal/settings', { title: 'Settings', iconColors: ICON_COLORS, saved: query(req).saved === '1' });
+    const q = query(req);
+    return reply.page('portal/settings', {
+      title: 'Settings', iconColors: ICON_COLORS, saved: q.saved === '1', verified: q.verified === '1', sent: q.sent === '1',
+    });
+  });
+
+  app.post('/portal/verify-email', tight(3, '1 hour'), async (req, reply) => {
+    await sendVerification(db, config, requireUser(req));
+    return reply.redirect('/portal/settings?sent=1', 303);
   });
 
   app.post('/portal/profile', async (req, reply) => {

@@ -8,6 +8,7 @@ export interface User {
   theme_mode: string; theme_accent: string; theme_icon: string;
   banned_at: number | null; created_at: number;
   totp_secret: string | null; totp_pending: string | null; totp_last_step: number;
+  email_verified_at: number | null;
 }
 
 export const ICON_COLORS = ['accent', 'white', 'cyan', 'violet', 'emerald', 'amber', 'rose'];
@@ -76,8 +77,8 @@ async function freeName(q: Query, email: string) {
 }
 
 /**
- * Sign in with a verified Google address. An existing password account is never linked
- * by email alone: local addresses are unverified, so someone else could have registered it first.
+ * Sign in with a verified Google address. An existing password account is linked by email only once
+ * its owner has verified that address; before that, someone else could have registered it first.
  */
 export async function googleSignIn(db: Db, subject: string, email: string, current?: User) {
   return db.tx(async (q) => {
@@ -91,13 +92,17 @@ export async function googleSignIn(db: Db, subject: string, email: string, curre
     let userId: number;
     if (current && !current.is_guest) {
       userId = current.id;
+    } else if (owner?.email_verified_at) {
+      if (owner.banned_at) throw new AppError('This account has been banned.', 403);
+      userId = owner.id;
     } else if (owner) {
       throw new AppError('That email already has an account. Sign in with your password, then connect Google in your portal settings.', 409);
     } else if (current) {
       userId = current.id;
-      await q.run('UPDATE users SET username=?, email=?, is_guest=0 WHERE id=?', await freeName(q, email), email, userId);
+      await q.run('UPDATE users SET username=?, email=?, is_guest=0, email_verified_at=? WHERE id=?', await freeName(q, email), email, Date.now(), userId);
     } else {
       userId = await insertUser(q, await freeName(q, email), email, null, false);
+      await q.run('UPDATE users SET email_verified_at=? WHERE id=?', Date.now(), userId);
     }
     await q.run(`INSERT INTO identities (provider, subject, user_id) VALUES ('google',?,?)`, subject, userId);
     return userId;
@@ -120,7 +125,8 @@ export async function resetPassword(db: Db, secret: string, password: string) {
     const row = await q.get<{ user_id: number }>(
       'SELECT user_id FROM password_resets WHERE id = ? AND expires_at > ?', sha256(secret), Date.now());
     if (!row) throw new AppError('That reset link is invalid or has expired.');
-    await q.run('UPDATE users SET password_hash = ? WHERE id = ?', hash, row.user_id);
+    // The link came by mail, so the address is proven too.
+    await q.run('UPDATE users SET password_hash = ?, email_verified_at = COALESCE(email_verified_at, ?) WHERE id = ?', hash, Date.now(), row.user_id);
     await q.run('DELETE FROM password_resets WHERE user_id = ?', row.user_id);
     await q.run('DELETE FROM sessions WHERE user_id = ?', row.user_id);
   });

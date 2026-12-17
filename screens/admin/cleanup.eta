@@ -2,7 +2,7 @@
 <%~ include('/admin/nav', { tab: it.tab }) %>
 <% if (it.done) { %><p class="notice">Done: <%= it.done %></p><% } %>
 <% const labels = { expired: 'Expired blueprints (moved to trash)', purge: 'Blueprints deleted more than 30 days ago (removed for good)',
-  sessions: 'Expired sessions', resets: 'Expired password reset links', guests: 'Empty guest accounts', uploads: 'Unused uploaded files' }; %>
+  sessions: 'Expired sessions', resets: 'Expired password reset links', verifications: 'Expired email verification links', guests: 'Empty guest accounts', uploads: 'Unused uploaded files' }; %>
 <form class="panel form" method="post" action="/admin/cleanup">
   <input type="hidden" name="_csrf" value="<%= it.csrf %>">
   <% Object.entries(it.counts).forEach(([name, n]) => { %>

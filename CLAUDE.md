@@ -7,6 +7,7 @@ Node 24 + Fastify + SQLite site for sharing Unreal Engine graphs. Read `docs/HAN
 | Run | `npm run dev` |
 | Test | `npm test` |
 | Types | `npm run typecheck` |
+| Lint | `npm run lint` |
 | Load | `npm run test:load` |
 | Engine style | `npm run sync:engine-style -- "D:\UE5 Engines\UE_5.9"` |
 

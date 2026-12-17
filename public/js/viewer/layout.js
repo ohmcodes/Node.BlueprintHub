@@ -85,7 +85,10 @@ function align(/** @type {Item} */ child, /** @type {'Horizontal' | 'Vertical'} 
   return parent === 'Button' ? 'Center' : 'Fill';
 }
 
-/** The size a widget would like, without being told. */
+/**
+ * The size a widget would like, without being told.
+ * @returns {{ width: number, height: number }}
+ */
 export function desired(/** @type {Item} */ item, depth = 0) {
   if (depth > 30) return { width: 0, height: 0 };
   const inner = item.children.map((c) => {

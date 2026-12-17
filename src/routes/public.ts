@@ -4,8 +4,10 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { CONTROLS, EDITING } from '../../public/js/viewer/ui.js';
 import { popularTags, search } from '../functions/blueprints.ts';
 import { saveMessage } from '../functions/messages.ts';
+import { metricsText } from '../functions/metrics.ts';
 import { isFollowing } from '../functions/social.ts';
-import { AppError } from '../libs/errors.ts';
+import { safeEqual } from '../libs/crypto.ts';
+import { AppError, notFound } from '../libs/errors.ts';
 import { renderMarkdown } from '../libs/markdown.ts';
 import { body, query, tight, type Ctx } from '../libs/web.ts';
 
@@ -51,6 +53,11 @@ export default function publicRoutes(app: FastifyInstance, { db, config }: Ctx) 
   app.get('/terms', (_req, reply) => reply.page('pages/terms', { title: 'Terms of service' }));
   app.get('/privacy', (_req, reply) => reply.page('pages/privacy', { title: 'Privacy policy' }));
   app.get('/healthz', async () => ({ ok: true }));
+  app.get('/metrics', async (req, reply) => {
+    if (!config.metricsToken) throw notFound();
+    if (!safeEqual(req.headers.authorization ?? '', `Bearer ${config.metricsToken}`)) throw new AppError('Missing or wrong token.', 401);
+    return reply.type('text/plain; version=0.0.4; charset=utf-8').send(await metricsText(db, config));
+  });
 
   // Feedback lives in the project's GitHub issues (.github/ISSUE_TEMPLATE/feedback.yml).
   app.get('/feedback', (_req, reply) => reply.redirect(config.feedbackUrl));

@@ -1,6 +1,8 @@
 <% layout('/partials/layout') %>
 <h1>Settings</h1>
 <% if (it.saved) { %><p class="notice">Saved.</p><% } %>
+<% if (it.verified) { %><p class="notice">Email address confirmed.</p><% } %>
+<% if (it.sent) { %><p class="notice">A new confirmation link is on its way to <%= it.user.email %>.</p><% } %>
 <div class="two">
   <section class="panel">
     <h2>Appearance</h2>
@@ -26,6 +28,14 @@
         <label>Avatar (PNG, JPEG or WebP, up to 1 MB) <input type="file" name="avatar" accept="image/png,image/jpeg,image/webp" required></label>
         <button class="btn ghost">Upload</button>
       </form>
+      <p>Email: <%= it.user.email %> <% if (it.user.email_verified_at) { %>(confirmed)<% } else { %>(not confirmed)<% } %></p>
+      <% if (!it.user.email_verified_at) { %>
+        <form method="post" action="/portal/verify-email">
+          <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+          <p class="hint">Confirm it to sign in with Google using the same address.</p>
+          <button class="btn ghost">Send confirmation link</button>
+        </form>
+      <% } %>
       <p><a href="/u/<%= it.user.username %>">View public profile</a></p>
       <% if (it.config.google) { %><p><a class="btn ghost" href="/auth/google">Connect Google</a></p><% } %>
     <% } %>

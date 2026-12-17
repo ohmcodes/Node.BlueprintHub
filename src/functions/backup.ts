@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readdir, rm, stat } from 'node:fs/promises';
+import { copyFile, link, mkdir, readdir, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { Config } from '../config.ts';
@@ -17,13 +17,36 @@ export async function listBackups(config: Config) {
   }));
 }
 
+/** Next to `<name>.db`: the uploaded avatars and blueprint images at that moment. */
+export const filesDir = (config: Config, name: string) => join(config.backupDir, name.replace(/\.db$/, '.files'));
+
+/**
+ * Uploaded files are never changed after they are written (each gets a new random name),
+ * so hard links are a complete copy that costs no extra space.
+ */
+async function snapshotFiles(from: string, to: string) {
+  await mkdir(to, { recursive: true });
+  for (const entry of await readdir(from, { withFileTypes: true }).catch(() => [])) {
+    if (!entry.isFile()) continue;
+    await link(join(from, entry.name), join(to, entry.name)).catch(async (error: NodeJS.ErrnoException) => {
+      // Restoring only adds what is missing, so a file that is already there stays.
+      if (error.code === 'EEXIST') return;
+      if (error.code !== 'EXDEV' && error.code !== 'EPERM') throw error;
+      await copyFile(join(from, entry.name), join(to, entry.name));
+    });
+  }
+}
+
 /** VACUUM INTO writes a consistent copy while the site keeps running. */
 export async function createBackup(db: Db, config: Config) {
   await mkdir(config.backupDir, { recursive: true });
   const name = `blueprinthub-${new Date().toISOString().replace(/[:.]/g, '-').replace('Z', '')}.db`;
   await db.exec(`VACUUM INTO '${join(config.backupDir, name).replaceAll("'", "''")}'`);
+  await snapshotFiles(config.uploadDir, join(filesDir(config, name), 'uploads'));
+  await snapshotFiles(config.mediaDir, join(filesDir(config, name), 'media'));
   for (const old of (await listBackups(config)).slice(Math.max(1, config.backupKeep))) {
     await rm(join(config.backupDir, old.name), { force: true });
+    await rm(filesDir(config, old.name), { recursive: true, force: true });
   }
   return name;
 }
@@ -51,7 +74,7 @@ function unusable(path: string) {
 
 /**
  * Puts the database back as it was in a backup. The current data is backed up first, and everyone is
- * signed out. Uploaded images are files, not rows: they are not part of a backup.
+ * signed out. Images saved with the backup that are missing now are put back; none are removed.
  * @returns the name of the backup made of what was replaced
  */
 export async function restoreBackup(db: Db, config: Config, name: string) {
@@ -65,6 +88,9 @@ export async function restoreBackup(db: Db, config: Config, name: string) {
     if (problem) throw new AppError(problem);
     // Brings an older backup up to the current tables.
     openDb(copy).close();
+    // Before the safety backup, which may prune the chosen backup's files.
+    await snapshotFiles(join(filesDir(config, name), 'uploads'), config.uploadDir);
+    await snapshotFiles(join(filesDir(config, name), 'media'), config.mediaDir);
     const kept = await createBackup(db, config);
     await db.restore(copy);
     // Old sign-ins must not come back to life.

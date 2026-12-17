@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { cleanup, cleanupPreview } from '../src/functions/admin.ts';
-import { createBackup, listBackups } from '../src/functions/backup.ts';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createBackup, filesDir, listBackups, restoreBackup } from '../src/functions/backup.ts';
 import { getUserByName } from '../src/functions/users.ts';
 import { openDb } from '../src/libs/db.ts';
 import { client, created, registered, setup, type Client } from './helpers.ts';
@@ -112,5 +113,19 @@ describe('admin', () => {
     const copy = openDb(join(t.config.backupDir, kept.name));
     assert.ok(await copy.get('SELECT 1 FROM blueprints WHERE slug=?', later));
     copy.close();
+  });
+
+  it('keeps uploaded files with each backup and prunes them with it', async () => {
+    writeFileSync(join(t.config.mediaDir, 'kept.png'), 'image');
+    const config = { ...t.config, backupKeep: 1 };
+    const first = await createBackup(t.db, config);
+    assert.equal(readFileSync(join(filesDir(config, first), 'media', 'kept.png'), 'utf8'), 'image');
+    await new Promise((ok) => setTimeout(ok, 5));
+    const second = await createBackup(t.db, config);
+    assert.ok(existsSync(join(filesDir(config, second), 'media', 'kept.png')));
+    assert.ok(!existsSync(filesDir(config, first)), 'old file snapshot removed');
+    rmSync(join(t.config.mediaDir, 'kept.png'));
+    await restoreBackup(t.db, config, second);
+    assert.equal(readFileSync(join(t.config.mediaDir, 'kept.png'), 'utf8'), 'image', 'missing image put back');
   });
 });

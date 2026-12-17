@@ -9,6 +9,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
   // Lets whoever deploys the site enrol a maintainer at /admin/setup.
   const adminKey = env.ADMIN_KEY || '';
   if (adminKey && adminKey.length < 16) throw new Error('ADMIN_KEY must be at least 16 characters.');
+  if (env.METRICS_TOKEN && env.METRICS_TOKEN.length < 16) throw new Error('METRICS_TOKEN must be at least 16 characters.');
   const port = Number(env.PORT || 3024);
   const dataDir = resolve(env.DATA_DIR || './blueprinthub');
   return {
@@ -18,8 +19,12 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
     baseUrl: (env.BASE_URL || `http://localhost:${port}`).replace(/\/$/, ''),
     // A random development secret only invalidates forms opened before a restart.
     secret: env.SECRET || randomBytes(32).toString('hex'),
-    trustProxy: env.TRUST_PROXY === 'true',
+    // "true" trusts any hop (only safe if the port is not reachable directly); a comma list trusts just those proxies.
+    trustProxy: !env.TRUST_PROXY || env.TRUST_PROXY === 'false' ? false
+      : env.TRUST_PROXY === 'true' ? true : env.TRUST_PROXY.split(',').map((ip) => ip.trim()).filter(Boolean),
     rateLimit: env.RATE_LIMIT !== 'off',
+    // info also logs every request; pino rejects unknown levels at startup.
+    logLevel: env.LOG_LEVEL || 'warn',
     dataDir,
     dbPath: join(dataDir, 'blueprinthub.db'),
     uploadDir: join(dataDir, 'uploads'),
@@ -31,6 +36,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
       ? { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET }
       : null,
     adminKey,
+    // /metrics answers only with this bearer token; empty turns the endpoint off.
+    metricsToken: env.METRICS_TOKEN || '',
     // A host with a user but no password is not ready, so mail goes to the console instead of failing.
     smtp: env.SMTP_HOST && (!env.SMTP_USER || env.SMTP_PASS)
       ? {

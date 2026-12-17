@@ -80,6 +80,7 @@ function targets(now: number): Record<string, { table: string; where: string; pa
     purge: { table: 'blueprints', where: 'deleted_at IS NOT NULL AND deleted_at <= ?', params: [now - PURGE_AFTER] },
     sessions: { table: 'sessions', where: 'expires_at <= ?', params: [now] },
     resets: { table: 'password_resets', where: 'expires_at <= ?', params: [now] },
+    verifications: { table: 'email_verifications', where: 'expires_at <= ?', params: [now] },
     guests: {
       table: 'users',
       where: `is_guest=1 AND created_at <= ? AND NOT EXISTS (SELECT 1 FROM blueprints b WHERE b.user_id=users.id)

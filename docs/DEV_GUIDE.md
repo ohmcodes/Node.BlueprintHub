@@ -104,8 +104,9 @@ overlay, boxes, alignment, padding. Fonts and textures are not measured. Moving 
 
 **Restoring a backup** (Admin, Backup). `restoreBackup` copies the chosen file, migrates the copy, backs up the
 current data, then replaces every table in one transaction while the site runs, and signs everyone out.
-Refused if the file is damaged, from a newer schema or has no admin. Images in `DATA_DIR/media` are not in
-backups.
+Refused if the file is damaged, from a newer schema or has no admin. Each backup has a `<name>.files/` folder
+with hard links to `uploads/` and `media/` (files are never rewritten, so links cost no space); a restore puts
+back the files that are missing and removes none.
 
 **One parser for page and server** (`public/js/viewer/parse.js`, re-exported by `functions/graph.ts`). The
 summary, diff, thumbnail and asset matching read the same nodes as the viewer. Keep its regexes
@@ -118,7 +119,7 @@ before the file in the form.
 
 **Rate limits** are per address (`tight()` on a route, 300/min otherwise) and in memory. Failed logins are also
 counted per account (`libs/limiter.ts`). The window is short so nobody can lock a user out for long.
-With a proxy, `TRUST_PROXY=true` is required.
+With a proxy, set `TRUST_PROXY` to the proxy's address(es), e.g. `TRUST_PROXY=127.0.0.1,172.18.0.0/16`. `true` trusts any hop and lets direct clients fake their address.
 
 **Google sign-in never links by email alone.** Local email addresses are not verified, so an attacker could
 register yours first and wait for you to "sign in with Google" into their account.
@@ -141,8 +142,7 @@ another site's source.
 - Windows queues about 200 new connections at once; a burst larger than that is refused before reaching the app.
   Measured: 180 users saving at the same moment, 1,800 saves, none lost (local machine, 2026-12-16).
 - One instance only (local database file, in-memory limits).
-- Email addresses are not verified.
-- Avatars and blueprint images are not in database backups.
+- A confirmed email address unlocks nothing except linking Google by email; posting does not wait for it.
 - The related list matches exact asset paths, so two projects with the same folder names will look related.
 
 ## Live reload
@@ -171,6 +171,32 @@ To 0.3.0:
 - The default port is now 3024, and data lives in `blueprinthub` instead of `data` (Docker volume included).
   Move your old folder before starting.
 - Fixed in 0.2.0: a multipart form could skip the anti-forgery check on forms that take no file.
+
+Next release:
+
+- `TRUST_PROXY` takes the proxy's addresses or CIDRs, comma separated. `true` still works but trusts any hop,
+  so a client that reaches the port directly can fake its address and dodge rate limits.
+- Failed sign-in counters no longer reset all at once when 10,000 keys were tracked (flooding with made-up
+  usernames unlocked every account); expired entries are swept instead, cap 100,000.
+- Google ID tokens are verified against Google's JWKS (`libs/google.ts`).
+- New headers: `Permissions-Policy`, `Cross-Origin-Opener-Policy` (not on `/embed/`), `Strict-Transport-Security`
+  when `BASE_URL` is https. `img-src` no longer allows `https:`; outside images in markdown render as links.
+- `LOG_LEVEL` (default `warn`; `info` logs every request).
+- Compose: `IMAGE` and `DATA_PATH` (see the comments in `docker-compose.yaml`). The health check now calls
+  `/healthz`; it called `/health` before, so the container never turned healthy.
+- `/metrics` serves Prometheus text when `METRICS_TOKEN` is set (send `Authorization: Bearer <token>`):
+  request counts and time by status class, uptime, memory, database size, users and blueprints. Counters
+  reset on restart. Without the token setting the path is a 404.
+- Email confirmation: `/register` mails a link (`functions/verification.ts`, valid three days, resend in
+  Settings). Google sign-in now links to an existing password account with the same address once that
+  address is confirmed. Google accounts and finished password resets count as confirmed; the migration marks
+  existing Google accounts. Cleanup removes expired links.
+- `npm run typecheck` also checks the browser scripts in `public/js` (`tsconfig.client.json`, JSDoc types,
+  `public/js/globals.d.ts` for `window.bhTheme`).
+- Compose publishes the port on `127.0.0.1` only. Set `BIND_ADDRESS=0.0.0.0` if clients connect without a
+  proxy on the same host.
+- CI in `.github/workflows/ci.yml` (lint, types, tests on Node 22 and 24, image to GHCR), Dependabot, and
+  Biome as linter (`npm run lint`). Node 22.18 or newer is enough.
 
 ## Graph viewer and engine style
 

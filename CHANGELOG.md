@@ -2,12 +2,15 @@
 
 ## Unreleased
 
+- Confirm your email address from the link we send, or from Settings; then you can also sign in with Google using that address.
 - Build a graph in the browser without opening Unreal: right-click the graph or press + to add nodes, then wire them.
 - Nodes wear Unreal's corner icons: interface calls and events, server-only, client-only and latent.
 - Search thousands of Blueprint and material nodes from Unreal 5.9 in the Add node menu.
 - Wiring two different types, such as an integer to a string, adds the conversion node for you.
 - Start a material graph or a Widget Blueprint from the Create page.
 - Widget Blueprints have a Designer: add or paste widgets, drag them into place, and use them as variables in the graph.
+- Images from other sites in descriptions and bios show as links, so those sites no longer see who reads them.
+- Google sign-in checks Google's signature on every sign-in.
 
 ## 0.3.0: graph viewer and editor (2026-12-17)
 

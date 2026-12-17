@@ -7,42 +7,67 @@ import { mount } from './viewer/main.js';
 import { parseNodes } from './viewer/parse.js';
 
 const holder = document.getElementById('graph-parts');
-const field = holder?.querySelector('textarea[name="content"]');
+const field = /** @type {HTMLTextAreaElement | null | undefined} */ (holder?.querySelector('textarea[name="content"]'));
 const form = field?.closest('form');
 
+/** @typedef {import('./viewer/graphs.js').Graph} Graph */
+/** @typedef {import('./viewer/graphs.js').GraphKind} GraphKind */
+/** @typedef {{ kind: string, name: string, text: string, chosen?: boolean }} Part A box's start; kind may also be 'material'. */
+/** @typedef {HTMLFieldSetElement & { draw: () => void, redraw: () => void }} PartBox */
+
 if (holder && field && form) {
+  /** @type {Record<string, string>} */
   const LABELS = { graph: 'Event graph', material: 'Material graph', function: 'Function', macro: 'Macro', widget: 'Widget designer', cpp: 'C++ file' };
+  /** @type {Record<string, string>} */
   const DEFAULTS = { graph: 'EventGraph', material: 'Material', function: 'NewFunction', macro: 'NewMacro', widget: 'Designer', cpp: 'MyClass.h' };
+  /**
+   * @template {keyof HTMLElementTagNameMap} K
+   * @param {K} tag
+   * @param {Partial<HTMLElementTagNameMap[K]>} [props]
+   * @returns {HTMLElementTagNameMap[K]}
+   */
   const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
   const list = make('div', { className: 'graph-list' });
   const add = make('button', { type: 'button', className: 'btn ghost', textContent: 'Add function, macro, designer or C++' });
+  /** @type {Map<Element, () => Graph>} */
   const readers = new Map();
   // "Material" is a choice on this form only: it is saved as a graph, and its nodes say what it is.
   const choices = ['graph', 'material', ...KINDS.filter((kind) => kind !== 'graph')];
-  const isMaterial = (text) => text.includes('MaterialGraphNode');
+  const isMaterial = (/** @type {string} */ text) => text.includes('MaterialGraphNode');
 
   // The hidden field carries the result, so it must not be "required" itself.
   field.required = false;
-  field.closest('label').hidden = true;
+  const label = field.closest('label');
+  if (label) label.hidden = true;
 
-  const parts = () => [...list.children].map((box) => readers.get(box)());
+  /** What a box holds now. Every box in the list has a reader. */
+  const read = (/** @type {Element} */ box) => /** @type {() => Graph} */ (readers.get(box))();
+  const parts = () => [...list.children].map(read);
   const sync = () => {
     const filled = parts().filter((g) => g.text.trim());
     field.value = filled.length ? joinGraphs(filled) : '';
-    for (const box of list.children) box.querySelector('.part-remove').hidden = list.children.length === 1;
+    for (const box of list.children) {
+      const remove = /** @type {HTMLButtonElement} */ (box.querySelector('.part-remove'));
+      remove.hidden = list.children.length === 1;
+    }
     add.disabled = list.children.length >= MAX_GRAPHS;
   };
 
-  /** A free name: NewFunction, NewFunction_2... */
+  /**
+   * A free name: NewFunction, NewFunction_2...
+   * @param {string} base
+   * @param {Element} [own]
+   */
   const free = (base, own) => {
-    const taken = new Set([...list.children].filter((box) => box !== own).map((box) => readers.get(box)().name.toLowerCase()));
+    const taken = new Set([...list.children].filter((box) => box !== own).map((box) => read(box).name.toLowerCase()));
     let name = base;
     for (let i = 2; taken.has(name.toLowerCase()); i++) name = `${base}_${i}`;
     return name;
   };
 
+  /** @param {Part} graph */
   function part(graph) {
-    const box = make('fieldset', { className: 'graph-part' });
+    const box = /** @type {PartBox} */ (make('fieldset', { className: 'graph-part' }));
     const kind = make('select', { ariaLabel: 'Kind of graph' });
     for (const value of choices) kind.append(make('option', { value, textContent: LABELS[value] }));
     kind.value = graph.kind === 'graph' && isMaterial(graph.text) ? 'material' : graph.kind;
@@ -58,6 +83,7 @@ if (holder && field && form) {
     const summary = make('summary', { textContent: 'Raw text' });
     raw.append(summary, text);
     box.append(row, canvas, raw);
+    /** @type {string | undefined} */
     let drawn;
     const drawable = () => kind.value !== 'widget' && kind.value !== 'cpp';
     const view = () => {
@@ -67,7 +93,7 @@ if (holder && field && form) {
         canvas.classList.remove('is-empty');
         if (drawn !== `widget\n${text.value}`) {
           drawn = `widget\n${text.value}`;
-          canvas.replaceChildren(designer(text.value, { onChange: (next) => {
+          canvas.replaceChildren(designer(text.value, { onChange: (/** @type {string} */ next) => {
             text.value = next;
             drawn = `widget\n${next}`;
             text.dispatchEvent(new Event('input', { bubbles: true }));
@@ -85,7 +111,7 @@ if (holder && field && form) {
       mount(text.value, canvas, { local: true,
         designed: () => parts().some((g) => g.kind === 'widget'),
         widgets: () => parts().filter((g) => g.kind === 'widget').flatMap((g) => designerWidgets(g.text)), height: '360px', type: kind.value === 'graph' ? 'blueprint' : kind.value,
-        onChange: (next) => {
+        onChange: (/** @type {string} */ next) => {
           text.value = next;
           drawn = `${kind.value}\n${next}`;
           // Bubbles, so the page knows the form holds work.
@@ -112,7 +138,7 @@ if (holder && field && form) {
       sync();
     });
     remove.addEventListener('click', () => { box.remove(); readers.delete(box); sync(); });
-    readers.set(box, () => ({ kind: kind.value === 'material' ? 'graph' : kind.value,
+    readers.set(box, () => ({ kind: /** @type {GraphKind} */ (kind.value === 'material' ? 'graph' : kind.value),
       name: name.value.trim() || DEFAULTS[kind.value], text: text.value }));
     return box;
   }
@@ -122,19 +148,21 @@ if (holder && field && form) {
   // A Widget Blueprint has two panels, as in Unreal: the Designer, and the graph with everything else.
   const tabs = make('div', { className: 'part-tabs', hidden: true });
   let panel = 'widget';
+  /** @type {[string, HTMLButtonElement][]} */
   const buttons = [['widget', 'Designer'], ['graph', 'Graph']].map(([id, label]) => {
     const tab = make('button', { type: 'button', className: 'btn ghost small', textContent: label });
     tab.addEventListener('click', () => { panel = id; arrange(true); });
     tabs.append(tab);
     return [id, tab];
   });
+  /** @param {boolean} redraw */
   function arrange(redraw) {
-    const boxes = [...list.children];
-    const designs = boxes.some((box) => readers.get(box)().kind === 'widget');
+    const boxes = /** @type {PartBox[]} */ ([...list.children]);
+    const designs = boxes.some((box) => read(box).kind === 'widget');
     tabs.hidden = !designs;
     for (const [id, tab] of buttons) tab.classList.toggle('on', id === panel);
     for (const box of boxes) {
-      box.hidden = designs && (readers.get(box)().kind === 'widget') !== (panel === 'widget');
+      box.hidden = designs && (read(box).kind === 'widget') !== (panel === 'widget');
       // A graph drawn while hidden had no size to fit itself to.
       if (redraw && !box.hidden) box.redraw();
     }
@@ -153,20 +181,20 @@ if (holder && field && form) {
     sync();
     box.draw();
     arrange(false);
-    box.querySelector('.gv')?.focus();
+    /** @type {HTMLElement | null} */ (box.querySelector('.gv'))?.focus();
   });
   form.addEventListener('submit', (event) => {
     sync();
     if (field.value) return;
     event.preventDefault();
-    list.querySelector('.gv, textarea').focus();
+    /** @type {HTMLElement | null} */ (list.querySelector('.gv, textarea'))?.focus();
   });
   const hint = make('p', { className: 'hint', textContent: 'Build a graph here with the + button, or bring your own. One blueprint holds all its graphs. In Unreal open each graph, select all, copy, click its box here and press Ctrl+V. C++ files go in their own boxes too.' });
   holder.append(tabs, list, add, hint);
   // Measured when drawn, so only once it is on the page.
-  for (const box of list.children) box.draw();
+  for (const box of /** @type {PartBox[]} */ ([...list.children])) box.draw();
   arrange(false);
   // A right-drag pans, so no browser menu over a graph.
-  list.addEventListener('contextmenu', (event) => { if (event.target.closest('.gv')) event.preventDefault(); });
+  list.addEventListener('contextmenu', (event) => { if (event.target instanceof Element && event.target.closest('.gv')) event.preventDefault(); });
   sync();
 }

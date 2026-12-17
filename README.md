@@ -92,7 +92,7 @@ Every page has preview tags, so a pasted link shows a picture: a blueprint's own
 listed, and `public/img/og.png` otherwise. This needs a public `BASE_URL`.
 
 Preview cards and embed code use `BASE_URL`, so set it to the public address. Discord cannot fetch a picture
-from `localhost`. Uploaded blueprint images live in `DATA_DIR/media`; copy it together with your backups.
+from `localhost`. Each backup in `DATA_DIR/backups` keeps the avatars and blueprint images of that moment in a `<name>.files/` folder.
 
 ## Google sign-in
 
@@ -118,6 +118,10 @@ npm test
 
 ```powershell
 npm run typecheck
+```
+
+```powershell
+npm run lint
 ```
 
 ```powershell

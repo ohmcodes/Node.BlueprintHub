@@ -411,7 +411,7 @@ export function editor(graph) {
     const before = box.dataset.value ?? '';
     const field = /** @type {HTMLTextAreaElement} */ (el('gv-field', '', before.includes('\n') ? 'textarea' : 'input'));
     field.value = before;
-    field.size = Math.min(40, Math.max(6, before.length + 2));
+    if (field instanceof HTMLInputElement) field.size = Math.min(40, Math.max(6, before.length + 2));
     field.setAttribute('aria-label', 'Pin value');
     let done = false;
     const finish = (/** @type {boolean} */ keep) => {

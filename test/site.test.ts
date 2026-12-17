@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
+import { loadConfig } from '../src/config.ts';
 import { client, created, graph, material, post, registered, setup } from './helpers.ts';
 
 let t: Awaited<ReturnType<typeof setup>>;
@@ -16,7 +17,11 @@ describe('pages', () => {
     }
     assert.match(String((await c.get('/feedback')).headers.location), /github\.com\/.+template=feedback\.yml$/);
     assert.equal((await c.get('/nope')).statusCode, 404);
-    assert.match((await c.get('/')).headers['content-security-policy'] as string, /script-src 'self'/);
+    const home = await c.get('/');
+    assert.match(home.headers['content-security-policy'] as string, /script-src 'self'/);
+    assert.equal(home.headers['cross-origin-opener-policy'], 'same-origin');
+    assert.ok(home.headers['permissions-policy']);
+    assert.equal(home.headers['strict-transport-security'], undefined, 'no HSTS on plain http');
   });
 });
 
@@ -119,5 +124,15 @@ describe('blueprints', () => {
     assert.ok(await has('engine=4.27&class_tag=GameInstance&tag=save-game&author=finder'));
     assert.ok(!await has('q=zebra&engine=5.9'));
     assert.equal((await c.get('/search?q=%22%29+OR+*')).statusCode, 200);
+  });
+});
+
+describe('config', () => {
+  it('parses TRUST_PROXY', () => {
+    const trust = (TRUST_PROXY?: string) => loadConfig({ TRUST_PROXY }).trustProxy;
+    assert.equal(trust(undefined), false);
+    assert.equal(trust('false'), false);
+    assert.equal(trust('true'), true);
+    assert.deepEqual(trust('127.0.0.1, 172.18.0.0/16'), ['127.0.0.1', '172.18.0.0/16']);
   });
 });

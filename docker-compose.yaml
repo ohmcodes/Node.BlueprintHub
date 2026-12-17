@@ -1,17 +1,22 @@
 services:
   blueprinthub:
+    # `docker compose pull` fetches the published image; without it `up` builds one from this checkout.
+    image: ${IMAGE:-ghcr.io/ohmcodes/node.blueprinthub:latest}
     build: .
     ports:
-      - "${PORT:-3024}:3024"
+      # Only this machine (and so the reverse proxy on it) reaches the app. BIND_ADDRESS=0.0.0.0 opens it to the network.
+      - "${BIND_ADDRESS:-127.0.0.1}:${PORT:-3024}:3024"
     environment:
       BASE_URL: ${BASE_URL:-http://localhost:3024}
       SECRET: ${SECRET:?set SECRET in .env (32 characters or more)}
       TRUST_PROXY: ${TRUST_PROXY:-false}
       RATE_LIMIT: ${RATE_LIMIT:-on}
+      LOG_LEVEL: ${LOG_LEVEL:-warn}
       MAX_PASTE_BYTES: ${MAX_PASTE_BYTES:-1000000}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       ADMIN_KEY: ${ADMIN_KEY:-}
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER:-}
@@ -23,7 +28,9 @@ services:
       BACKUP_INTERVAL_HOURS: ${BACKUP_INTERVAL_HOURS:-24}
       BACKUP_KEEP: ${BACKUP_KEEP:-7}
     volumes:
-      - blueprinthub:/blueprinthub
+      # A named volume by default. For a folder next to this file (easier to back up): set DATA_PATH=./data
+      # and run `mkdir -p data && sudo chown 1000:1000 data` first, since the app runs as user node (uid 1000).
+      - ${DATA_PATH:-blueprinthub}:/blueprinthub
     restart: unless-stopped
 
 volumes:
