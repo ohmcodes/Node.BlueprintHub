@@ -35,7 +35,7 @@ transaction, so two saves cannot both pass.
 Every new list or read must go through `search`, `myBlueprints`, `curatedList` or `getBlueprint`. A hidden item
 returns 404, not 403, so slugs are not confirmed.
 
-**Lists people assemble use `curatedList`** (stars, forks, collections, links, notifications). It takes a
+**Lists people assemble use `curatedList`** (stars, forks, favorites, collections, links, notifications). It takes a
 *curator*: another person's unlisted blueprint is left out, so adding it to a list cannot publish its address.
 The filter runs when the list is read, so a blueprint made private later disappears from old lists too.
 

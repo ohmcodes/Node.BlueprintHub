@@ -215,4 +215,14 @@ export const migrations: string[] = [
   `,
   // Default values the author typed for variables, as JSON of name to text: a paste does not carry them.
   "ALTER TABLE blueprints ADD COLUMN variable_defaults TEXT NOT NULL DEFAULT '{}'",
+  // Private bookmarks, separate from stars: never counted or shown to anyone else.
+  `
+  CREATE TABLE favorites (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    blueprint_id INTEGER NOT NULL REFERENCES blueprints(id) ON DELETE CASCADE,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, blueprint_id)
+  );
+  CREATE INDEX favorites_blueprint ON favorites(blueprint_id);
+  `,
 ];
