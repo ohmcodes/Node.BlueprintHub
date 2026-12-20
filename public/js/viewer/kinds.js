@@ -54,7 +54,8 @@ const typeName = (/** @type {import('./parse.js').Pin} */ pin) => {
 export function pinTip(/** @type {import('./parse.js').Pin} */ pin) {
   if (pin.tip) return unescape(pin.tip).trim();
   const name = pin.label || words(pin.name);
-  return `${name}\n${pin.container ? `${pin.container} of ${typeName(pin)}` : typeName(pin)}`;
+  const value = pin.valueCategory ? ` to ${typeName({ ...pin, category: pin.valueCategory, sub: '', subObject: pin.valueObject })}` : '';
+  return `${name}\n${pin.container ? `${pin.container} of ${typeName(pin)}${value}` : typeName(pin)}`;
 }
 
 /**
@@ -187,7 +188,7 @@ export function look(/** @type {GraphNode} */ node) {
   }
   if (CALL_CLASSES.includes(node.cls) && member(node, 'FunctionReference')) {
     const parent = /MemberParent=("?)(.*?)\1,MemberName=/.exec(property(node, 'FunctionReference'))?.[2] ?? '';
-    const compact = /Kismet\w*Library/.test(parent) && COMPACT_TITLES[member(node, 'FunctionReference')];
+    const compact = /(Kismet\w*|Blueprint(Map|Set))Library/.test(parent) && COMPACT_TITLES[member(node, 'FunctionReference')];
     if (compact) return { shape: 'compact', title: compact };
     const pure = property(node, 'bDefaultsToPureFunc') === 'True' || property(node, 'bIsPureFunc') === 'True';
     return {
@@ -215,6 +216,64 @@ export const commentColour = (/** @type {GraphNode} */ node) => ['R', 'G', 'B'].
 
 export const pinColour = (/** @type {import('./parse.js').Pin} */ pin) =>
   STRUCT_COLOURS[pin.subObject] ?? PIN_COLOURS[pin.category] ?? '#8a8a8a';
+
+/** The second colour of a Map pin, for the type of its values. */
+export const valueColour = (/** @type {import('./parse.js').Pin} */ pin) =>
+  STRUCT_COLOURS[pin.valueObject] ?? PIN_COLOURS[pin.valueCategory] ?? '#8a8a8a';
+
+/** The nodes the editor gives an "Add pin" button. */
+export const addsPins = (/** @type {GraphNode} */ node) => /^K2Node_Make(Array|Set|Map)$/.test(node.cls);
+
+/** Whether the wildcard pins of a node all take one type (a Map's: one for keys, one for values). */
+const generic = (/** @type {GraphNode} */ node) => addsPins(node)
+  || ['K2Node_Knot', 'K2Node_GetArrayItem', 'K2Node_CallArrayFunction'].includes(node.cls)
+  || (node.cls === 'K2Node_CallFunction' && /Blueprint(Map|Set)Library/.test(property(node, 'FunctionReference')));
+
+/**
+ * As the editor does, gives still-wildcard pins of container nodes and reroutes the type wired to them.
+ * It changes the parsed pins only, for drawing: the graph text stays as it was pasted.
+ */
+export function resolveWildcards(/** @type {GraphNode[]} */ nodes) {
+  const pins = new Map(nodes.flatMap((n) => n.pins.map((p) => [`${n.name} ${p.id}`, p])));
+  // Only the pins that share the type: exec, index and Target pins have types of their own.
+  const open = nodes.filter(generic).map((node) => ({
+    // Every pin of a Make node holds the type.
+    node, shared: node.pins.filter((p) => addsPins(node) || p.category === 'wildcard' || p.valueCategory === 'wildcard' || p.container),
+  })).filter((o) => o.shared.some((p) => p.category === 'wildcard' || p.valueCategory === 'wildcard'));
+  // Which of a Map node's two types a pin holds.
+  const holdsValue = (/** @type {GraphNode} */ node, /** @type {import('./parse.js').Pin} */ pin) =>
+    node.cls !== 'K2Node_Knot' && !pin.container && /^Value/.test(pin.name) && node.pins.some((p) => p.container === 'Map');
+  const type = (/** @type {string} */ category, /** @type {string} */ sub, /** @type {string} */ subObject) =>
+    (category && category !== 'wildcard' ? { category, sub, subObject } : undefined);
+
+  // Each pass carries a type one node further; a long chain of reroutes is rare.
+  for (let pass = 0, changed = true; changed && pass < 20; pass++) {
+    changed = false;
+    for (const { node, shared } of open) {
+      let key, value;
+      for (const pin of shared) {
+        const others = pin.links.slice(0, 8).map((name, i) => pins.get(`${name} ${pin.linkIds[i]}`));
+        for (const from of [pin, ...others]) {
+          if (!from) continue;
+          const first = type(from.category, from.sub, from.subObject);
+          const second = type(from.valueCategory, '', from.valueObject);
+          if (holdsValue(node, pin)) value ??= first;
+          else key ??= first;
+          if (pin.container === 'Map') value ??= second;
+        }
+      }
+      for (const pin of shared) {
+        const mine = holdsValue(node, pin) ? value : key;
+        if (mine && pin.category === 'wildcard') { Object.assign(pin, mine); changed = true; }
+        if (value && pin.valueCategory === 'wildcard') {
+          Object.assign(pin, { valueCategory: value.category, valueObject: value.subObject });
+          changed = true;
+        }
+      }
+    }
+  }
+  return nodes;
+}
 
 /**
  * The function, event or macro of this same Blueprint that a node calls; undefined when it calls something else.

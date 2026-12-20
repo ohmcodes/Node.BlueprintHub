@@ -62,3 +62,4 @@
 - "?" button listing the controls
 - Reroute nodes: rounded, in the wire's colour, with a white connecting dot (hollow until wired)
 - Delegate pins are squares; an event's own sits at the right of its title bar
+- Container pins use the engine's array, set and map icons; Make Array, Set and Map have Add pin; wildcard pins take the wired type

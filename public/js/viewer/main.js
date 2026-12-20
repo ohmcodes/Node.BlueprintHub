@@ -6,8 +6,8 @@ import { el, helpDialog, setIcon, SVG, tool } from './ui.js';
 import { editor } from './editor.js';
 import { saveImage } from './image.js';
 import { ENUMS } from './engine-enums.js';
-import { conversions, convertOperator, convertType, replaceNode } from './edit.js';
-import { commentColour, corner, eventNode, localCall, look, member, onSelf, pinColour, pinLabel, pinTip, property, replication, titlePin, unescape, usesReplicated, words } from './kinds.js';
+import { addPin, conversions, convertOperator, convertType, replaceNode } from './edit.js';
+import { addsPins, commentColour, corner, eventNode, localCall, look, member, onSelf, pinColour, pinLabel, pinTip, property, replication, resolveWildcards, titlePin, unescape, usesReplicated, valueColour, words } from './kinds.js';
 
 /** @typedef {import('./parse.js').GraphNode} GraphNode */
 /** @typedef {import('./parse.js').Pin} Pin */
@@ -44,8 +44,9 @@ function pinRow(/** @type {Pin} */ pin, /** @type {Map<string, HTMLElement>} */ 
   row.dataset.pin = pin.id;
   row.style.setProperty('--pin', pinColour(pin));
   row.dataset.tip = pinTip(pin).slice(0, 500);
-  const dot = el(`gv-dot${pin.category === 'exec' ? ' gv-exec' : ''}${pin.links.length ? ' gv-linked' : ''}${pin.container ? ' gv-many' : ''}${pin.category === 'delegate' ? ' gv-delegate' : ''}`);
+  const dot = el(`gv-dot${pin.category === 'exec' ? ' gv-exec' : ''}${pin.links.length ? ' gv-linked' : ''}${pin.container ? ` gv-many gv-pin-${pin.container.toLowerCase()}` : ''}${pin.category === 'delegate' ? ' gv-delegate' : ''}`);
   dot.style.setProperty('--pin', pinColour(pin));
+  if (pin.container === 'Map') dot.style.setProperty('--pin-value', valueColour(pin));
   dots.set(key, dot);
   const label = bare ? '' : pinLabel(pin);
   row.append(dot, el('gv-label', label, 'span'));
@@ -140,6 +141,12 @@ function drawNode(/** @type {GraphNode} */ node, /** @type {Map<string, HTMLElem
   body.append(inputs, outputs);
   if (kind.shape === 'compact') inputs.after(el('gv-symbol', kind.title));
   box.append(body);
+  if (addsPins(node)) {
+    const add = el('gv-add-pin', 'Add pin', 'button');
+    add.setAttribute('type', 'button');
+    add.dataset.add = node.name;
+    box.append(add);
+  }
   if (replication(node)) box.append(el('gv-replicated'));
   if (property(node, 'bCommentBubbleVisible') === 'True') {
     const comment = unescape(property(node, 'NodeComment'));
@@ -332,7 +339,7 @@ const store = (/** @type {string} */ value) => { try { localStorage.setItem('bh-
  *   whole?: (content: string) => string, changed?: () => boolean, session?: { saved: boolean }, widgets?: () => import('./catalog.js').DesignerWidget[], designed?: () => boolean }} [options]
  */
 export function mount(/** @type {string} */ content, /** @type {HTMLElement} */ holder, options = {}) {
-  let nodes = parseNodes(content).slice(0, MAX_NODES);
+  let nodes = resolveWildcards(parseNodes(content).slice(0, MAX_NODES));
   const frame = el('gv');
   frame.tabIndex = 0;
   frame.setAttribute('aria-label', `Graph with ${nodes.length} nodes. Arrow keys pan, plus and minus zoom.`);
@@ -534,7 +541,7 @@ export function mount(/** @type {string} */ content, /** @type {HTMLElement} */ 
     view: () => ({ scale, x, y }), nodes: () => nodes, boxes: () => boxes,
     show: (next) => {
       current = next;
-      nodes = parseNodes(next).slice(0, MAX_NODES);
+      nodes = resolveWildcards(parseNodes(next).slice(0, MAX_NODES));
       mark.textContent = kindName();
       draw();
       apply();
@@ -555,7 +562,7 @@ export function mount(/** @type {string} */ content, /** @type {HTMLElement} */ 
     const target = /** @type {Node} */ (event.target);
     if (tools.contains(target) || message.contains(target) || menu.contains(target)) return;
     // A press inside a value being typed is for that box.
-    if (/** @type {Element} */ (target).closest?.('.gv-field, .gv-enum')) return;
+    if (/** @type {Element} */ (target).closest?.('.gv-field, .gv-enum, .gv-add-pin')) return;
     // One elsewhere keeps what was typed first, so a drag does not start from the old text.
     if (document.activeElement?.matches('.gv-field')) /** @type {HTMLElement} */ (document.activeElement).blur();
     closeMenu();
@@ -598,13 +605,17 @@ export function mount(/** @type {string} */ content, /** @type {HTMLElement} */ 
     event.preventDefault();
   });
   reset.addEventListener('click', fit);
+  frame.addEventListener('click', (event) => {
+    const add = /** @type {HTMLElement} */ (event.target).closest?.('.gv-add-pin');
+    if (add instanceof HTMLElement) editing.change(addPin(editing.content(), add.dataset.add ?? ''));
+  });
   // The drag captures the pointer, so ask what is under it rather than trusting the event's target.
   const nodeAt = (/** @type {MouseEvent} */ event) => boxes.indexOf(/** @type {HTMLElement} */ (
     document.elementFromPoint(event.clientX, event.clientY)?.closest('.gv-node')));
   // Double left-click follows a node's link.
   frame.addEventListener('dblclick', (event) => {
     // Two quick clicks on a checkbox or a value are meant for it.
-    if (document.elementFromPoint(event.clientX, event.clientY)?.closest('.gv-check, .gv-typed, .gv-field, .gv-enum')) return;
+    if (document.elementFromPoint(event.clientX, event.clientY)?.closest('.gv-check, .gv-typed, .gv-field, .gv-enum, .gv-add-pin')) return;
     const index = nodeAt(event);
     if (index < 0) return;
     // A variable shows its default value.

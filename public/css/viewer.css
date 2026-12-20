@@ -44,6 +44,7 @@
 .gv-dot:not(.gv-exec)::after { content: ''; position: absolute; left: 100%; top: 50%; translate: 2px -50%;
   border: 3.5px solid transparent; border-left-color: var(--pin, #888); border-right: 0; }
 .gv-dot.gv-many { border-radius: 2px; }
+.gv-dot.gv-pin-map { background: linear-gradient(90deg, var(--pin, #888) 50%, var(--pin-value, #888) 50%); }
 .gv-dot.gv-exec { width: 12px; height: 12px; border: 0; border-radius: 0; background: #fff;
   clip-path: polygon(0 0, 55% 0, 100% 50%, 55% 100%, 0 100%); }
 .gv-dot.gv-exec:not(.gv-linked) { clip-path: polygon(0 0, 55% 0, 100% 50%, 55% 100%, 0 100%, 0 0, 13% 13%, 13% 87%, 50% 87%, 85% 50%, 50% 13%, 13% 13%); }
@@ -63,6 +64,11 @@
 
 .gv-variable { border-radius: 14px; background: linear-gradient(100deg, color-mix(in srgb, var(--pin) 35%, #111), #101010 70%); }
 .gv-variable .gv-body { padding: 3px 12px; }
+
+.gv-add-pin { display: block; margin: 0 0 0 auto; padding: 1px 12px 5px; border: 0; background: none; color: #dadada;
+  font: inherit; cursor: pointer; }
+.gv-add-pin::after { content: ' \2295'; }
+.gv-add-pin:hover { color: #fff; }
 
 .gv-comment { display: flex; flex-direction: column; border: 1px solid rgb(var(--comment) / .75);
   background: rgb(var(--comment) / .16); border-radius: 4px; white-space: pre-wrap; overflow: hidden; }
@@ -94,8 +100,15 @@
   background-blend-mode: multiply; -webkit-mask: var(--img) center / 100% 100% no-repeat; mask: var(--img) center / 100% 100% no-repeat; }
 .gv-dot.gv-dot::after { display: none; }
 .gv-dot.gv-dot.gv-linked { --img: url(../img/engine/Pin_connected_VarA.png); }
-.gv-dot.gv-dot.gv-many { width: 14px; height: 14px; --img: url(../img/engine/ArrayPin_disconnected_VarA.png); }
-.gv-dot.gv-dot.gv-many.gv-linked { --img: url(../img/engine/ArrayPin_connected_VarA.png); }
+/* Containers: the editor's grid of squares for an array (its middle missing while free), braces for a Set and a Map. */
+.gv-dot.gv-dot.gv-pin-array { width: 11px; height: 11px; margin: 0 2px; --img: url(../img/engine/ArrayPin_disconnected.png); }
+.gv-dot.gv-dot.gv-pin-array.gv-linked { --img: url(../img/engine/ArrayPin_connected.png); }
+.gv-dot.gv-dot.gv-pin-set { width: 15px; height: 15px; margin: 0; --img: url(../img/engine/pillset.svg); }
+/* A Map is two pictures, one for the key's colour and one for the value's. */
+.gv-dot.gv-dot.gv-pin-map { width: 15px; height: 15px; background: none; -webkit-mask: none; mask: none; }
+.gv-dot.gv-dot.gv-pin-map::before, .gv-dot.gv-dot.gv-pin-map::after { content: ''; display: block; position: absolute; inset: 0; translate: none; border: 0;
+  background: var(--pin, #888); -webkit-mask: url(../img/engine/pillmapkey.svg) center / 100% 100% no-repeat; mask: url(../img/engine/pillmapkey.svg) center / 100% 100% no-repeat; }
+.gv-dot.gv-dot.gv-pin-map::after { background: var(--pin-value, #888); -webkit-mask-image: url(../img/engine/pillmapvalue.svg); mask-image: url(../img/engine/pillmapvalue.svg); }
 .gv-dot.gv-dot.gv-exec { width: 12px; height: 16px; --pin: #fff; --img: url(../img/engine/ExecPin_Disconnected.png); }
 .gv-dot.gv-dot.gv-exec.gv-linked { --img: url(../img/engine/ExecPin_Connected.png); }
 

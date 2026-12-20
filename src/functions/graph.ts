@@ -26,7 +26,8 @@ export function summarize(content: string) {
     if (variable && /K2Node_Variable(Get|Set)/.test(node.cls)) {
       const entry = variables.get(variable) ?? { type: '', get: 0, set: 0 };
       entry[node.cls.includes('VariableSet') ? 'set' : 'get']++;
-      entry.type ||= node.pins.find((p) => p.name === variable)?.category ?? '';
+      const pin = node.pins.find((p) => p.name === variable);
+      entry.type ||= pin ? [pin.category, pin.container.toLowerCase()].filter(Boolean).join(' ') : '';
       variables.set(variable, entry);
     }
     const key = linkKey(node);
