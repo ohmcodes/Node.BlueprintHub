@@ -189,7 +189,7 @@ function rawDialog({ links, keyOf, mode, defaults, target: leadsTo, apply, edit,
   const text = /** @type {HTMLTextAreaElement} */ (el('code', '', 'textarea'));
   text.spellcheck = false;
   text.setAttribute('aria-label', 'Raw node text');
-  const copy = el('btn', 'Copy node', 'button');
+  const copy = el('btn gv-copy-node', 'Copy node', 'button');
   const change = /** @type {HTMLButtonElement} */ (el('btn', 'Apply changes', 'button'));
   const problem = el('hint');
   problem.setAttribute('role', 'alert');

@@ -10,6 +10,7 @@
     <li>Sign-in sessions and password reset requests, stored as hashes.</li>
     <li>Your network address is used in memory for rate limiting and may appear in server logs.</li>
     <li>View counts are a number per blueprint. They do not record who looked.</li>
+    <li>Copy counts are too. So that pressing Copy again adds nothing, the server remembers the address that copied, in memory, for a day at most.</li>
   </ul>
   <h2>Why</h2>
   <p>To run your account, show what you post to the people you choose, send password reset mail, answer your messages, and stop abuse. We do not sell your data, show advertising or use analytics.</p>

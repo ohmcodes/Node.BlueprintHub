@@ -54,6 +54,10 @@
   <% } %>
   <% if (it.user) { %><form method="post" action="<%= base %>/fork"><%~ csrf %><button class="btn ghost count" title="Fork" aria-label="Fork, <%= bp.forks %> forks"><%~ fork %><span><%= bp.forks %></span></button></form><% } %>
   <% if (!it.user) { %><a class="btn ghost count" href="/register" title="Create an account to fork" aria-label="<%= bp.forks %> forks. Create an account to fork."><%~ fork %><span><%= bp.forks %></span></a><% } %>
+  <% const eye = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.500C4.500 3.500 2 6 1 8c1 2 3.500 4.500 7 4.500S14 10 15 8c-1-2-3.500-4.500-7-4.500zM8 5.800a2.200 2.200 0 1 1 0 4.400 2.200 2.200 0 0 1 0-4.400z" fill-rule="evenodd"/></svg>'; %>
+  <% const pages = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 1.500h8.500V11H12V3H5zM2.500 4.500h8v10h-8z"/></svg>'; %>
+  <span class="stat" title="Views"><%~ eye %><span><%= bp.views %></span> views</span>
+  <span class="stat" title="Times copied"><%~ pages %><span id="copy-count"><%= bp.copies %></span> copies</span>
   <% if (bp.isOwner && bp.forked_from && it.categories.length) { %>
     <form class="row" method="post" action="<%= base %>/fork-category"><%~ csrf %>
       <select name="category_id" aria-label="Fork category"><option value="">No category</option><% it.categories.forEach((c) => { %><option value="<%= c.id %>" <%= bp.fork_category_id === c.id ? 'selected' : '' %>><%= c.name %></option><% }) %></select>
@@ -74,7 +78,7 @@
   <div id="graph-resize" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Drag or use arrow keys to change graph height"></div>
 </div>
 <div class="row">
-  <button type="button" class="btn" id="copy-graph">Copy nodes</button>
+  <button type="button" class="btn" id="copy-graph" data-count="<%= base %>/copy" data-csrf="<%= it.csrf %>">Copy nodes</button>
   <span class="hint" id="copy-hint">Then press Ctrl+V in the Unreal graph editor.</span>
 </div>
 <% if (bp.effective_rank < 2 && !bp.hidden_at) { %>

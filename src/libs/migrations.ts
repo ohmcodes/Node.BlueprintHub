@@ -236,4 +236,6 @@ export const migrations: string[] = [
   );
   CREATE INDEX votes_blueprint ON votes(blueprint_id);
   `,
+  // Times the graph text was taken with a copy button.
+  'ALTER TABLE blueprints ADD COLUMN copies INTEGER NOT NULL DEFAULT 0',
 ];

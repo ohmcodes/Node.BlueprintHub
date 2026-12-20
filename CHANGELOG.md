@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Each blueprint page shows its views and how many times it has been copied, beside the Star and Fork buttons.
 - Vote blueprints up or down, see each score on its page and card, and sort search by Top score.
 - Drag the bar under a graph on the Create and Edit pages to make it taller or shorter.
 - Array pins show Unreal's grid of squares, and Set and Map pins their own icons, in the colour of what they hold.
