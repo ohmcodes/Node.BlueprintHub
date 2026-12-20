@@ -76,6 +76,7 @@
     </div>
   </footer>
   <script src="/static/js/app.js"></script>
+  <script src="/static/js/unsaved.js"></script>
   <% if (!it.config.production) { %><script src="/static/js/dev-reload.js"></script><% } %>
   <% if (it.graph) { %>
     <script src="/static/js/graph-viewer.js"></script>

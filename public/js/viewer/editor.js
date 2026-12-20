@@ -179,9 +179,6 @@ export function editor(graph) {
   ok.addEventListener('click', () => { dialog.close(); add(text.value); });
   holder.append(dialog);
 
-  const warn = (/** @type {BeforeUnloadEvent} */ event) => { if (dirty() && !graph.session.saved) event.preventDefault(); };
-  if (graph.save) addEventListener('beforeunload', warn);
-
   const store = async () => {
     const target = graph.save;
     if (!target || save.disabled) return;
@@ -210,7 +207,7 @@ export function editor(graph) {
     frame.focus();
     if (on) notice('Editing. The ? button lists the controls.');
   });
-  paste.addEventListener('click', () => { text.value = ''; dialog.showModal(); });
+  paste.addEventListener('click', () => { text.value = text.dataset.was = ''; dialog.showModal(); });
   undo.addEventListener('click', () => step(undone, redone));
   redo.addEventListener('click', () => step(redone, undone));
   save.addEventListener('click', store);
@@ -411,6 +408,8 @@ export function editor(graph) {
     const before = box.dataset.value ?? '';
     const field = /** @type {HTMLTextAreaElement} */ (el('gv-field', '', before.includes('\n') ? 'textarea' : 'input'));
     field.value = before;
+    // Typed but not yet kept still counts as unsaved work.
+    if (canEdit) field.dataset.was = field.value;
     field.size = Math.min(40, Math.max(6, before.length + 2));
     field.setAttribute('aria-label', 'Pin value');
     let done = false;

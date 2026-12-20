@@ -57,5 +57,6 @@
 - Widget Designer preview: add, drag and delete widgets; they appear as graph variables, buttons with click events
 - Admins can restore the database from a backup
 - Graph editor: move, wire, delete and paste nodes, undo and redo, save as a new version
+- Asks before a refresh or leaving a page throws away unsaved work
 - "?" button listing the controls
 - Reroute nodes: rounded, in the wire's colour, with a white connecting dot (hollow until wired)

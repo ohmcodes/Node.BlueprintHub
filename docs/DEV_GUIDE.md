@@ -154,6 +154,13 @@ another site's source.
 once a second and reloads when a template or browser file changed or the server restarted. It holds back while a
 form has typed text or a graph has unsaved edits. A tab opened before this feature needs one manual refresh.
 
+## Unsaved work
+
+`public/js/unsaved.js` asks before a refresh or leaving. It covers POST forms with a typed field, by comparing
+them with what they held at the start; sign-in forms are skipped. A page sent back unsaved after an error puts
+`data-unsaved` on its form. A box outside a form, built by a script, sets `data-was` to what it held. Graph and
+Designer changes on a blueprint page are watched in `viewer/blueprint.js`. The form being sent is left out.
+
 ## Add a page
 1. Function in `src/functions/` if it needs data.
 2. Route in `src/routes/`, ending in `reply.page('pages/name', { title })`.

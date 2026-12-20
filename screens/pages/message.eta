@@ -4,7 +4,7 @@
   <% if (it.config.contactEmail) { %><p>You can also email <a href="mailto:<%= it.config.contactEmail %>"><%= it.config.contactEmail %></a>.</p><% } %>
   <% if (it.sent) { %><p class="notice">Thank you, your message was sent.</p><% } %>
   <% if (it.error) { %><p class="alert" role="alert"><%= it.error %></p><% } %>
-  <form class="form" method="post" action="/contact">
+  <form class="form" method="post" action="/contact"<% if (it.error) { %> data-unsaved<% } %>>
     <input type="hidden" name="_csrf" value="<%= it.csrf %>">
     <input name="website" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true">
     <label>Name <input name="name" maxlength="80" value="<%= it.values.name || '' %>"></label>

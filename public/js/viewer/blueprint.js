@@ -90,6 +90,8 @@ export function mountBlueprint(/** @type {string} */ content, /** @type {HTMLEle
   let at = -1;
   let shown = -1;
   const session = { saved: false };
+  // One save stores every graph and the Designer, so one warning covers them all.
+  if (options.save) addEventListener('beforeunload', (event) => { if (whole() !== original && !session.saved) event.preventDefault(); });
   const lastKey = `bh-graph ${location.pathname}`;
 
   /** Opens a graph or file and marks what was asked for in it. */
