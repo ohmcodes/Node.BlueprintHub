@@ -102,7 +102,9 @@ so the export also writes `public/js/viewer/engine-corners.js` from them. Your o
 no server or client badge. Interface events are recognised by name (`BPI...` or `...Interface`).
 
 **Designer preview** (`layout.js` computes boxes, `designer.js` draws). A simplified Slate layout: canvas,
-overlay, boxes, alignment, padding. Fonts and textures are not measured. Moving rewrites only the slot's
+overlay, boxes, alignment, padding. Fonts and textures are not measured. `fill` colours images, borders and
+buttons without a texture (brush tint times the widget's own colour, linear to sRGB); widgets are drawn in
+document order, canvas children by `ZOrder`. Moving rewrites only the slot's
 `Padding` or canvas `Offsets`.
 
 **Restoring a backup** (Admin, Backup). `restoreBackup` copies the chosen file, migrates the copy, backs up the

@@ -1,5 +1,5 @@
 // The Designer preview: the widgets drawn on a 1920 by 1080 screen, dragged or nudged into place.
-import { addWidget, layout, movable, moveWidget, NEW_WIDGETS, pasteWidgets, readWidgets, removeWidget, SCREEN } from './layout.js';
+import { addWidget, fill, layout, movable, moveWidget, NEW_WIDGETS, pasteWidgets, readWidgets, removeWidget, SCREEN } from './layout.js';
 import { button, el } from './ui.js';
 
 const SNAP = 5;
@@ -51,11 +51,12 @@ export function designer(content, options = {}) {
     const boxes = layout(readWidgets(text));
     const focused = screen.contains(document.activeElement);
     screen.replaceChildren();
-    for (const { item, x, y, width, height, depth } of boxes) {
+    for (const { item, x, y, width, height } of boxes) {
       const box = el('gv-widget');
       box.dataset.name = item.name;
       box.style.cssText = `left:${percent(x, SCREEN.width)};top:${percent(y, SCREEN.height)};`
-        + `width:${percent(width, SCREEN.width)};height:${percent(height, SCREEN.height)};z-index:${depth + 1}`;
+        + `width:${percent(width, SCREEN.width)};height:${percent(height, SCREEN.height)}`;
+      box.style.backgroundColor = fill(item);
       box.title = `${item.name} (${item.cls})`;
       // Textures stay in the project, so the common round controls are drawn as rings.
       if (/thumbstick|joystick/i.test(item.cls)) box.classList.add('gv-stick');
