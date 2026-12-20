@@ -7,7 +7,7 @@ import { editor } from './editor.js';
 import { saveImage } from './image.js';
 import { ENUMS } from './engine-enums.js';
 import { addPin, conversions, convertOperator, convertType, replaceNode } from './edit.js';
-import { addsPins, commentColour, corner, eventNode, localCall, look, member, onSelf, pinColour, pinLabel, pinTip, property, replication, resolveWildcards, titlePin, unescape, usesReplicated, valueColour, words } from './kinds.js';
+import { addsPins, commentColour, corner, eventNode, localCall, look, member, onSelf, pinColour, pinLabel, pinTip, property, replication, resolveWildcards, titlePin, unescape, usesReplicated, valueColour, words, shownPins } from './kinds.js';
 
 /** @typedef {import('./parse.js').GraphNode} GraphNode */
 /** @typedef {import('./parse.js').Pin} Pin */
@@ -66,7 +66,7 @@ function pinRow(/** @type {Pin} */ pin, /** @type {Map<string, HTMLElement>} */ 
   return row;
 }
 
-function drawNode(/** @type {GraphNode} */ node, /** @type {Map<string, HTMLElement>} */ dots, event = false) {
+function drawNode(/** @type {GraphNode} */ node, /** @type {Map<string, HTMLElement>} */ dots, event = false, open = false) {
   const kind = look(node);
   // The editor marks a call to an event with the event's icon, not the function's.
   if (event) kind.icon = 'Event';
@@ -82,7 +82,7 @@ function drawNode(/** @type {GraphNode} */ node, /** @type {Map<string, HTMLElem
     return box;
   }
 
-  const pins = node.pins.filter((p) => !p.hidden).slice(0, MAX_PINS);
+  const pins = shownPins(node, open).slice(0, MAX_PINS);
   const key = (/** @type {Pin} */ p) => `${node.name} ${p.id}`;
 
   if (kind.shape === 'knot') {
@@ -146,6 +146,16 @@ function drawNode(/** @type {GraphNode} */ node, /** @type {Map<string, HTMLElem
     add.setAttribute('type', 'button');
     add.dataset.add = node.name;
     box.append(add);
+  }
+  if (property(node, 'EnabledState') === 'DevelopmentOnly') box.append(el('gv-devonly', 'Development Only'));
+  if (property(node, 'AdvancedPinDisplay') && node.pins.some((p) => p.advanced && !p.hidden)) {
+    const arrow = el(`gv-advanced${open ? ' gv-open' : ''}`, '', 'button');
+    arrow.setAttribute('type', 'button');
+    arrow.setAttribute('aria-expanded', String(open));
+    arrow.setAttribute('aria-label', open ? 'Hide advanced pins' : 'Show advanced pins');
+    arrow.title = arrow.getAttribute('aria-label') ?? '';
+    arrow.dataset.advanced = node.name;
+    box.append(arrow);
   }
   if (replication(node)) box.append(el('gv-replicated'));
   if (property(node, 'bCommentBubbleVisible') === 'True') {
@@ -431,13 +441,17 @@ export function mount(/** @type {string} */ content, /** @type {HTMLElement} */ 
     return options.find?.(node);
   };
 
+  /** Advanced sections opened or closed here; others stay as the text says. Only a view, so nothing to save. */
+  const opened = /** @type {Map<string, boolean>} */ (new Map());
+  const isOpen = (/** @type {GraphNode} */ node) => opened.get(node.name) ?? property(node, 'AdvancedPinDisplay') === 'Shown';
+
   function draw() {
     /** @type {Map<string, HTMLElement>} */
     const dots = new Map();
     boxes = nodes.map((node) => {
       const call = localCall(node);
       const local = target(node);
-      const box = drawNode(node, dots, call?.kind === 'function' && (Boolean(eventNode(nodes, call.name)) || Boolean(local?.event)));
+      const box = drawNode(node, dots, call?.kind === 'function' && (Boolean(eventNode(nodes, call.name)) || Boolean(local?.event)), isOpen(node));
       if (usesReplicated(node, options.replicated ?? '')) box.append(el('gv-replicated'));
       const link = links[keyOf(node)];
       if (local || link) {
@@ -562,7 +576,7 @@ export function mount(/** @type {string} */ content, /** @type {HTMLElement} */ 
     const target = /** @type {Node} */ (event.target);
     if (tools.contains(target) || message.contains(target) || menu.contains(target)) return;
     // A press inside a value being typed is for that box.
-    if (/** @type {Element} */ (target).closest?.('.gv-field, .gv-enum, .gv-add-pin')) return;
+    if (/** @type {Element} */ (target).closest?.('.gv-field, .gv-enum, .gv-add-pin, .gv-advanced')) return;
     // One elsewhere keeps what was typed first, so a drag does not start from the old text.
     if (document.activeElement?.matches('.gv-field')) /** @type {HTMLElement} */ (document.activeElement).blur();
     closeMenu();
@@ -606,6 +620,17 @@ export function mount(/** @type {string} */ content, /** @type {HTMLElement} */ 
   });
   reset.addEventListener('click', fit);
   frame.addEventListener('click', (event) => {
+    const arrow = /** @type {HTMLElement} */ (event.target).closest?.('.gv-advanced');
+    if (arrow instanceof HTMLElement) {
+      const name = arrow.dataset.advanced ?? '';
+      const node = nodes.find((n) => n.name === name);
+      if (!node) return;
+      opened.set(name, !isOpen(node));
+      draw();
+      // The redraw replaced the button, so a keyboard user would lose their place.
+      /** @type {HTMLElement | null} */ (world.querySelector(`[data-advanced="${CSS.escape(name)}"]`))?.focus({ preventScroll: true });
+      return;
+    }
     const add = /** @type {HTMLElement} */ (event.target).closest?.('.gv-add-pin');
     if (add instanceof HTMLElement) editing.change(addPin(editing.content(), add.dataset.add ?? ''));
   });
@@ -615,7 +640,7 @@ export function mount(/** @type {string} */ content, /** @type {HTMLElement} */ 
   // Double left-click follows a node's link.
   frame.addEventListener('dblclick', (event) => {
     // Two quick clicks on a checkbox or a value are meant for it.
-    if (document.elementFromPoint(event.clientX, event.clientY)?.closest('.gv-check, .gv-typed, .gv-field, .gv-enum, .gv-add-pin')) return;
+    if (document.elementFromPoint(event.clientX, event.clientY)?.closest('.gv-check, .gv-typed, .gv-field, .gv-enum, .gv-add-pin, .gv-advanced')) return;
     const index = nodeAt(event);
     if (index < 0) return;
     // A variable shows its default value.

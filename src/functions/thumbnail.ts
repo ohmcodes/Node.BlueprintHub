@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { canvas, fit, mix, rgb, textWidth, type RGB } from '../libs/canvas.ts';
 import { parseNodes, type GraphNode, type Pin } from '../../public/js/viewer/parse.js';
 import { splitGraphs } from '../../public/js/viewer/graphs.js';
-import { addsPins, commentColour, look, member, pinColour, pinLabel, property, resolveWildcards, titlePin, unescape, valueColour } from '../../public/js/viewer/kinds.js';
+import { addsPins, commentColour, look, member, pinColour, pinLabel, property, resolveWildcards, titlePin, unescape, valueColour, shownPins } from '../../public/js/viewer/kinds.js';
 import { curved } from '../../public/js/viewer/wires.js';
 
 const W = 1200;
@@ -37,7 +37,7 @@ function measure(node: GraphNode) {
     const size = (key: string, fallback: number) => Math.abs(coordinate(Number(property(node, key)))) || fallback;
     return { node, kind, x, y, w: size('NodeWidth', 400), h: size('NodeHeight', 200), header: 0, pins: [] as Pin[], rows: 0 };
   }
-  const pins = node.pins.filter((p) => !p.hidden).slice(0, MAX_PINS);
+  const pins = shownPins(node).slice(0, MAX_PINS);
   if (kind.shape === 'knot') return { node, kind, x, y, w: 42, h: 24, header: 0, pins, rows: 0 };
   const inputs = pins.filter((p) => !p.output);
   const inTitle = kind.shape === 'node' ? titlePin(node) : undefined;
@@ -50,8 +50,12 @@ function measure(node: GraphNode) {
   const middle = kind.shape === 'compact' ? textWidth(short(kind.title), 22) + 16 : 20;
   const heading = header ? Math.max(textWidth(short(kind.title), 14) + 34, textWidth(short(kind.subtitle ?? ''), 11) + 34) : 0;
   const w = Math.min(520, Math.max(110, heading, side(inputs) + side(outputs) + middle));
-  return { node, kind, x, y, w, h: header + rows * 24 + (addsPins(node) ? 30 : 10), header, pins, rows };
+  return { node, kind, x, y, w, h: header + rows * 24 + (addsPins(node) ? 30 : 10) + footer(node), header, pins, rows };
 }
+
+/** Room under the pins for the "Development Only" banner and the advanced arrow, as the viewer draws them. */
+const footer = (node: GraphNode) => (property(node, 'EnabledState') === 'DevelopmentOnly' ? 20 : 0)
+  + (property(node, 'AdvancedPinDisplay') && node.pins.some((p) => p.advanced && !p.hidden) ? 14 : 0);
 
 /** What an unwired input holds, as the viewer shows it in its box. */
 function typedValue(node: GraphNode, pin: Pin) {

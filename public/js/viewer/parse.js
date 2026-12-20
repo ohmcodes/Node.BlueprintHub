@@ -16,6 +16,7 @@
  * @property {string} valueObject short name of that type's object, or empty
  * @property {string} value DefaultValue, or the words of DefaultTextValue on a text pin; still escaped
  * @property {boolean} hidden
+ * @property {boolean} advanced folded away while the node's advanced section is closed
  * @property {string} tip PinToolTip as the editor wrote it, or empty
  */
 
@@ -66,6 +67,7 @@ function readPin(/** @type {string} */ line) {
     valueObject: container === 'Map' ? shortName(field(line, 'TerminalSubCategoryObject')) : '',
     value: field(line, 'PinType\\.PinCategory') === 'text' ? TEXT_VALUE.exec(line)?.[2] ?? '' : field(line, 'DefaultValue'),
     hidden: line.includes('bHidden=True'),
+    advanced: line.includes('bAdvancedView=True'),
     tip: field(line, 'PinToolTip'),
   };
 }

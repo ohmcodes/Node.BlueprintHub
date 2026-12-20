@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Print String, line traces, Spawn Actor and other nodes fold their extra settings behind an arrow, as in Unreal, and development-only nodes say so.
 - Vote blueprints up or down, see each score on its page and card, and sort search by Top score.
 - Drag the bar under a graph on the Create and Edit pages to make it taller or shorter.
 - Array pins show Unreal's grid of squares, and Set and Map pins their own icons, in the colour of what they hold.
