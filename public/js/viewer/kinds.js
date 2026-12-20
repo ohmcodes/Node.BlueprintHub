@@ -197,6 +197,16 @@ export function look(/** @type {GraphNode} */ node) {
   };
 }
 
+/** The words beside a pin. The editor leaves the plain execution pins unnamed, and labels the Self node's output. */
+export const pinLabel = (/** @type {import('./parse.js').Pin} */ pin) => pin.label || (pin.name === 'self' && pin.output ? 'Self'
+  : ['execute', 'then', 'self'].includes(pin.name) ? '' : words(pin.category === 'bool' ? pin.name.replace(/^b(?=[A-Z])/, '') : pin.name));
+
+/** A comment box's colour as screen RGB; the paste holds linear values. */
+export const commentColour = (/** @type {GraphNode} */ node) => ['R', 'G', 'B'].map((c) => {
+  const value = Number(new RegExp(`${c}=([0-9.]+)`).exec(property(node, 'CommentColor'))?.[1] ?? 1);
+  return Math.round(Math.min(1, value) ** (1 / 2.2) * 255);
+});
+
 export const pinColour = (/** @type {import('./parse.js').Pin} */ pin) =>
   STRUCT_COLOURS[pin.subObject] ?? PIN_COLOURS[pin.category] ?? '#8a8a8a';
 

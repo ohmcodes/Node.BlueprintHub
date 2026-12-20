@@ -7,7 +7,7 @@ import { editor } from './editor.js';
 import { saveImage } from './image.js';
 import { ENUMS } from './engine-enums.js';
 import { conversions, convertOperator, convertType, replaceNode } from './edit.js';
-import { corner, eventNode, localCall, look, member, onSelf, pinColour, pinTip, property, replication, unescape, usesReplicated, words } from './kinds.js';
+import { commentColour, corner, eventNode, localCall, look, member, onSelf, pinColour, pinLabel, pinTip, property, replication, unescape, usesReplicated, words } from './kinds.js';
 
 /** @typedef {import('./parse.js').GraphNode} GraphNode */
 /** @typedef {import('./parse.js').Pin} Pin */
@@ -47,9 +47,7 @@ function pinRow(/** @type {Pin} */ pin, /** @type {Map<string, HTMLElement>} */ 
   const dot = el(`gv-dot${pin.category === 'exec' ? ' gv-exec' : ''}${pin.links.length ? ' gv-linked' : ''}${pin.container ? ' gv-many' : ''}`);
   dot.style.setProperty('--pin', pinColour(pin));
   dots.set(key, dot);
-  // The editor leaves the plain execution pins unnamed.
-  // The one output called self is the Self node's, which the editor labels.
-  const label = bare ? '' : pin.label || (pin.name === 'self' && pin.output ? 'Self' : ['execute', 'then', 'self'].includes(pin.name) ? '' : words(pin.category === 'bool' ? pin.name.replace(/^b(?=[A-Z])/, '') : pin.name));
+  const label = bare ? '' : pinLabel(pin);
   row.append(dot, el('gv-label', label, 'span'));
   // A free Target pin of a call on this Blueprint means itself, and the editor says so.
   if (self && pin.name === 'self' && !pin.output && !pin.links.length) row.append(el('gv-value', 'self', 'span'));
@@ -78,11 +76,7 @@ function drawNode(/** @type {GraphNode} */ node, /** @type {Map<string, HTMLElem
   if (kind.shape === 'comment') {
     box.style.width = `${Number(property(node, 'NodeWidth')) || 400}px`;
     box.style.height = `${Number(property(node, 'NodeHeight')) || 200}px`;
-    const rgb = ['R', 'G', 'B'].map((c) => {
-      const value = Number(new RegExp(`${c}=([0-9.]+)`).exec(property(node, 'CommentColor'))?.[1] ?? 1);
-      return Math.round(Math.min(1, value) ** (1 / 2.2) * 255);
-    });
-    box.style.setProperty('--comment', rgb.join(' '));
+    box.style.setProperty('--comment', commentColour(node).join(' '));
     box.append(el('gv-title', kind.title));
     return box;
   }

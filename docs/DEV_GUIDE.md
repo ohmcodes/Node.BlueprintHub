@@ -72,8 +72,13 @@ address works by itself; a web font or cross-origin picture would not.
 
 **Embeds are anonymous.** `/embed/` sets no cookie, reads no session and is the only page other sites may frame.
 
-**Link preview thumbnails are drawn by us** (`functions/thumbnail.ts`): coloured boxes and wires, no text, no
-native image library. Cached in memory by blueprint and version.
+**Link preview thumbnails are drawn by us** (`functions/thumbnail.ts`, pixel shapes in `libs/canvas.ts`): no native
+image library. Text uses our own stroke font (`libs/font.ts`, printable ASCII only; other letters show as `?`).
+Titles, colours, pin names and wire curves come from the viewer's modules (`kinds.js`, `wires.js`), so keep those free
+of browser-only code. Node sizes are estimated, so they differ a little from the page. A graph is never drawn below
+1.5 pixels per unit: a big one shows its first event, so the text stays readable in a chat window. Node, wire and
+comment counts are capped because a crafted paste would otherwise stall the server (about 1 s at the 1 MB limit).
+Cached in memory by blueprint and version.
 
 **Node settings are keyed by what a node points at** (`functions/nodes.ts`, `linkKey` in `parse.js`). A link
 belongs to the called function or cast class, so it survives new versions, and it is read through `curatedList`
