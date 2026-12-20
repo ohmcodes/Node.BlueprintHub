@@ -10,7 +10,7 @@
 </head>
 <body class="embed-page">
   <textarea id="graph-source" hidden readonly><%= it.version.content %></textarea>
-  <div id="graph" data-embed data-title="<%= it.bp.title %>" data-type="<%= it.bp.type %>" data-replicated="<%= it.bp.replicated %>" data-repnotify="<%= it.bp.repnotify %>" data-defaults="<%= it.bp.variable_defaults %>" data-links="<%= JSON.stringify(it.nodeLinks) %>"></div>
+  <div id="graph" data-embed data-start="<%= JSON.stringify(it.start) %>" data-title="<%= it.bp.title %>" data-type="<%= it.bp.type %>" data-replicated="<%= it.bp.replicated %>" data-repnotify="<%= it.bp.repnotify %>" data-defaults="<%= it.bp.variable_defaults %>" data-links="<%= JSON.stringify(it.nodeLinks) %>"></div>
   <div class="embed-bar">
     <a href="/blueprint/<%= it.bp.slug %>" target="_blank" rel="noopener"><%= it.bp.title %></a>
     <span class="hint">by <%= it.bp.author %> · UE <%= it.bp.ue_version %></span>

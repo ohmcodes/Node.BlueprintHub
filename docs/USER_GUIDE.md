@@ -84,6 +84,11 @@ Copied nodes do not say which variables replicate. List them under "Replicated v
 **Embed or share** has the code for another website and the link
 that shows a preview card in Discord, with a close-up of where the graph starts. Private blueprints have neither.
 
+To make the embedded graph start somewhere else, pan and zoom the graph, then tick **Start the embed at the view
+I am looking at now**. You can also write the address by hand: `?graph=Name&x=400&y=-120&zoom=0.75`, where
+`x` and `y` are the graph position at the middle of the frame and `zoom` runs from 0.1 to 2 (1 is 1:1).
+Any of them can be left out.
+
 ## What a graph needs
 The page lists variables, events, functions, assets and modules found in the text, and the oldest engine that
 should take it. Variables show the default value the author gave, if any. The engine is the author's choice, raised if the text uses something newer; treat it as a guide.

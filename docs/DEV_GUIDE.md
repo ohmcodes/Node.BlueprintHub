@@ -86,6 +86,10 @@ address works by itself; a web font or cross-origin picture would not.
 
 **Embeds are anonymous.** `/embed/` sets no cookie, reads no session and is the only page other sites may frame.
 
+**An embed's start view** is in its address (`public/js/viewer/view.js`, shared by the route and the page):
+`graph` (a name), `x`, `y` (graph units at the middle of the frame, so any iframe size shows the same spot) and
+`zoom`. Bad values are dropped and large ones clamped. With any of them the reader's last-open graph is ignored.
+
 **Link preview thumbnails are drawn by us** (`functions/thumbnail.ts`, pixel shapes in `libs/canvas.ts`): no native
 image library. Text uses our own stroke font (`libs/font.ts`, printable ASCII only; other letters show as `?`).
 Titles, colours, pin names and wire curves come from the viewer's modules (`kinds.js`, `wires.js`), so keep those free

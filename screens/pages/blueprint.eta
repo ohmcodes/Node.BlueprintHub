@@ -80,8 +80,9 @@
 <% if (bp.effective_rank < 2 && !bp.hidden_at) { %>
   <details class="embed"><summary>Embed or share</summary>
     <label class="hint">Embed code
-      <textarea rows="2" class="code" readonly data-select><iframe src="<%= it.config.baseUrl %>/embed/<%= bp.slug %>" width="100%" height="480" style="border:0" loading="lazy" allowfullscreen title="Unreal graph"></iframe></textarea>
+      <textarea id="embed-code" rows="3" class="code" readonly data-select><iframe src="<%= it.config.baseUrl %>/embed/<%= bp.slug %>" width="100%" height="480" style="border:0" loading="lazy" allowfullscreen title="Unreal graph"></iframe></textarea>
     </label>
+    <label class="hint check"><input type="checkbox" id="embed-view"> Start the embed at the view I am looking at now (graph, position and zoom)</label>
     <label class="hint">Link (shows a preview card in Discord)
       <input class="wide" readonly data-select value="<%= it.config.baseUrl %>/blueprint/<%= bp.slug %>">
     </label>
