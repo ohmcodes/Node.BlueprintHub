@@ -62,6 +62,49 @@ describe('stars, forks and lists', () => {
     assert.equal((await t.db.get<{ n: number }>('SELECT COUNT(*) AS n FROM favorites'))!.n, 0);
   });
 
+  it('counts one vote per account, sorts by score and follows the visibility rules', async () => {
+    const author = await registered(t.app, 'voteauthor');
+    const fan = await registered(t.app, 'votefan');
+    const slug = await created(author, { title: 'Vote on me' });
+    const later = await created(author, { title: 'Newer, unvoted' });
+    const url = `/blueprint/${slug}/vote`;
+    const score = async () => (await t.db.get<{ n: number }>(
+      'SELECT COALESCE(SUM(v.value), 0) AS n FROM votes v JOIN blueprints b ON b.id=v.blueprint_id WHERE b.slug=?', slug))!.n;
+
+    assert.equal((await anon().post(url, { value: '1' })).statusCode, 401);
+    assert.equal((await fan.request('POST', url, { value: '1' })).statusCode, 403);
+    assert.equal((await fan.post(url, { value: '5' })).statusCode, 400);
+    assert.equal((await fan.post(url)).statusCode, 400);
+    const guest = anon();
+    await guest.post('/guest');
+    assert.equal((await guest.post(url, { value: '1' })).statusCode, 403);
+
+    await fan.post(url, { value: '1' });
+    await fan.post(url, { value: '1' });
+    assert.equal(await score(), 1);
+    const page = (await fan.get(`/blueprint/${slug}`)).body;
+    assert.match(page, /score 1 ·/);
+    assert.match(page, /value="0" title="Remove your up vote"/);
+    const sorted = (await anon().get('/search?sort=score')).body;
+    assert.ok(sorted.indexOf(slug) < sorted.indexOf(later));
+    assert.match(sorted, /score 1 ·/);
+    assert.equal((await fan.get('/portal/export')).json().votes[0].value, 1);
+
+    await fan.post(url, { value: '-1' });
+    assert.equal(await score(), -1);
+    await fan.post(url, { value: '0' });
+    assert.equal(await score(), 0);
+
+    await fan.post(url, { value: '1' });
+    await author.post(`/blueprint/${slug}/edit`, post({ title: 'Vote on me', visibility: 'private', base_version: '1' }));
+    assert.equal((await fan.post(url, { value: '-1' })).statusCode, 404);
+    assert.equal(await score(), 1);
+    assert.equal((await fan.get('/portal/export')).json().votes[0].blueprint, null);
+
+    await fan.post('/portal/delete-account', { confirm: 'votefan', password: 'test-password-123' });
+    assert.equal((await t.db.get<{ n: number }>('SELECT COUNT(*) AS n FROM votes'))!.n, 0);
+  });
+
   it('stars into a category and sorts by stars and comments', async () => {
     const author = await registered(t.app, 'star-author');
     const fan = await registered(t.app, 'star-fan');

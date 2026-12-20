@@ -11,7 +11,7 @@
     <% it.constants.CLASS_TAGS.forEach((v) => { %><option <%= sel(f.class_tag, v) %>><%= v %></option><% }) %></select>
   <input name="tag" value="<%= f.tag %>" placeholder="Tag" aria-label="Tag">
   <input name="author" value="<%= f.author %>" placeholder="Author" aria-label="Author">
-  <select name="sort" aria-label="Sort"><option value="">Newest</option><option value="views" <%= sel(f.sort, 'views') %>>Most viewed</option><option value="stars" <%= sel(f.sort, 'stars') %>>Most starred</option><option value="discussed" <%= sel(f.sort, 'discussed') %>>Most discussed</option></select>
+  <select name="sort" aria-label="Sort"><option value="">Newest</option><option value="views" <%= sel(f.sort, 'views') %>>Most viewed</option><option value="score" <%= sel(f.sort, 'score') %>>Top score</option><option value="stars" <%= sel(f.sort, 'stars') %>>Most starred</option><option value="discussed" <%= sel(f.sort, 'discussed') %>>Most discussed</option></select>
   <select name="has" aria-label="Activity"><option value="">Any activity</option><option value="stars" <%= sel(f.has, 'stars') %>>Has stars</option><option value="comments" <%= sel(f.has, 'comments') %>>Has comments</option></select>
   <button class="btn">Search</button>
 </form>

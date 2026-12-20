@@ -40,6 +40,7 @@ const SELECT = `SELECT b.*, u.username AS author, u.banned_at AS author_banned, 
   w.id AS workspace_id, w.name AS workspace_name, ${EFFECTIVE} AS effective_rank,
   (SELECT group_concat(t.name, ',') FROM blueprint_tags bt JOIN tags t ON t.id = bt.tag_id WHERE bt.blueprint_id = b.id) AS tags,
   (SELECT COUNT(*) FROM stars s JOIN users su ON su.id = s.user_id WHERE s.blueprint_id = b.id AND su.banned_at IS NULL) AS stars,
+  (SELECT COALESCE(SUM(v.value), 0) FROM votes v JOIN users vu ON vu.id = v.user_id WHERE v.blueprint_id = b.id AND vu.banned_at IS NULL) AS score,
   (SELECT COUNT(*) FROM comments c JOIN users cu ON cu.id = c.user_id
     WHERE c.blueprint_id = b.id AND c.deleted_at IS NULL AND cu.banned_at IS NULL) AS comments,
   (SELECT COUNT(*) FROM blueprints f WHERE f.forked_from = b.id AND f.deleted_at IS NULL) AS forks
@@ -320,7 +321,7 @@ export async function search(db: Db, filters: SearchFilters, perPage = 20) {
   if (filters.has === 'stars') where.push('EXISTS (SELECT 1 FROM stars s WHERE s.blueprint_id=b.id)');
   if (filters.has === 'comments') where.push('EXISTS (SELECT 1 FROM comments c WHERE c.blueprint_id=b.id AND c.deleted_at IS NULL)');
 
-  const SORTS: Record<string, string> = { views: 'b.views DESC, b.id DESC', stars: 'stars DESC, b.id DESC', discussed: 'comments DESC, b.id DESC' };
+  const SORTS: Record<string, string> = { views: 'b.views DESC, b.id DESC', stars: 'stars DESC, b.id DESC', score: 'score DESC, b.id DESC', discussed: 'comments DESC, b.id DESC' };
   const order = SORTS[filters.sort ?? ''] ?? 'b.id DESC';
   const page = Math.min(10_000, Math.max(1, Math.floor(filters.page || 1)));
   const rows = await db.all(`${SELECT} WHERE ${where.join(' AND ')} ORDER BY ${order} LIMIT ? OFFSET ?`,

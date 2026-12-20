@@ -56,12 +56,14 @@ that still holds blueprints cannot be deleted.
 ## Visibility
 Public: listed. Unlisted: link only. Private: only you. The strictest of workspace, project and blueprint applies.
 
-## Stars, favorites, forks and comments
+## Stars, favorites, votes, forks and comments
 **Star** saves a blueprint to your library. **Fork** makes your own copy, never more visible than the original.
 **Add to favorites** is a private bookmark, listed under **Library > Favorites**: it is not counted and nobody else sees it.
 As with stars, another person's unlisted blueprint is not listed there unless you collaborate on it.
+The up and down arrows vote on a blueprint: one vote each, click the same arrow again to take it back. The score is
+ups minus downs, shown on the page and cards; search can sort by **Top score**.
 Create categories in **Library** to file stars and forks. Comments accept Markdown; the writer, the blueprint
-owner and maintainers can delete them. Stars, favorites, comments and following need an account.
+owner and maintainers can delete them. Stars, favorites, votes, comments and following need an account.
 
 ## Following and notifications
 Follow an author on their profile, or a tag on its search page. **Notifications** tells you when they publish
@@ -109,9 +111,9 @@ Deleted blueprints disappear at once. A maintainer can restore them for 30 days.
 Blueprint cards and the sections under a graph start folded; tap the arrow or the heading to open one. On larger screens they are open and can be folded the same way. Editing a graph needs a mouse and keyboard.
 
 ## Your data
-**Settings > Download my data** saves one JSON file: profile, blueprints with every version, images, comments, stars, favorites, collections and follows.
+**Settings > Download my data** saves one JSON file: profile, blueprints with every version, images, comments, stars, favorites, votes, collections and follows.
 
-**Settings > Delete my account** asks for your username (and password, if you have one). It removes your blueprints, images, comments, stars, favorites and collections at once and cannot be undone. Forks other people made stay theirs; changes you saved to their blueprints stay without your name. Backups keep a copy until they rotate out. The only maintainer must promote someone else first.
+**Settings > Delete my account** asks for your username (and password, if you have one). It removes your blueprints, images, comments, stars, favorites, votes and collections at once and cannot be undone. Forks other people made stay theirs; changes you saved to their blueprints stay without your name. Backups keep a copy until they rotate out. The only maintainer must promote someone else first.
 
 ## Appearance
 The sun button switches dark and light. The color square sets the accent. **Settings** has the icon color.

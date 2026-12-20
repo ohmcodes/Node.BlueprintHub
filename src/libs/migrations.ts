@@ -225,4 +225,15 @@ export const migrations: string[] = [
   );
   CREATE INDEX favorites_blueprint ON favorites(blueprint_id);
   `,
+  // One up or down vote per person per blueprint; the score is their sum.
+  `
+  CREATE TABLE votes (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    blueprint_id INTEGER NOT NULL REFERENCES blueprints(id) ON DELETE CASCADE,
+    value INTEGER NOT NULL CHECK (value IN (-1, 1)),
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, blueprint_id)
+  );
+  CREATE INDEX votes_blueprint ON votes(blueprint_id);
+  `,
 ];

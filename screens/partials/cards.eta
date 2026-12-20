@@ -14,7 +14,7 @@
       <% if (bp.class_tag) { %><a class="pill" href="/search?class_tag=<%= bp.class_tag %>"><%= bp.class_tag %></a><% } %>
     </div>
     <div class="card-more">
-    <p class="by">by <a href="/u/<%= bp.author %>"><%= bp.author %></a> · <%= it.date(bp.created_at) %> · <%= bp.views %> views · <%= bp.stars %> stars · <%= bp.comments %> comments</p>
+    <p class="by">by <a href="/u/<%= bp.author %>"><%= bp.author %></a> · <%= it.date(bp.created_at) %> · <%= bp.views %> views · score <%= bp.score %> · <%= bp.stars %> stars · <%= bp.comments %> comments</p>
     <% if (bp.tags) { %>
       <p class="tags"><% bp.tags.split(',').forEach((t) => { %><a href="/search?tag=<%= encodeURIComponent(t) %>">#<%= t %></a> <% }) %></p>
     <% } %>

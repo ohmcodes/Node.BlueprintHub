@@ -9,7 +9,7 @@
     <li class="card">
       <div class="meta"><span class="pill type"><%= bp.type %></span><span class="pill">UE <%= bp.ue_version %></span></div>
       <h3><a href="/blueprint/<%= bp.slug %>"><%= bp.title %></a></h3>
-      <p class="by">by <a href="/u/<%= bp.author %>"><%= bp.author %></a> · <%= bp.stars %> stars</p>
+      <p class="by">by <a href="/u/<%= bp.author %>"><%= bp.author %></a> · score <%= bp.score %> · <%= bp.stars %> stars</p>
       <% if (c.isOwner) { %>
         <form method="post" action="/collection/<%= c.slug %>/items/<%= bp.id %>/delete"><input type="hidden" name="_csrf" value="<%= it.csrf %>"><button class="btn ghost small">Remove</button></form>
       <% } %>

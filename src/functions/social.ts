@@ -1,4 +1,4 @@
-// Stars, favorites, categories, comments, follows and notifications.
+// Stars, favorites, votes, categories, comments, follows and notifications.
 // Callers pass blueprints they got from getBlueprint, so visibility is already checked.
 import type { Db, Row } from '../libs/db.ts';
 import { AppError, forbidden, notFound } from '../libs/errors.ts';
@@ -61,6 +61,20 @@ export async function setFavorite(db: Db, user: User, bp: Row, on: boolean) {
   requireAccount(user);
   if (!on) return void await db.run('DELETE FROM favorites WHERE user_id=? AND blueprint_id=?', user.id, bp.id);
   await db.run('INSERT OR IGNORE INTO favorites (user_id, blueprint_id, created_at) VALUES (?,?,?)', user.id, bp.id, Date.now());
+}
+
+export const voteOf = async (db: Db, userId: number, blueprintId: number) => (await db.get<{ value: number }>(
+  'SELECT value FROM votes WHERE user_id=? AND blueprint_id=?', userId, blueprintId))?.value ?? 0;
+
+/** 1 is up, -1 is down, 0 takes the vote back. */
+export async function setVote(db: Db, user: User, bp: Row, value: number) {
+  requireAccount(user);
+  if (value === 0) return void await db.run('DELETE FROM votes WHERE user_id=? AND blueprint_id=?', user.id, bp.id);
+  if (value !== 1 && value !== -1) throw new AppError('A vote is up or down.');
+  await db.run(
+    `INSERT INTO votes (user_id, blueprint_id, value, created_at) VALUES (?,?,?,?)
+     ON CONFLICT (user_id, blueprint_id) DO UPDATE SET value=excluded.value`,
+    user.id, bp.id, value, Date.now());
 }
 
 export async function setForkCategory(db: Db, user: User, bp: Row, categoryId?: number) {
