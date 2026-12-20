@@ -26,7 +26,7 @@
 
 ## Done (Milestone 2)
 
-**Social**: stars and forks with your own categories, private favorites, comments (Markdown), most starred and most discussed on the home page and in search, follow authors and tags, notifications.
+**Social**: stars and forks with your own categories, private favorites, up and down votes with a score sort, comments (Markdown), most starred and most discussed on the home page and in search, follow authors and tags, notifications.
 
 **Together**: collaborators who can edit, stale saves refused, version history with a node-by-node comparison.
 

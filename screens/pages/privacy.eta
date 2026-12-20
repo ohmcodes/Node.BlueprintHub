@@ -6,7 +6,7 @@
   <ul>
     <li>Account: username, email, a salted password hash, optional bio and avatar, and your theme. With Google sign-in: your Google account ID and email. Maintainers also have a two-factor key.</li>
     <li>Content you post, its history, images, comments, reports and messages you send through the contact form.</li>
-    <li>Your stars, favorites, forks, categories, collections, follows and notifications.</li>
+    <li>Your stars, favorites, votes, forks, categories, collections, follows and notifications.</li>
     <li>Sign-in sessions and password reset requests, stored as hashes.</li>
     <li>Your network address is used in memory for rate limiting and may appear in server logs.</li>
     <li>View counts are a number per blueprint. They do not record who looked.</li>
@@ -15,7 +15,7 @@
   <p>To run your account, show what you post to the people you choose, send password reset mail, answer your messages, and stop abuse. We do not sell your data, show advertising or use analytics.</p>
   <h2>Who can see it</h2>
   <ul>
-    <li>Your username, bio, avatar, comments, star counts and public collections are visible to others. Your email is not shown to other users.</li>
+    <li>Your username, bio, avatar, comments, star counts, vote scores and public collections are visible to others. Your email is not shown to other users.</li>
     <li>Blueprints follow the visibility you choose. Unlisted ones are readable by anyone with the link.</li>
     <li>Maintainers can see accounts, email addresses, content (private too) and messages to run and moderate the site.</li>
   </ul>
@@ -34,7 +34,7 @@
   <h2>How long it is kept</h2>
   <p>Account data stays until you delete your account. Deleted blueprints can be restored for 30 days and are then removed by maintainer cleanup. Database backups are kept for a limited time, so deleted data can remain in them until they rotate out.</p>
   <h2>Your choices</h2>
-  <p>In <a href="/portal/settings">Settings</a> you can download your data as a file, or delete your account. Deleting removes your blueprints, images, comments, stars, favorites and collections at once. Forks other people made stay theirs, and changes you saved to other people's blueprints stay without your name.</p>
+  <p>In <a href="/portal/settings">Settings</a> you can download your data as a file, or delete your account. Deleting removes your blueprints, images, comments, stars, favorites, votes and collections at once. Forks other people made stay theirs, and changes you saved to other people's blueprints stay without your name.</p>
   <p>You can also ask to see, correct or delete data about you, including contact form messages, which are not tied to an account.</p>
   <h2>Security</h2>
   <p>Passwords are hashed and session cookies are stored only as hashes. No site is perfectly secure, so use a password you do not use elsewhere.</p>

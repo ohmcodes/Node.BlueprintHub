@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify';
 import { getBlueprint } from '../functions/blueprints.ts';
 import {
   addComment, createCategory, deleteCategory, deleteComment, library, listCategories, listFollows,
-  markAllRead, notifications, setFavorite, setFollow, setForkCategory, star, unstar, type LibraryTab,
+  markAllRead, notifications, setFavorite, setFollow, setForkCategory, setVote, star, unstar, type LibraryTab,
 } from '../functions/social.ts';
 import { body, param, query, requireUser, safeNext, tight, type Ctx } from '../libs/web.ts';
 
@@ -22,6 +22,13 @@ export default function socialRoutes(app: FastifyInstance, { db }: Ctx) {
     const user = requireUser(req);
     const bp = await getBlueprint(db, param(req, 'slug'), user);
     await setFavorite(db, user, bp, body(req).action !== 'remove');
+    return back(reply, bp.slug);
+  });
+
+  app.post('/blueprint/:slug/vote', tight(60, '10 minutes'), async (req, reply) => {
+    const user = requireUser(req);
+    const bp = await getBlueprint(db, param(req, 'slug'), user);
+    await setVote(db, user, bp, Number(body(req).value ?? NaN));
     return back(reply, bp.slug);
   });
 

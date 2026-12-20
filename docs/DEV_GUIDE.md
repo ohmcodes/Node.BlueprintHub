@@ -49,6 +49,9 @@ both; a client that sends only `base_version` (the M3 API may) still gets the gr
 **Action functions take a blueprint row from `getBlueprint`** (`star`, `addComment`, `addImage`...), so the
 "may they see it" check happens once, in the route's first line. Never pass a row you read some other way.
 
+**Votes** (`votes`, value 1 or -1) are summed on read as `score`, leaving out banned users, like star counts. The
+form sends the value wanted (0 takes it back), so a repeated submit cannot flip a vote.
+
 **Followers are told once.** `blueprints.announced` flips the first time a blueprint is publicly listed by a
 create, save or fork. Making a whole workspace public later sends nothing, which avoids a flood.
 

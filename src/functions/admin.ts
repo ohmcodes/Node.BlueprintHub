@@ -163,6 +163,7 @@ export async function exportJson(db: Db) {
     categories: await db.all('SELECT * FROM categories'),
     stars: await db.all('SELECT * FROM stars'),
     favorites: await db.all('SELECT * FROM favorites'),
+    votes: await db.all('SELECT * FROM votes'),
     comments: await db.all('SELECT * FROM comments'),
     collaborators: await db.all('SELECT * FROM collaborators'),
     links: await db.all('SELECT * FROM links'),

@@ -8,7 +8,7 @@ import { nodeLinks, setDefault, setNodeLink, setReplication } from '../functions
 import { myCollections } from '../functions/collections.ts';
 import { createWithImages, listCollaborators, listImages, related } from '../functions/extras.ts';
 import { neededEngine, summarize } from '../functions/graph.ts';
-import { listCategories, listComments, isFavorite, starOf } from '../functions/social.ts';
+import { listCategories, listComments, isFavorite, starOf, voteOf } from '../functions/social.ts';
 import { AppError, forbidden, notFound } from '../libs/errors.ts';
 import { MAX_IMAGE_BYTES, MAX_IMAGES } from '../libs/images.ts';
 import { renderMarkdown } from '../libs/markdown.ts';
@@ -104,6 +104,7 @@ export default function blueprintRoutes(app: FastifyInstance, { db, config }: Ct
       comments: (await listComments(db, bp.id)).map((c) => ({ ...c, html: renderMarkdown(c.body) })),
       starred: user ? await starOf(db, user.id, bp.id) : undefined,
       favorite: user ? await isFavorite(db, user.id, bp.id) : false,
+      vote: user ? await voteOf(db, user.id, bp.id) : 0,
       categories: user ? await listCategories(db, user.id) : [],
       collections: user && !user.is_guest ? await myCollections(db, user.id) : [],
       // Link preview cards, for blueprints a signed-out visitor can open.
