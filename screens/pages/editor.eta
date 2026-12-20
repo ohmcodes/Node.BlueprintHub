@@ -15,7 +15,7 @@
     </div>
   </div>
 <% } else { %>
-<form class="panel form" method="post" action="<%= edit ? '/blueprint/' + it.slug + '/edit' : '/create' %>">
+<form class="panel form" method="post" action="<%= edit ? '/blueprint/' + it.slug + '/edit' : '/create' %>"<% if (it.error) { %> data-unsaved<% } %>>
   <input type="hidden" name="_csrf" value="<%= it.csrf %>">
   <% if (edit) { %><input type="hidden" name="base_version" value="<%= v.base_version %>"><input type="hidden" name="base_revision" value="<%= v.base_revision || '' %>"><% } %>
   <label>Title <input name="title" required maxlength="120" value="<%= v.title || '' %>"></label>

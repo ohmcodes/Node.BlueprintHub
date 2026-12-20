@@ -173,9 +173,9 @@ function nodeForm(/** @type {{ action: string, csrf: string }} */ edit, /** @typ
  * opens without the text, to show just the default value. It opens over the page, fullscreen included.
  * @param {{ links: Record<string, NodeLink>, keyOf: (node: GraphNode) => string, mode: (node: GraphNode) => string,
  *   defaults: Record<string, string>, target: (node: GraphNode) => Target | undefined,
- *   apply: (name: string, text: string) => string, edit?: { action: string, csrf: string }, leaving: () => void }} about
+ *   apply: (name: string, text: string) => string, edit?: { action: string, csrf: string }, keeps: boolean, leaving: () => void }} about
  */
-function rawDialog({ links, keyOf, mode, defaults, target: leadsTo, apply, edit, leaving }) {
+function rawDialog({ links, keyOf, mode, defaults, target: leadsTo, apply, edit, keeps, leaving }) {
   const dialog = /** @type {HTMLDialogElement} */ (el('gv-raw', '', 'dialog'));
   const title = el('gv-raw-title', '', 'strong');
   const settings = el('gv-raw-settings');
@@ -304,6 +304,7 @@ function rawDialog({ links, keyOf, mode, defaults, target: leadsTo, apply, edit,
       title.textContent = brief ? member(node, 'VariableReference') : node.name;
       text.hidden = change.hidden = copy.hidden = brief;
       text.value = node.raw;
+      if (keeps) text.dataset.was = text.value;
       change.disabled = true;
       problem.textContent = '';
       copy.textContent = 'Copy node';
@@ -373,7 +374,7 @@ export function mount(/** @type {string} */ content, /** @type {HTMLElement} */ 
   // What a node links by: what it calls, or the OnRep function of the variable it uses.
   const keyOf = (/** @type {GraphNode} */ node) => linkKey(node)
     || (mode(node) === 'repnotify' ? `notify:${member(node, 'VariableReference')}` : '');
-  const raw = rawDialog({ links, keyOf, mode, edit: options.edit, defaults: options.defaults ?? {},
+  const raw = rawDialog({ links, keyOf, mode, edit: options.edit, keeps: Boolean(options.save || options.local), defaults: options.defaults ?? {},
     // Both are read only once the window is open, after the graph and its editor exist.
     target: (node) => target(node),
     apply: (name, text) => {

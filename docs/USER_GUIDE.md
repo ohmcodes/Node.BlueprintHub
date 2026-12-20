@@ -91,6 +91,8 @@ Each change to the graph text makes a new version; older ones stay readable from
 shows what differs node by node. If the blueprint changed since you opened the editor (the graph, title or
 anything else), your save is stopped and your text is kept so you can compare.
 
+If you refresh or leave a page with unsaved work (typed text, graph or Designer changes), the browser asks first.
+
 ## Editing together
 The owner adds people by username under **Collaborators**. They can see it even when private, edit it, add
 images and links. Only the owner deletes it, adds people, or changes who sees it and which project holds it.

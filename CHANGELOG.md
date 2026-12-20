@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Refreshing or leaving a page with unsaved work now asks first, so typed text and graph changes are not lost by accident.
 - Build a graph in the browser without opening Unreal: right-click the graph or press + to add nodes, then wire them.
 - Nodes wear Unreal's corner icons: interface calls and events, server-only, client-only and latent.
 - Search thousands of Blueprint and material nodes from Unreal 5.9 in the Add node menu.
