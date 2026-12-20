@@ -7,7 +7,7 @@ import { editor } from './editor.js';
 import { saveImage } from './image.js';
 import { ENUMS } from './engine-enums.js';
 import { conversions, convertOperator, convertType, replaceNode } from './edit.js';
-import { commentColour, corner, eventNode, localCall, look, member, onSelf, pinColour, pinLabel, pinTip, property, replication, unescape, usesReplicated, words } from './kinds.js';
+import { commentColour, corner, eventNode, localCall, look, member, onSelf, pinColour, pinLabel, pinTip, property, replication, titlePin, unescape, usesReplicated, words } from './kinds.js';
 
 /** @typedef {import('./parse.js').GraphNode} GraphNode */
 /** @typedef {import('./parse.js').Pin} Pin */
@@ -44,7 +44,7 @@ function pinRow(/** @type {Pin} */ pin, /** @type {Map<string, HTMLElement>} */ 
   row.dataset.pin = pin.id;
   row.style.setProperty('--pin', pinColour(pin));
   row.dataset.tip = pinTip(pin).slice(0, 500);
-  const dot = el(`gv-dot${pin.category === 'exec' ? ' gv-exec' : ''}${pin.links.length ? ' gv-linked' : ''}${pin.container ? ' gv-many' : ''}`);
+  const dot = el(`gv-dot${pin.category === 'exec' ? ' gv-exec' : ''}${pin.links.length ? ' gv-linked' : ''}${pin.container ? ' gv-many' : ''}${pin.category === 'delegate' ? ' gv-delegate' : ''}`);
   dot.style.setProperty('--pin', pinColour(pin));
   dots.set(key, dot);
   const label = bare ? '' : pinLabel(pin);
@@ -109,6 +109,7 @@ function drawNode(/** @type {GraphNode} */ node, /** @type {Map<string, HTMLElem
     const value = pins.find((p) => p.output) ?? pins[0];
     box.style.setProperty('--pin', kind.tint ?? (value ? pinColour(value) : '#888'));
   }
+  const inTitle = kind.title && kind.shape === 'node' ? titlePin(node) : undefined;
   if (kind.title && kind.shape === 'node') {
     const header = el(`gv-header gv-${kind.tone}`);
     if (kind.tint) header.style.setProperty('--tint', kind.tint);
@@ -124,13 +125,18 @@ function drawNode(/** @type {GraphNode} */ node, /** @type {Map<string, HTMLElem
     const variable = node.pins.find((p) => p.category !== 'exec' && !p.hidden);
     if (kind.tone === 'variable' && variable) header.style.setProperty('--tint', pinColour(variable));
     header.append(text);
+    if (inTitle) {
+      const row = pinRow(inTitle, dots, key(inTitle), true);
+      row.classList.add('gv-title-pin');
+      header.append(row);
+    }
     box.append(header);
   }
   const body = el('gv-body');
   const inputs = el('gv-inputs');
   const outputs = el('gv-outputs');
   const self = onSelf(node);
-  for (const pin of pins) (pin.output ? outputs : inputs).append(pinRow(pin, dots, key(pin), kind.shape === 'compact', self));
+  for (const pin of pins.filter((p) => p !== inTitle)) (pin.output ? outputs : inputs).append(pinRow(pin, dots, key(pin), kind.shape === 'compact', self));
   body.append(inputs, outputs);
   if (kind.shape === 'compact') inputs.after(el('gv-symbol', kind.title));
   box.append(body);

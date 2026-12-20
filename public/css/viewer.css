@@ -99,6 +99,12 @@
 .gv-dot.gv-dot.gv-exec { width: 12px; height: 16px; --pin: #fff; --img: url(../img/engine/ExecPin_Disconnected.png); }
 .gv-dot.gv-dot.gv-exec.gv-linked { --img: url(../img/engine/ExecPin_Connected.png); }
 
+/* Delegate pins are squares, hollow until they are wired. An event's own sits at the right of its title bar. */
+.gv-dot.gv-dot.gv-delegate { width: 11px; height: 11px; border: 2px solid var(--pin, #888); border-radius: 1px; background: none;
+  -webkit-mask: none; mask: none; }
+.gv-dot.gv-dot.gv-delegate.gv-linked { background: var(--pin, #888); }
+.gv-title-pin { position: absolute; right: 6px; top: 50%; translate: 0 -50%; }
+
 /* Reroutes: a rounded pill in the wire's colour with a white dot, hollow until it is wired. Plain CSS, no pin picture. */
 .gv-node.gv-knot { border: 2px solid var(--pin, #888); border-radius: 12px; background: color-mix(in srgb, var(--pin, #888) 35%, #101010); }
 .gv-node.gv-knot::before { content: none; }

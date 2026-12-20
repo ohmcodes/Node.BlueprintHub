@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { canvas, fit, mix, rgb, textWidth, type RGB } from '../libs/canvas.ts';
 import { parseNodes, type GraphNode, type Pin } from '../../public/js/viewer/parse.js';
 import { splitGraphs } from '../../public/js/viewer/graphs.js';
-import { commentColour, look, member, pinColour, pinLabel, property, unescape } from '../../public/js/viewer/kinds.js';
+import { commentColour, look, member, pinColour, pinLabel, property, titlePin, unescape } from '../../public/js/viewer/kinds.js';
 import { curved } from '../../public/js/viewer/wires.js';
 
 const W = 1200;
@@ -40,7 +40,8 @@ function measure(node: GraphNode) {
   const pins = node.pins.filter((p) => !p.hidden).slice(0, MAX_PINS);
   if (kind.shape === 'knot') return { node, kind, x, y, w: 42, h: 24, header: 0, pins, rows: 0 };
   const inputs = pins.filter((p) => !p.output);
-  const outputs = pins.filter((p) => p.output);
+  const inTitle = kind.shape === 'node' ? titlePin(node) : undefined;
+  const outputs = pins.filter((p) => p.output && p !== inTitle);
   const rows = Math.max(1, inputs.length, outputs.length);
   const header = kind.shape !== 'node' ? 0 : kind.subtitle ? 42 : 26;
   const side = (list: Pin[]) => Math.max(0, ...list.map((p) => 24
@@ -128,7 +129,9 @@ export function thumbnail(content: string) {
   const spots = new Map<string, [number, number]>();
   const spot = (b: Box, pin: Pin): [number, number] => {
     if (b.kind.shape === 'knot') return [b.x + 21, b.y + 12];
-    const row = b.pins.filter((p) => p.output === pin.output).indexOf(pin);
+    const inTitle = b.header ? titlePin(b.node) : undefined;
+    if (pin === inTitle) return [b.x + b.w - 11.5, b.y + b.header / 2];
+    const row = b.pins.filter((p) => p.output === pin.output && p !== inTitle).indexOf(pin);
     // A value node without a header centres its single row, like the rest.
     return [pin.output ? b.x + b.w - 14 : b.x + 14, b.y + b.header + 5 + row * 24 + 12];
   };
@@ -166,7 +169,7 @@ export function thumbnail(content: string) {
       return;
     }
     const colour = rgb(pinColour(pin));
-    const round = pin.container ? S(1) : S(6);
+    const round = pin.container || pin.category === 'delegate' ? S(1) : S(6);
     draw.box(x - S(5.5), y - S(5.5), S(11), S(11), round, colour);
     if (!linked) draw.box(x - S(3), y - S(3), S(6), S(6), round, [20, 20, 20]);
   };
@@ -194,7 +197,7 @@ export function thumbnail(content: string) {
       draw.box(x, y, w, S(b.header), radius, shade);
       // Square off the bottom of the rounded header.
       draw.box(x, y + S(b.header) - radius, w, radius, 0, shade);
-      draw.text(fit(short(kind.title), S(14), w - S(20)), x + S(10), y + S(8), S(14), WHITE, true);
+      draw.text(fit(short(kind.title), S(14), w - S(titlePin(node) ? 30 : 20)), x + S(10), y + S(8), S(14), WHITE, true);
       if (kind.subtitle) draw.text(fit(short(kind.subtitle), S(11), w - S(20)), x + S(10), y + S(27), S(11), [190, 190, 140]);
     }
     if (kind.shape === 'compact') {
@@ -206,7 +209,7 @@ export function thumbnail(content: string) {
       const at = spots.get(`${node.name} ${pin.id}`)!;
       dot(pin, at);
       const size = S(12);
-      const label = kind.shape === 'compact' ? '' : short(pinLabel(pin));
+      const label = kind.shape === 'compact' || (b.header && pin === titlePin(node)) ? '' : short(pinLabel(pin));
       const middle = Y(at[1]) - size * 0.36;
       const room = Math.max(0, w - S(34));
       const name = label ? fit(label, size, room) : '';
