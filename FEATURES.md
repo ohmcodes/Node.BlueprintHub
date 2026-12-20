@@ -61,3 +61,4 @@
 - Asks before a refresh or leaving a page throws away unsaved work
 - "?" button listing the controls
 - Reroute nodes: rounded, in the wire's colour, with a white connecting dot (hollow until wired)
+- Delegate pins are squares; an event's own sits at the right of its title bar

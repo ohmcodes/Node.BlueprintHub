@@ -130,6 +130,12 @@ export function corner(/** @type {GraphNode} */ node) {
   return Object.hasOwn(CORNERS, key) ? CORNERS[key] : undefined;
 }
 
+const EVENT_CLASSES = ['K2Node_Event', 'K2Node_CustomEvent', 'K2Node_ComponentBoundEvent', 'K2Node_ActorBoundEvent'];
+
+/** An event's delegate output, which the editor draws in the title bar rather than among the pin rows. */
+export const titlePin = (/** @type {GraphNode} */ node) => (EVENT_CLASSES.includes(node.cls)
+  ? node.pins.find((p) => p.output && !p.hidden && p.category === 'delegate' && p.name === 'OutputDelegate') : undefined);
+
 /** @returns {Look} */
 export function look(/** @type {GraphNode} */ node) {
   if (node.cls === 'MaterialGraphNode' || node.cls === 'MaterialGraphNode_Root') return materialLook(node);

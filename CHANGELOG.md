@@ -6,6 +6,7 @@
 - A blueprint link in Discord and elsewhere now shows a close-up of the graph, with node names, pin names, wires and comments.
 - Build a graph in the browser without opening Unreal: right-click the graph or press + to add nodes, then wire them.
 - Reroute nodes are rounded, with a white dot to wire from.
+- Events carry their red delegate pin in the title bar, where Unreal has it.
 - Nodes wear Unreal's corner icons: interface calls and events, server-only, client-only and latent.
 - Search thousands of Blueprint and material nodes from Unreal 5.9 in the Add node menu.
 - Wiring two different types, such as an integer to a string, adds the conversion node for you.

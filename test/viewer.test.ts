@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { replaceNode, setValue } from '../public/js/viewer/edit.js';
 import { ENUMS } from '../public/js/viewer/engine-enums.js';
-import { look, pinTip, replication, usesReplicated, words } from '../public/js/viewer/kinds.js';
+import { look, pinTip, replication, titlePin, usesReplicated, words } from '../public/js/viewer/kinds.js';
 import { linkKey, parseNodes } from '../public/js/viewer/parse.js';
 import { angled } from '../public/js/viewer/wires.js';
 import { created, post, registered, setup } from './helpers.ts';
@@ -166,4 +166,13 @@ test('a reroute is drawn as its own rounded dot, which the editor can still wire
   assert.match(css, /\.gv-node\.gv-knot::before \{ content: none; \}/);
   assert.match(css, /\.gv-knot \.gv-dot\.gv-dot\.gv-linked \{ background: #fff;/);
   assert.match(read('js/viewer/editor.js'), /closest\('\.gv-knot \.gv-dot'\)/);
+});
+
+test("an event's delegate output goes in the title bar, other delegate pins stay in the body", () => {
+  const pin = 'CustomProperties Pin (PinId=AAAA,PinName="OutputDelegate",Direction="EGPD_Output",PinType.PinCategory="delegate",)';
+  const of = (cls: string) => titlePin(parseNodes(`Begin Object Class=/Script/BlueprintGraph.${cls} Name="N"\n   ${pin}\nEnd Object`)[0])?.name;
+  for (const cls of ['K2Node_Event', 'K2Node_CustomEvent', 'K2Node_ComponentBoundEvent', 'K2Node_ActorBoundEvent']) {
+    assert.equal(of(cls), 'OutputDelegate', cls);
+  }
+  for (const cls of ['K2Node_CreateDelegate', 'K2Node_AddDelegate']) assert.equal(of(cls), undefined, cls);
 });
