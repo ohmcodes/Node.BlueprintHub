@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { canvas, fit, mix, rgb, textWidth, type RGB } from '../libs/canvas.ts';
 import { parseNodes, type GraphNode, type Pin } from '../../public/js/viewer/parse.js';
 import { splitGraphs } from '../../public/js/viewer/graphs.js';
-import { commentColour, look, member, pinColour, pinLabel, property, titlePin, unescape } from '../../public/js/viewer/kinds.js';
+import { addsPins, commentColour, look, member, pinColour, pinLabel, property, resolveWildcards, titlePin, unescape, valueColour } from '../../public/js/viewer/kinds.js';
 import { curved } from '../../public/js/viewer/wires.js';
 
 const W = 1200;
@@ -50,7 +50,7 @@ function measure(node: GraphNode) {
   const middle = kind.shape === 'compact' ? textWidth(short(kind.title), 22) + 16 : 20;
   const heading = header ? Math.max(textWidth(short(kind.title), 14) + 34, textWidth(short(kind.subtitle ?? ''), 11) + 34) : 0;
   const w = Math.min(520, Math.max(110, heading, side(inputs) + side(outputs) + middle));
-  return { node, kind, x, y, w, h: header + rows * 24 + 10, header, pins, rows };
+  return { node, kind, x, y, w, h: header + rows * 24 + (addsPins(node) ? 30 : 10), header, pins, rows };
 }
 
 /** What an unwired input holds, as the viewer shows it in its box. */
@@ -67,7 +67,7 @@ type Box = ReturnType<typeof measure>;
 function firstNodes(content: string) {
   for (const graph of splitGraphs(content)) {
     if (graph.kind === 'widget' || graph.kind === 'cpp') continue;
-    const nodes = parseNodes(graph.text);
+    const nodes = resolveWildcards(parseNodes(graph.text));
     if (nodes.length) return nodes;
   }
   return [];
@@ -169,7 +169,35 @@ export function thumbnail(content: string) {
       return;
     }
     const colour = rgb(pinColour(pin));
-    const round = pin.container || pin.category === 'delegate' ? S(1) : S(6);
+    if (pin.container === 'Array') {
+      // A grid of nine squares; a free one has no middle.
+      for (let i = 0; i < 9; i++) {
+        if (i === 4 && !linked) continue;
+        draw.box(x + S((i % 3) * 4 - 5.5), y + S(Math.floor(i / 3) * 4 - 5.5), S(3), S(3), 0, colour);
+      }
+      return;
+    }
+    if (pin.container === 'Map') {
+      // Three rows: a square in the key's colour, then a bar in the value's.
+      for (const up of [-6, -1.5, 3]) {
+        draw.box(x - S(5.5), y + S(up), S(3), S(3), 0, colour);
+        draw.box(x - S(1.5), y + S(up), S(7), S(3), 0, rgb(valueColour(pin)));
+      }
+      return;
+    }
+    if (pin.container) {
+      // Braces, for a Set.
+      for (const side of [-1, 1]) {
+        const bar = (from: number, up: number, w: number, h: number) =>
+          draw.box(x + S(side < 0 ? -from - w : from), y + S(up), S(w), S(h), 0, colour);
+        bar(3, -7, 2, 14);
+        bar(1, -7, 2, 2);
+        bar(1, 5, 2, 2);
+        bar(5, -1, 2, 2);
+      }
+      return;
+    }
+    const round = pin.category === 'delegate' ? S(1) : S(6);
     draw.box(x - S(5.5), y - S(5.5), S(11), S(11), round, colour);
     if (!linked) draw.box(x - S(3), y - S(3), S(6), S(6), round, [20, 20, 20]);
   };
@@ -231,6 +259,8 @@ export function thumbnail(content: string) {
         }
       }
     }
+
+    if (addsPins(node)) draw.text('Add pin +', x + w - textWidth('Add pin +', S(12)) - S(12), y + h - S(19), S(12), [218, 218, 218]);
 
     if (property(node, 'bCommentBubbleVisible') === 'True') {
       const note = short(unescape(property(node, 'NodeComment')));

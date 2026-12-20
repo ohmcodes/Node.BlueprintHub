@@ -236,8 +236,10 @@ const css: Record<string, string> = {
 const images = [
   ...['RegularNode_body', 'RegularNode_title_gloss', 'RegularNode_color_spill', 'RegularNode_title_highlight',
     'VarNode_body', 'VarNode_color_spill', 'VarNode_gloss', 'Pin_connected_VarA', 'Pin_disconnected_VarA',
-    'ArrayPin_connected_VarA', 'ArrayPin_disconnected_VarA', 'Replicated', 'MessageIcon', 'AuthorityOnly', 'ClientEvent', 'LatentIcon', 'InterfaceEventIcon'].map((n) => `Graph/${n}.png`),
+    'ArrayPin_connected', 'ArrayPin_disconnected', 'Replicated', 'MessageIcon', 'AuthorityOnly', 'ClientEvent', 'LatentIcon', 'InterfaceEventIcon'].map((n) => `Graph/${n}.png`),
   'Old/Graph/ExecPin_Connected.png', 'Old/Graph/ExecPin_Disconnected.png',
+  // The Set and Map pins.
+  ...['pillset', 'pillmapkey', 'pillmapvalue'].map((n) => `Starship/Blueprints/${n}.svg`),
   ...icons.values(),
 ];
 const slate = ['Content/Editor/Slate', 'Content/Slate'];

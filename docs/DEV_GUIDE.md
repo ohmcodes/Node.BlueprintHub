@@ -73,6 +73,10 @@ a stolen key cannot take over an enrolled account. Keys are stored in the databa
 **An event's delegate pin** is a normal pin row placed in the header (`titlePin` in `kinds.js`), so wires and the editor
 find it like any other. `thumbnail.ts` places the same dot by its own numbers: keep them equal to `.gv-title-pin`.
 
+**Container pins** use the engine's `Graph/ArrayPin_*` pictures (not the `_VarA` ones, which are arrowheads) and the
+variable list's set and map icons. A Map is two layers, key colour and value colour. `resolveWildcards` (`kinds.js`)
+gives unresolved wildcard pins the wired type on the parsed pins only, never in the text; `thumbnail.ts` calls it too.
+
 **Reroutes** are plain CSS (`.gv-knot` in `viewer.css`), not an engine image: the node box is the pill and
 `.gv-dot` in its middle is both the wire end and the handle `editor.js` connects from. Drag the pill to move it.
 

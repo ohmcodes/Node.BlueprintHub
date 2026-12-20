@@ -12,6 +12,8 @@
  * @property {string} sub PinSubCategory
  * @property {string} subObject short name of PinSubCategoryObject, or empty
  * @property {string} container Array, Set, Map or empty
+ * @property {string} valueCategory what a Map holds under its keys, or empty
+ * @property {string} valueObject short name of that type's object, or empty
  * @property {string} value DefaultValue, or the words of DefaultTextValue on a text pin; still escaped
  * @property {boolean} hidden
  * @property {string} tip PinToolTip as the editor wrote it, or empty
@@ -60,6 +62,8 @@ function readPin(/** @type {string} */ line) {
     sub: field(line, 'PinType\\.PinSubCategory'),
     subObject: shortName(field(line, 'PinType\\.PinSubCategoryObject')),
     container: container === 'None' ? '' : container,
+    valueCategory: container === 'Map' ? field(line, 'TerminalCategory') : '',
+    valueObject: container === 'Map' ? shortName(field(line, 'TerminalSubCategoryObject')) : '',
     value: field(line, 'PinType\\.PinCategory') === 'text' ? TEXT_VALUE.exec(line)?.[2] ?? '' : field(line, 'DefaultValue'),
     hidden: line.includes('bHidden=True'),
     tip: field(line, 'PinToolTip'),

@@ -4,6 +4,9 @@
 
 - Vote blueprints up or down, see each score on its page and card, and sort search by Top score.
 - Drag the bar under a graph on the Create and Edit pages to make it taller or shorter.
+- Array pins show Unreal's grid of squares, and Set and Map pins their own icons, in the colour of what they hold.
+- Array, Set and Map nodes look more like Unreal's: compact titles, Add pin on the Make nodes, and wildcard pins that take the wired type.
+- "What this graph needs" says which variables are arrays, sets or maps.
 - Add up to five images while creating a blueprint, and place them in the description with Insert.
 - Add to favorites bookmarks a blueprint just for you, listed in the Favorites tab of your library.
 - Refreshing or leaving a page with unsaved work now asks first, so typed text and graph changes are not lost by accident.

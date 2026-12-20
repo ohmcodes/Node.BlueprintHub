@@ -184,6 +184,24 @@ export function moveNodes(/** @type {string} */ content, /** @type {Set<string>}
 
 const guid = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
 
+/** One more element on a Make Array or Make Set, or one more pair on a Make Map, as its "Add pin" does. */
+export function addPin(/** @type {string} */ content, /** @type {string} */ name) {
+  return join(parseNodes(content).map((node) => {
+    if (node.name !== name || !/^K2Node_Make(Array|Set|Map)$/.test(node.cls) || node.pins.length > 60) return node.raw;
+    const inputs = node.pins.filter((p) => !p.output && !p.hidden);
+    const map = node.cls === 'K2Node_MakeMap';
+    const last = inputs.slice(map ? -2 : -1);
+    const index = Math.max(-1, ...inputs.map((p) => Number(/\d+/.exec(p.name)?.[0] ?? -1))) + 1;
+    const lines = last.map((pin, i) => {
+      const line = new RegExp(`^[ \\t]*CustomProperties Pin \\(PinId=${escape(pin.id)},.*$`, 'm').exec(node.raw)?.[0] ?? '';
+      const called = map ? `${i ? 'Value' : 'Key'} ${index}` : `[${index}]`;
+      return line.replace(/\r$/, '').replace(/LinkedTo=\([^)]*\),?/, '').replace(pin.id, guid())
+        .replace(/PinName="[^"]*"/, () => `PinName="${called}"`);
+    }).filter(Boolean);
+    return lines.length ? node.raw.replace(/\n([ \t]*End Object)$/, (_, end) => `\n${lines.join('\n')}\n${end}`) : node.raw;
+  }));
+}
+
 /**
  * Adds copied nodes with their top left corner at `x`, `y`. Names and ids that are taken get new ones,
  * and wires to nodes that were not copied are dropped.
