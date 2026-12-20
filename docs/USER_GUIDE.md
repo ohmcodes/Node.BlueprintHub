@@ -76,7 +76,7 @@ shows on your page; it shows on the other page only if you own both.
 Upload up to five PNG, JPEG or WebP images (1 MB each) on the blueprint page and add a video link in the editor.
 Copied nodes do not say which variables replicate. List them under "Replicated variables" in the editor and their Get and Set nodes show the replication mark.
 **Embed or share** has the code for another website and the link
-that shows a preview card in Discord. Private blueprints have neither.
+that shows a preview card in Discord, with a close-up of where the graph starts. Private blueprints have neither.
 
 ## What a graph needs
 The page lists variables, events, functions, assets and modules found in the text, and the oldest engine that

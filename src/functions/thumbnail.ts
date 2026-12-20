@@ -1,104 +1,241 @@
-// Draws a graph overview as a PNG for link previews. No native modules: a pixel buffer plus zlib.
-import { crc32, deflateSync } from 'node:zlib';
-import { parseNodes } from './graph.ts';
+// Draws the start of a graph as a PNG for link previews, close enough up to be read in a chat window.
+// Node titles, colours, pin names and wire shapes come from the viewer's own modules.
+import { readFileSync } from 'node:fs';
+import { canvas, fit, mix, rgb, textWidth, type RGB } from '../libs/canvas.ts';
+import { parseNodes, type GraphNode, type Pin } from '../../public/js/viewer/parse.js';
 import { splitGraphs } from '../../public/js/viewer/graphs.js';
+import { commentColour, look, member, pinColour, pinLabel, property, unescape } from '../../public/js/viewer/kinds.js';
+import { curved } from '../../public/js/viewer/wires.js';
 
 const W = 1200;
 const H = 630;
-type RGB = [number, number, number];
+/** Pixels per graph unit. Never below MIN: a big graph shows its beginning rather than shrinking. */
+const MIN_ZOOM = 1.5;
+const MAX_ZOOM = 2.2;
+// Caps so that a crafted paste cannot stall the drawing.
+const MAX_NODES = 80;
+const MAX_PINS = 16;
+const MAX_WIRES = 150;
+const MAX_COMMENTS = 12;
 
-const HEADERS: [RegExp, RGB][] = [
-  [/Event|FunctionEntry/, [178, 52, 52]],
-  [/CallFunction|FunctionResult/, [44, 104, 172]],
-  [/Variable/, [52, 140, 90]],
-  [/Material|AnimGraph/, [170, 130, 70]],
-];
+// The header colours of the viewer.
+const css = readFileSync(new URL('../../public/css/engine-style.css', import.meta.url), 'utf8');
+const TINTS: Record<string, RGB> = { other: [255, 255, 255] };
+for (const [, tone, hex] of css.matchAll(/--gv-tint-(\w+):\s*(#[0-9a-f]{6})/gi)) TINTS[tone] = rgb(hex);
 
-export function thumbnail(content: string) {
-  const pixels = Buffer.alloc(W * H * 3);
-  const rect = (x: number, y: number, w: number, h: number, [r, g, b]: RGB) => {
-    for (let row = Math.max(0, Math.round(y)); row < Math.min(H, Math.round(y + h)); row++) {
-      for (let col = Math.max(0, Math.round(x)); col < Math.min(W, Math.round(x + w)); col++) {
-        const i = (row * W + col) * 3;
-        pixels[i] = r; pixels[i + 1] = g; pixels[i + 2] = b;
-      }
-    }
-  };
-  rect(0, 0, W, H, [20, 22, 30]);
-  for (let x = 0; x < W; x += 40) rect(x, 0, 1, H, [32, 35, 46]);
-  for (let y = 0; y < H; y += 40) rect(0, y, W, 1, [32, 35, 46]);
+const BLACK: RGB = [0, 0, 0];
+const WHITE: RGB = [255, 255, 255];
+const short = (value: string) => value.slice(0, 80).replace(/\s+/g, ' ');
+const coordinate = (value: number) => (Number.isFinite(value) ? Math.max(-1e6, Math.min(1e6, value)) : 0);
 
-  // The first graph only: the others use the same coordinates and would draw on top of it.
-  const graphs = splitGraphs(content);
-  const boxes = parseNodes((graphs.find((g) => g.kind !== 'widget' && g.kind !== 'cpp') ?? graphs[0]).text).slice(0, 400).map((n) => ({
-    // Capped so a crafted paste with thousands of pins cannot stall the drawing.
-    ...n, pins: n.pins.slice(0, 40).map((p) => ({ ...p, links: p.links.slice(0, 20) })), w: 220, h: 36 + Math.min(12, Math.max(1, n.pins.length)) * 18,
-  }));
-  if (boxes.length) {
-    const minX = Math.min(...boxes.map((b) => b.x));
-    const minY = Math.min(...boxes.map((b) => b.y));
-    const width = Math.max(...boxes.map((b) => b.x + b.w)) - minX;
-    const height = Math.max(...boxes.map((b) => b.y + b.h)) - minY;
-    const scale = Math.min((W - 80) / width, (H - 80) / height, 1.4);
-    const left = (W - width * scale) / 2;
-    const top = (H - height * scale) / 2;
-    const at = (x: number, y: number) => [left + (x - minX) * scale, top + (y - minY) * scale];
-    const byName = new Map(boxes.map((b) => [b.name, b]));
-
-    for (const box of boxes) {
-      box.pins.forEach((pin, row) => {
-        if (!pin.output) return;
-        for (const target of pin.links) {
-          const to = byName.get(target);
-          if (!to) continue;
-          const back = to.pins.findIndex((p) => !p.output && p.links.includes(box.name));
-          const [x1, y1] = at(box.x + box.w, box.y + 45 + Math.min(row, 11) * 18);
-          const [x2, y2] = at(to.x, to.y + 45 + Math.min(Math.max(back, 0), 11) * 18);
-          const bend = Math.max(30 * scale, Math.abs(x2 - x1) / 2);
-          const colour: RGB = pin.category === 'exec' ? [235, 235, 235] : [34, 190, 220];
-          const steps = Math.min(1500, Math.ceil(Math.abs(x2 - x1) + Math.abs(y2 - y1) + bend));
-          for (let s = 0; s <= steps; s++) {
-            const t = s / steps;
-            const u = 1 - t;
-            const x = u * u * u * x1 + 3 * u * u * t * (x1 + bend) + 3 * u * t * t * (x2 - bend) + t * t * t * x2;
-            const y = u * u * u * y1 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y2;
-            rect(x - 1, y - 1, 3, 3, colour);
-          }
-        }
-      });
-    }
-    for (const box of boxes) {
-      const [x, y] = at(box.x, box.y);
-      const header = HEADERS.find(([re]) => re.test(box.cls))?.[1] ?? [92, 98, 112];
-      rect(x - 2, y - 2, box.w * scale + 4, box.h * scale + 4, [8, 9, 14]);
-      rect(x, y, box.w * scale, box.h * scale, [42, 45, 56]);
-      rect(x, y, box.w * scale, 30 * scale, header);
-      box.pins.slice(0, 12).forEach((pin, row) => {
-        const [px, py] = at(pin.output ? box.x + box.w - 18 : box.x + 8, box.y + 40 + row * 18);
-        rect(px, py, 10 * scale, 10 * scale, pin.category === 'exec' ? [235, 235, 235] : [34, 190, 220]);
-      });
-    }
+/** One node measured in graph units: the same parts, at about the same sizes, as the viewer draws. */
+function measure(node: GraphNode) {
+  const kind = look(node);
+  const x = coordinate(node.x);
+  const y = coordinate(node.y);
+  if (kind.shape === 'comment') {
+    const size = (key: string, fallback: number) => Math.abs(coordinate(Number(property(node, key)))) || fallback;
+    return { node, kind, x, y, w: size('NodeWidth', 400), h: size('NodeHeight', 200), header: 0, pins: [] as Pin[], rows: 0 };
   }
-  return png(pixels);
+  const pins = node.pins.filter((p) => !p.hidden).slice(0, MAX_PINS);
+  if (kind.shape === 'knot') return { node, kind, x, y, w: 42, h: 24, header: 0, pins, rows: 0 };
+  const inputs = pins.filter((p) => !p.output);
+  const outputs = pins.filter((p) => p.output);
+  const rows = Math.max(1, inputs.length, outputs.length);
+  const header = kind.shape !== 'node' ? 0 : kind.subtitle ? 42 : 26;
+  const side = (list: Pin[]) => Math.max(0, ...list.map((p) => 24
+    + (kind.shape === 'compact' ? 0 : textWidth(short(pinLabel(p)), 12))
+    + (p.output || p.links.length ? 0 : textWidth(typedValue(node, p), 11) + 10)));
+  const middle = kind.shape === 'compact' ? textWidth(short(kind.title), 22) + 16 : 20;
+  const heading = header ? Math.max(textWidth(short(kind.title), 14) + 34, textWidth(short(kind.subtitle ?? ''), 11) + 34) : 0;
+  const w = Math.min(520, Math.max(110, heading, side(inputs) + side(outputs) + middle));
+  return { node, kind, x, y, w, h: header + rows * 24 + 10, header, pins, rows };
 }
 
-function png(pixels: Buffer) {
-  const chunk = (type: string, data: Buffer) => {
-    const out = Buffer.alloc(data.length + 12);
-    out.writeUInt32BE(data.length, 0);
-    out.write(type, 4, 'latin1');
-    data.copy(out, 8);
-    out.writeUInt32BE(crc32(out.subarray(4, 8 + data.length)), 8 + data.length);
-    return out;
+/** What an unwired input holds, as the viewer shows it in its box. */
+function typedValue(node: GraphNode, pin: Pin) {
+  if (pin.category === 'exec' || pin.category === 'bool') return '';
+  if (pin.name === 'self') return member(node, 'FunctionReference') && property(node, 'FunctionReference').includes('bSelfContext=True') ? 'self' : '';
+  const value = short(unescape(pin.value));
+  return value.length > 24 ? `${value.slice(0, 22)}..` : value;
+}
+
+type Box = ReturnType<typeof measure>;
+
+/** The first graph with something to draw: the others use the same coordinates and would draw on top of it. */
+function firstNodes(content: string) {
+  for (const graph of splitGraphs(content)) {
+    if (graph.kind === 'widget' || graph.kind === 'cpp') continue;
+    const nodes = parseNodes(graph.text);
+    if (nodes.length) return nodes;
+  }
+  return [];
+}
+
+/**
+ * Which part to show, as zoom and the graph position of the top left pixel. A graph that fits is centred;
+ * a bigger one starts at its first event or function entry, where reading it starts.
+ */
+function view(boxes: Box[]) {
+  const minX = Math.min(...boxes.map((b) => b.x)) - 24;
+  const minY = Math.min(...boxes.map((b) => b.y)) - 24;
+  const maxX = Math.max(...boxes.map((b) => b.x + b.w)) + 24;
+  const maxY = Math.max(...boxes.map((b) => b.y + b.h)) + 24;
+  const zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, W / (maxX - minX), H / (maxY - minY)));
+  const starts = boxes.filter((b) => /Event|FunctionEntry|Tunnel/.test(b.node.cls));
+  const start = (starts.length ? starts : boxes.filter((b) => b.kind.shape !== 'comment'))
+    .sort((a, b) => a.x - b.x || a.y - b.y)[0] ?? boxes[0];
+  // Keep the comment around the start in sight: its title says what follows.
+  const around = boxes.find((b) => b.kind.shape === 'comment' && b.x <= start.x && b.y <= start.y
+    && start.x - b.x < 200 && start.y - b.y < 140 && b.x + b.w > start.x && b.y + b.h > start.y);
+  const along = (min: number, max: number, size: number, first: number) =>
+    (max - min <= size ? (min + max - size) / 2 : Math.max(min, Math.min(first - 24, max - size)));
+  return {
+    zoom,
+    left: along(minX, maxX, W / zoom, around?.x ?? start.x),
+    top: along(minY, maxY, H / zoom, around?.y ?? start.y),
   };
-  const header = Buffer.alloc(13);
-  header.writeUInt32BE(W, 0);
-  header.writeUInt32BE(H, 4);
-  header.set([8, 2, 0, 0, 0], 8); // 8-bit RGB
-  const raw = Buffer.alloc(H * (W * 3 + 1));
-  for (let y = 0; y < H; y++) pixels.copy(raw, y * (W * 3 + 1) + 1, y * W * 3, (y + 1) * W * 3);
-  return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk('IHDR', header), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0)),
-  ]);
+}
+
+export function thumbnail(content: string) {
+  const draw = canvas(W, H);
+  const boxes = firstNodes(content).slice(0, 1000).map(measure);
+  const { zoom, left, top } = boxes.length ? view(boxes) : { zoom: MIN_ZOOM, left: 0, top: 0 };
+  const X = (x: number) => (x - left) * zoom;
+  const Y = (y: number) => (y - top) * zoom;
+  const S = (size: number) => size * zoom;
+
+  // The viewer's background and grid.
+  draw.box(0, 0, W, H, 0, [38, 38, 38]);
+  for (const [step, colour] of [[16, [43, 43, 43]], [128, [25, 25, 25]]] as [number, RGB][]) {
+    for (let x = Math.ceil(left / step) * step; X(x) < W; x += step) draw.box(Math.round(X(x)), 0, 2, H, 0, colour);
+    for (let y = Math.ceil(top / step) * step; Y(y) < H; y += step) draw.box(0, Math.round(Y(y)), W, 2, 0, colour);
+  }
+
+  const seen = (b: Box) => X(b.x) < W && Y(b.y - 40) < H && X(b.x + b.w) > 0 && Y(b.y + b.h) > 0;
+
+  for (const b of boxes.filter((c) => c.kind.shape === 'comment' && seen(c)).slice(0, MAX_COMMENTS)) {
+    const colour = commentColour(b.node) as RGB;
+    draw.box(X(b.x), Y(b.y), S(b.w), S(b.h), S(5), colour, 0.75);
+    draw.box(X(b.x) + 2, Y(b.y) + 2, S(b.w) - 4, S(b.h) - 4, S(5) - 2, mix(colour, [38, 38, 38], 0.82));
+    draw.box(X(b.x) + 2, Y(b.y) + 2, S(b.w) - 4, S(34), S(4), mix(colour, [38, 38, 38], 0.4));
+    // A title whose box starts left of the picture stays readable.
+    const x = Math.max(X(b.x), 0) + S(10);
+    draw.text(fit(short(b.kind.title), S(18), X(b.x + b.w) - x - S(8)), x, Y(b.y) + S(10), S(18), WHITE, true);
+  }
+
+  // Where each pin's dot is, by node and pin id.
+  const spots = new Map<string, [number, number]>();
+  const spot = (b: Box, pin: Pin): [number, number] => {
+    if (b.kind.shape === 'knot') return [b.x + 21, b.y + 12];
+    const row = b.pins.filter((p) => p.output === pin.output).indexOf(pin);
+    // A value node without a header centres its single row, like the rest.
+    return [pin.output ? b.x + b.w - 14 : b.x + 14, b.y + b.header + 5 + row * 24 + 12];
+  };
+  for (const b of boxes) for (const pin of b.pins) spots.set(`${b.node.name} ${pin.id}`, spot(b, pin));
+
+  let wires = 0;
+  for (const b of boxes) {
+    for (const pin of b.pins) {
+      if (!pin.output) continue;
+      for (let i = 0; i < Math.min(pin.links.length, 20) && wires < MAX_WIRES; i++) {
+        const from = spots.get(`${b.node.name} ${pin.id}`)!;
+        const to = spots.get(`${pin.links[i]} ${pin.linkIds[i]}`);
+        if (!to) continue;
+        const [ax, ay, c1x, c1y, c2x, c2y, bx, by] = curved({ x: from[0], y: from[1] }, { x: to[0], y: to[1] })
+          .match(/-?[\d.]+(e[+-]?\d+)?/g)!.map(Number);
+        const screen = [X(ax), Y(ay), X(c1x), Y(c1y), X(c2x), Y(c2y), X(bx), Y(by)];
+        // The curve stays inside its control points: skip it when they are all off one side.
+        const xs = screen.filter((_, n) => n % 2 === 0);
+        const ys = screen.filter((_, n) => n % 2 === 1);
+        if (Math.max(...xs) < 0 || Math.min(...xs) > W || Math.max(...ys) < 0 || Math.min(...ys) > H) continue;
+        const exec = pin.category === 'exec';
+        draw.curve(screen, S(exec ? 3 : 2), exec ? WHITE : rgb(pinColour(pin)));
+        wires++;
+      }
+    }
+  }
+
+  const dot = (pin: Pin, at: [number, number]) => {
+    const [x, y] = [X(at[0]), Y(at[1])];
+    const linked = pin.links.length > 0;
+    if (pin.category === 'exec') {
+      const shape = (r: number): [number, number][] => [[x - r, y - r], [x + r * 0.1, y - r], [x + r, y], [x + r * 0.1, y + r], [x - r, y + r]];
+      draw.polygon(shape(S(6.5)), WHITE);
+      if (!linked) draw.polygon(shape(S(4)), [20, 20, 20]);
+      return;
+    }
+    const colour = rgb(pinColour(pin));
+    const round = pin.container ? S(1) : S(6);
+    draw.box(x - S(5.5), y - S(5.5), S(11), S(11), round, colour);
+    if (!linked) draw.box(x - S(3), y - S(3), S(6), S(6), round, [20, 20, 20]);
+  };
+
+  for (const b of boxes.filter((c) => c.kind.shape !== 'comment' && seen(c)).slice(0, MAX_NODES)) {
+    const { node, kind } = b;
+    const [x, y, w, h] = [X(b.x), Y(b.y), S(b.w), S(b.h)];
+    if (kind.shape === 'knot') {
+      if (b.pins[0]) draw.box(X(b.x + 21) - S(6), Y(b.y + 12) - S(6), S(12), S(12), S(6), rgb(pinColour(b.pins[0])));
+      continue;
+    }
+    const radius = S(kind.shape === 'node' ? 9 : 15);
+    draw.box(x - 1, y - 1, w + 2, h + 2, radius, [8, 8, 8]);
+    const value = b.pins.find((p) => p.output) ?? b.pins[0];
+    if (kind.shape === 'variable') {
+      const colour = rgb(kind.tint ?? (value ? pinColour(value) : '#888888'));
+      draw.box(x, y, w, h, radius, (t) => mix(mix([17, 17, 17], colour, 0.45), [16, 16, 16], Math.min(1, t / 0.75)));
+    } else draw.box(x, y, w, h, radius, [20, 22, 21]);
+
+    if (b.header) {
+      const variable = node.pins.find((p) => p.category !== 'exec' && !p.hidden);
+      const tint = kind.tone === 'variable' && variable ? rgb(pinColour(variable))
+        : kind.tint ? rgb(kind.tint) : TINTS[kind.tone ?? 'other'] ?? TINTS.other;
+      const shade = (t: number) => mix(BLACK, tint, 0.68 - 0.48 * t);
+      draw.box(x, y, w, S(b.header), radius, shade);
+      // Square off the bottom of the rounded header.
+      draw.box(x, y + S(b.header) - radius, w, radius, 0, shade);
+      draw.text(fit(short(kind.title), S(14), w - S(20)), x + S(10), y + S(8), S(14), WHITE, true);
+      if (kind.subtitle) draw.text(fit(short(kind.subtitle), S(11), w - S(20)), x + S(10), y + S(27), S(11), [190, 190, 140]);
+    }
+    if (kind.shape === 'compact') {
+      const size = S(22);
+      draw.text(short(kind.title), x + (w - textWidth(short(kind.title), size)) / 2, y + h / 2 - size * 0.36, size, [150, 150, 150], true);
+    }
+
+    for (const pin of b.pins) {
+      const at = spots.get(`${node.name} ${pin.id}`)!;
+      dot(pin, at);
+      const size = S(12);
+      const label = kind.shape === 'compact' ? '' : short(pinLabel(pin));
+      const middle = Y(at[1]) - size * 0.36;
+      const room = Math.max(0, w - S(34));
+      const name = label ? fit(label, size, room) : '';
+      if (pin.output) draw.text(name, X(at[0]) - S(12) - textWidth(name, size), middle, size, [218, 218, 218]);
+      else {
+        draw.text(name, X(at[0]) + S(11), middle, size, [218, 218, 218]);
+        if (pin.links.length || kind.shape === 'compact') continue;
+        const after = X(at[0]) + S(11) + (name ? textWidth(name, size) + S(8) : 0);
+        const text = typedValue(node, pin);
+        if (pin.category === 'bool' && !pin.container) {
+          draw.box(after, Y(at[1]) - S(6), S(12), S(12), S(2), [120, 120, 120]);
+          draw.box(after + S(1), Y(at[1]) - S(5), S(10), S(10), S(2), [17, 17, 17]);
+          if (pin.value === 'true') draw.box(after + S(3), Y(at[1]) - S(3), S(6), S(6), 0, [225, 225, 225]);
+        } else if (text) {
+          const cut = fit(text, S(11), x + w - after - S(14));
+          draw.box(after, Y(at[1]) - S(9), textWidth(cut, S(11)) + S(10), S(18), S(4), [100, 100, 100]);
+          draw.box(after + 2, Y(at[1]) - S(9) + 2, textWidth(cut, S(11)) + S(10) - 4, S(18) - 4, S(4) - 2, [17, 17, 17]);
+          draw.text(cut, after + S(5), Y(at[1]) - S(11) * 0.36, S(11), [204, 204, 204]);
+        }
+      }
+    }
+
+    if (property(node, 'bCommentBubbleVisible') === 'True') {
+      const note = short(unescape(property(node, 'NodeComment')));
+      if (!note) continue;
+      const cut = fit(note, S(13), S(320));
+      draw.box(x, y - S(32), textWidth(cut, S(13)) + S(20), S(24), S(4), [70, 70, 70]);
+      draw.text(cut, x + S(10), y - S(25), S(13), [235, 235, 235]);
+    }
+  }
+  return draw.png();
 }

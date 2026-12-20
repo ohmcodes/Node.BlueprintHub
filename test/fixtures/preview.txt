@@ -1,0 +1,63 @@
+Begin Object Class=/Script/UnrealEd.EdGraphNode_Comment Name="C1"
+   CommentColor=(R=0.05,G=0.35,B=0.6,A=1)
+   NodeWidth=1120
+   NodeHeight=448
+   NodeComment="Damage the player that touched us"
+   NodePosX=-48
+   NodePosY=-96
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_Event Name="E"
+   EventReference=(MemberParent=/Script/CoreUObject.Class'"/Script/Engine.Actor"',MemberName="ReceiveActorBeginOverlap")
+   bOverrideFunction=True
+   NodePosX=0
+   NodePosY=0
+   CustomProperties Pin (PinId=A1,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(CAST B1,),)
+   CustomProperties Pin (PinId=A2,PinName="OtherActor",Direction="EGPD_Output",PinType.PinCategory="object",PinType.PinSubCategoryObject=Class'"/Script/Engine.Actor"',LinkedTo=(R1 BA1,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_Knot Name="R1"
+   NodePosX=224
+   NodePosY=176
+   CustomProperties Pin (PinId=BA1,PinName="InputPin",PinType.PinCategory="object",LinkedTo=(E A2,),)
+   CustomProperties Pin (PinId=BA2,PinName="OutputPin",Direction="EGPD_Output",PinType.PinCategory="object",LinkedTo=(CAST B2,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_DynamicCast Name="CAST"
+   TargetType=Class'"/Script/Engine.Character"'
+   NodePosX=320
+   NodePosY=0
+   CustomProperties Pin (PinId=B1,PinName="execute",PinType.PinCategory="exec",LinkedTo=(E A1,),)
+   CustomProperties Pin (PinId=B3,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(BR D1,),)
+   CustomProperties Pin (PinId=B4,PinName="CastFailed",Direction="EGPD_Output",PinType.PinCategory="exec",)
+   CustomProperties Pin (PinId=B2,PinName="Object",PinType.PinCategory="object",LinkedTo=(R1 BA2,),)
+   CustomProperties Pin (PinId=B5,PinName="AsCharacter",Direction="EGPD_Output",PinType.PinCategory="object",LinkedTo=(DMG F3,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_VariableGet Name="ARM"
+   VariableReference=(MemberName="bIsArmed",bSelfContext=True)
+   NodePosX=368
+   NodePosY=200
+   CustomProperties Pin (PinId=CE1,PinName="bIsArmed",Direction="EGPD_Output",PinType.PinCategory="bool",LinkedTo=(BR D2,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_IfThenElse Name="BR"
+   NodePosX=624
+   NodePosY=0
+   CustomProperties Pin (PinId=D1,PinName="execute",PinType.PinCategory="exec",LinkedTo=(CAST B3,),)
+   CustomProperties Pin (PinId=D2,PinName="Condition",PinType.PinCategory="bool",LinkedTo=(ARM CE1,),)
+   CustomProperties Pin (PinId=D3,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinFriendlyName="True",LinkedTo=(DMG F1,),)
+   CustomProperties Pin (PinId=D4,PinName="else",Direction="EGPD_Output",PinType.PinCategory="exec",PinFriendlyName="False",)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="DMG"
+   FunctionReference=(MemberParent=/Script/CoreUObject.Class'"/Script/Engine.GameplayStatics"',MemberName="ApplyDamage")
+   NodePosX=832
+   NodePosY=0
+   CustomProperties Pin (PinId=F1,PinName="execute",PinType.PinCategory="exec",LinkedTo=(BR D3,),)
+   CustomProperties Pin (PinId=F2,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(PR AB1,),)
+   CustomProperties Pin (PinId=F3,PinName="DamagedActor",PinType.PinCategory="object",LinkedTo=(CAST B5,),)
+   CustomProperties Pin (PinId=F4,PinName="BaseDamage",PinType.PinCategory="real",PinType.PinSubCategory="float",DefaultValue="25.0",)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="PR"
+   FunctionReference=(MemberParent=/Script/CoreUObject.Class'"/Script/Engine.KismetSystemLibrary"',MemberName="PrintString")
+   NodePosX=1136
+   NodePosY=0
+   CustomProperties Pin (PinId=AB1,PinName="execute",PinType.PinCategory="exec",LinkedTo=(DMG F2,),)
+   CustomProperties Pin (PinId=AB2,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",)
+   CustomProperties Pin (PinId=AB3,PinName="InString",PinType.PinCategory="string",DefaultValue="Ouch!",)
+End Object
