@@ -115,8 +115,8 @@ textarea.code { font: 12px/1.45 ui-monospace, Consolas, monospace; white-space: 
 
 .graph-box { margin: 14px 0 10px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #262626; }
 #graph { text-align: left; line-height: normal; }
-#graph-resize { height: 14px; cursor: ns-resize; touch-action: none; background: var(--bg2); position: relative; }
-#graph-resize::after { content: ''; position: absolute; inset: 5px calc(50% - 24px); border-radius: 4px; background: var(--accent); opacity: .7; }
+#graph-resize, .graph-resize { height: 14px; cursor: ns-resize; touch-action: none; background: var(--bg2); position: relative; }
+#graph-resize::after, .graph-resize::after { content: ''; position: absolute; inset: 5px calc(50% - 24px); border-radius: 4px; background: var(--accent); opacity: .7; }
 
 .prose { overflow-wrap: anywhere; }
 .prose img { max-width: 100%; }
@@ -198,6 +198,8 @@ th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spa
 .btn.count.on svg { fill: currentColor; }
 .prose img { max-width: 100%; height: auto; border-radius: 8px; }
 .graph-part { border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin: 0 0 10px; min-width: 0; }
+.graph-resize { border-radius: 0 0 8px 8px; }
+.graph-resize[hidden] { display: none; }
 .graph-part textarea { display: block; width: 100%; margin-top: 8px; box-sizing: border-box; }
 #graph-parts { display: flex; flex-direction: column; align-items: flex-start; }
 #graph-parts > label, #graph-parts > .graph-list { align-self: stretch; }

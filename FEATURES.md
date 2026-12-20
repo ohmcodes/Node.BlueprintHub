@@ -2,7 +2,7 @@
 
 ## Done (Milestone 1)
 
-**Graphs**: paste and view 11 graph types (function, function library, macro library and Widget Blueprint included), resizable and fullscreen viewer, copy nodes, versions.
+**Graphs**: paste and view 11 graph types (function, function library, macro library and Widget Blueprint included), resizable and fullscreen viewer (the create and edit pages resize too), copy nodes, versions.
 
 **C++**: `.h` and `.cpp` files inside a blueprint, with syntax colours, **Copy code**, and jumps from call and variable nodes to the declaration.
 

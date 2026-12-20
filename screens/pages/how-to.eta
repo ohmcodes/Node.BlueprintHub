@@ -36,7 +36,7 @@
     <li><strong>?</strong>: the list of controls below.</li>
     <li><strong>Pencil</strong> (owners and collaborators): start editing, which adds paste, undo, redo and save. The <strong>+</strong> button adds a node.</li>
   </ul>
-  <p>Drag the bar under the graph to change its height. <strong>Save as image</strong> downloads it as a picture.</p>
+  <p>Drag the bar under the graph to change its height, here and on the Create page. <strong>Save as image</strong> downloads it as a picture.</p>
   <h3>Controls</h3>
   <div class="table-wrap"><table>
     <tbody><% it.controls.forEach(([keys, does]) => { %><tr><td><%= keys %></td><td><%= does %></td></tr><% }) %></tbody>

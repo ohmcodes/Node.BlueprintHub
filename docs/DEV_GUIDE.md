@@ -142,6 +142,9 @@ With a proxy, `TRUST_PROXY=true` is required.
 **Google sign-in never links by email alone.** Local email addresses are not verified, so an attacker could
 register yours first and wait for you to "sign in with Google" into their account.
 
+**Graph height** (`public/js/viewer/height.js`) holds the drag bar and the remembered height
+(`bh-graph-height` in local storage) for both the blueprint page and the create/edit form.
+
 **A blueprint's graphs share one text** (`public/js/viewer/graphs.js`). A `#graph <kind> <name>` line starts each
 one. So there is no extra table or migration: versions, forks, export, search and the summary work unchanged,
 and an unchanged function costs nothing beyond its text. Text without headers is one event graph, which keeps

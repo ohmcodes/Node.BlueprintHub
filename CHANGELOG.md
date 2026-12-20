@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Drag the bar under a graph on the Create and Edit pages to make it taller or shorter.
 - Add up to five images while creating a blueprint, and place them in the description with Insert.
 - Add to favorites bookmarks a blueprint just for you, listed in the Favorites tab of your library.
 - Refreshing or leaving a page with unsaved work now asks first, so typed text and graph changes are not lost by accident.

@@ -4,20 +4,10 @@
   const holder = document.getElementById('graph');
   if (!source || !holder) return;
 
-  const MIN = 300;
-  const MAX = 2000;
-  const clamp = (h) => Math.min(MAX, Math.max(MIN, Math.round(h)));
   // An embed fills its frame, and may not be allowed to use storage inside another site.
   const embedded = holder.hasAttribute('data-embed');
-  let height = embedded
-    ? Math.max(200, window.innerHeight - (source.value.startsWith('#graph ') ? 100 : 40))
-    : clamp(Number(localStorage.getItem('bh-graph-height')) || Number(holder.dataset.height) || 600);
-
-  function setHeight(value) {
-    height = clamp(value);
-    for (const view of holder.querySelectorAll('.gv, .gv-widgets, .gv-code')) view.style.height = `${height}px`;
-    localStorage.setItem('bh-graph-height', String(height));
-  }
+  let height = embedded ? Math.max(200, window.innerHeight - (source.value.startsWith('#graph ') ? 100 : 40)) : 0;
+  const views = () => holder.querySelectorAll('.gv, .gv-widgets, .gv-code');
 
   // The graph on screen. Copy nodes takes this one, since Unreal pastes into one graph at a time.
   let shown = source.value;
@@ -25,8 +15,17 @@
   const copy = document.getElementById('copy-graph');
   const hint = document.getElementById('copy-hint');
 
-  import('/static/js/viewer/blueprint.js')
-    .then((viewer) => viewer.mountBlueprint(source.value, holder, { height: `${height}px`, title: holder.dataset.title,
+  Promise.all([import('/static/js/viewer/blueprint.js'), import('/static/js/viewer/height.js')])
+    .then(([viewer, sizes]) => {
+      if (!embedded) height = sizes.savedHeight(Number(holder.dataset.height) || 600);
+      const handle = document.getElementById('graph-resize');
+      if (handle) {
+        sizes.resizeBar(handle, () => height, (value) => {
+          height = sizes.keepHeight(value);
+          for (const view of views()) view.style.height = `${height}px`;
+        });
+      }
+      viewer.mountBlueprint(source.value, holder, { height: `${height}px`, title: holder.dataset.title,
       replicated: holder.dataset.replicated, repnotify: holder.dataset.repnotify, type: holder.dataset.type,
       links: JSON.parse(holder.dataset.links || '{}'),
       defaults: JSON.parse(holder.dataset.defaults || '{}'),
@@ -48,7 +47,8 @@
         }
         hint.textContent = graph.kind === 'widget' ? 'Then press Ctrl+V on the Hierarchy in the Widget Blueprint Designer.'
           : `Then press Ctrl+V in the Unreal graph editor${source.value.startsWith('#graph ') ? `, in ${graph.name}` : ''}.`;
-      } }))
+      } });
+    })
     .catch((error) => {
       console.error(error);
       holder.textContent = 'This graph could not be drawn. You can still copy the nodes.';
@@ -59,25 +59,9 @@
     if (!event.target.closest('dialog')) event.preventDefault();
   });
 
-  const handle = document.getElementById('graph-resize');
-  handle?.addEventListener('pointerdown', (event) => {
-    const startY = event.clientY;
-    const startHeight = height;
-    handle.setPointerCapture(event.pointerId);
-    const move = (e) => setHeight(startHeight + e.clientY - startY);
-    handle.addEventListener('pointermove', move);
-    handle.addEventListener('lostpointercapture', () => handle.removeEventListener('pointermove', move), { once: true });
-  });
-  handle?.addEventListener('keydown', (event) => {
-    const step = { ArrowUp: -40, ArrowDown: 40 }[event.key];
-    if (!step) return;
-    event.preventDefault();
-    setHeight(height + step);
-  });
-
   document.addEventListener('fullscreenchange', () => {
     const full = document.fullscreenElement;
-    for (const view of holder.querySelectorAll('.gv, .gv-widgets, .gv-code')) view.style.height = full ? '' : `${height}px`;
+    for (const view of views()) view.style.height = full ? '' : `${height}px`;
   });
 
   copy.addEventListener('click', async () => {

@@ -2,6 +2,7 @@
 // so without JavaScript the single box still works.
 import { designerWidgets } from './viewer/catalog.js';
 import { designer } from './viewer/designer.js';
+import { keepHeight, resizeBar, savedHeight } from './viewer/height.js';
 import { guessGraph, joinGraphs, KINDS, MAX_GRAPHS, splitGraphs } from './viewer/graphs.js';
 import { mount } from './viewer/main.js';
 import { parseNodes } from './viewer/parse.js';
@@ -25,6 +26,9 @@ if (holder && field && form) {
   field.required = false;
   field.closest('label').hidden = true;
 
+  // One height for every graph box, remembered and shared with the blueprint page.
+  let height = savedHeight(360);
+  const tall = (value) => { for (const view of list.querySelectorAll('.part-graph .gv')) view.style.height = value; };
   const parts = () => [...list.children].map((box) => readers.get(box)());
   const sync = () => {
     const filled = parts().filter((g) => g.text.trim());
@@ -57,10 +61,19 @@ if (holder && field && form) {
     const raw = make('details', { className: 'part-raw' });
     const summary = make('summary', { textContent: 'Raw text' });
     raw.append(summary, text);
-    box.append(row, canvas, raw);
+    const handle = make('div', { className: 'graph-resize', tabIndex: 0, hidden: true });
+    handle.setAttribute('role', 'separator');
+    handle.setAttribute('aria-orientation', 'horizontal');
+    handle.setAttribute('aria-label', 'Drag or use arrow keys to change graph height');
+    resizeBar(handle, () => height, (value) => {
+      height = keepHeight(value);
+      tall(`${height}px`);
+    });
+    box.append(row, canvas, handle, raw);
     let drawn;
     const drawable = () => kind.value !== 'widget' && kind.value !== 'cpp';
     const view = () => {
+      handle.hidden = !drawable();
       if (kind.value === 'widget') {
         summary.hidden = false;
         canvas.hidden = false;
@@ -84,7 +97,7 @@ if (holder && field && form) {
       drawn = `${kind.value}\n${text.value}`;
       mount(text.value, canvas, { local: true,
         designed: () => parts().some((g) => g.kind === 'widget'),
-        widgets: () => parts().filter((g) => g.kind === 'widget').flatMap((g) => designerWidgets(g.text)), height: '360px', type: kind.value === 'graph' ? 'blueprint' : kind.value,
+        widgets: () => parts().filter((g) => g.kind === 'widget').flatMap((g) => designerWidgets(g.text)), height: `${height}px`, type: kind.value === 'graph' ? 'blueprint' : kind.value,
         onChange: (next) => {
           text.value = next;
           drawn = `${kind.value}\n${next}`;
