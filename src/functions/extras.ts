@@ -5,15 +5,14 @@ import type { Config } from '../config.ts';
 import type { Db, Row } from '../libs/db.ts';
 import { slug as randomName } from '../libs/crypto.ts';
 import { AppError, forbidden, notFound } from '../libs/errors.ts';
-import { imageType } from '../libs/images.ts';
-import { curatedList, getBlueprint } from './blueprints.ts';
+import { imageType, MAX_IMAGE_BYTES, MAX_IMAGES } from '../libs/images.ts';
+import { createBlueprint, curatedList, getBlueprint, type BlueprintInput } from './blueprints.ts';
 import { notify } from './notify.ts';
 import { requireAccount } from './social.ts';
 import type { User } from './users.ts';
 
 const MAX_COLLABORATORS = 20;
 const MAX_LINKS = 30;
-export const MAX_IMAGES = 5;
 
 const count = async (db: Db, table: 'collaborators' | 'links' | 'images', blueprintId: number) =>
   (await db.get<{ n: number }>(`SELECT COUNT(*) AS n FROM ${table} WHERE blueprint_id=?`, blueprintId))!.n;
@@ -87,12 +86,33 @@ export async function related(db: Db, bp: Row, viewer?: User) {
 export const listImages = (db: Db, blueprintId: number) =>
   db.all<{ id: number; file: string }>('SELECT id, file FROM images WHERE blueprint_id=? ORDER BY id', blueprintId);
 
+const tooMany = () => new AppError(`A blueprint can have ${MAX_IMAGES} images.`);
+
+/** A new file name for an upload, or a refusal. */
+function imageName(data: Buffer) {
+  const type = imageType(data);
+  if (!type || data.length > MAX_IMAGE_BYTES) throw new AppError('Use a PNG, JPEG or WebP image up to 1 MB.');
+  return `${randomName(20)}.${type}`;
+}
+
+/** A new blueprint with its screenshots. Nothing stays in the media folder unless the blueprint is saved. */
+export async function createWithImages(db: Db, config: Config, user: User, input: BlueprintInput, images: Buffer[]) {
+  if (images.length && user.is_guest) throw new AppError('Create an account to add images.', 403);
+  if (images.length > MAX_IMAGES) throw tooMany();
+  const files = images.map((data) => ({ name: imageName(data), data }));
+  try {
+    for (const { name, data } of files) await writeFile(join(config.mediaDir, name), data);
+    return await createBlueprint(db, user, input, config.maxPasteBytes, files.map((f) => f.name));
+  } catch (error) {
+    for (const { name } of files) await rm(join(config.mediaDir, name), { force: true });
+    throw error;
+  }
+}
+
 export async function addImage(db: Db, config: Config, bp: Row, data: Buffer) {
   if (!bp.canEdit) throw forbidden();
-  const type = imageType(data);
-  if (!type) throw new AppError('Use a PNG, JPEG or WebP image up to 1 MB.');
-  if (await count(db, 'images', bp.id) >= MAX_IMAGES) throw new AppError(`A blueprint can have ${MAX_IMAGES} images.`);
-  const file = `${randomName(20)}.${type}`;
+  const file = imageName(data);
+  if (await count(db, 'images', bp.id) >= MAX_IMAGES) throw tooMany();
   await writeFile(join(config.mediaDir, file), data);
   await db.run('INSERT INTO images (blueprint_id, file, created_at) VALUES (?,?,?)', bp.id, file, Date.now());
 }

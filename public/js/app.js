@@ -36,11 +36,43 @@
   reveal();
 
   // Puts an image's Markdown into the description where the cursor is.
-  document.querySelectorAll('[data-insert]').forEach((button) => button.addEventListener('click', () => {
+  const insert = (text) => {
     const field = document.querySelector('textarea[name="description"]');
-    field.setRangeText(button.dataset.insert, field.selectionStart, field.selectionEnd, 'end');
+    field.setRangeText(text, field.selectionStart, field.selectionEnd, 'end');
     field.focus();
-  }));
+  };
+  document.querySelectorAll('[data-insert]').forEach((button) => button.addEventListener('click', () => insert(button.dataset.insert)));
+
+  // Images chosen for a new blueprint. They have no address yet, so Insert writes image:1, image:2...
+  // and the server swaps in the real one when it saves.
+  const picker = document.querySelector('input[data-images]');
+  if (picker) {
+    const gallery = document.querySelector('[data-chosen]');
+    const show = () => {
+      const files = [...picker.files];
+      const problem = files.length > Number(picker.dataset.max) ? `Choose ${picker.dataset.max} images at most.`
+        : files.some((file) => file.size > Number(picker.dataset.bytes)) ? 'Each image must be 1 MB or less.' : '';
+      picker.setCustomValidity(problem);
+      if (problem) picker.reportValidity();
+      gallery.querySelectorAll('img').forEach((image) => URL.revokeObjectURL(image.src));
+      gallery.replaceChildren(...(problem ? [] : files).map((file, i) => {
+        const figure = document.createElement('figure');
+        const image = document.createElement('img');
+        image.src = URL.createObjectURL(file);
+        image.alt = file.name;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn ghost small';
+        button.textContent = 'Insert';
+        button.addEventListener('click', () => insert(`![screenshot](image:${i + 1})`));
+        figure.append(image, button);
+        return figure;
+      }));
+    };
+    picker.addEventListener('change', show);
+    // A browser that goes back to the page may keep the chosen files.
+    show();
+  }
 
   document.querySelectorAll('[data-select]').forEach((field) => field.addEventListener('focus', () => field.select()));
 

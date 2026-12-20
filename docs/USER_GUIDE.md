@@ -30,7 +30,9 @@ Right-drag to pan (a finger on phones), scroll to zoom, drag over empty space to
 The fullscreen icon fills the screen; Esc leaves it. The picture icon saves the whole graph on screen as a PNG, comments included.
 
 ## Images
-An account can add up to five PNG, JPEG or WebP images (1 MB each) on the blueprint page. To show one in the description, open Edit and press Insert under it.
+An account can add up to five PNG, JPEG or WebP images (1 MB each), while creating a blueprint or later on its page. To show one in the description, press Insert under it (on the Create page, or in Edit later).
+
+On the Create page, choose all the images at once. Insert writes `image:1`, `image:2` and so on, which become the real addresses when you save. If a save is refused, choose the images again.
 
 ## Editing a graph
 Owners and collaborators get a pencil icon on the graph (Fork someone else's blueprint to edit your copy).
@@ -73,7 +75,7 @@ Blueprints using the same project assets are suggested. You can also paste anoth
 shows on your page; it shows on the other page only if you own both.
 
 ## Images, video, embed
-Upload up to five PNG, JPEG or WebP images (1 MB each) on the blueprint page and add a video link in the editor.
+Add up to five PNG, JPEG or WebP images (1 MB each) while creating a blueprint or on its page, and a video link in the editor. Videos cannot be uploaded.
 Copied nodes do not say which variables replicate. List them under "Replicated variables" in the editor and their Get and Set nodes show the replication mark.
 **Embed or share** has the code for another website and the link
 that shows a preview card in Discord, with a close-up of where the graph starts. Private blueprints have neither.

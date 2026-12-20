@@ -55,6 +55,10 @@ create, save or fork. Making a whole workspace public later sends nothing, which
 **Images are not static files.** They live in `DATA_DIR/media` and are served by a route that runs the
 visibility check; `/uploads/` (avatars) is public. Cleanup removes files no row points to.
 
+**Screenshots on the create form** (`createWithImages` in `functions/extras.ts`). Files are written first and
+removed if the save throws; the image rows go in the same transaction as the blueprint. They have no address
+until then, so the description holds `](image:2)`, which `createBlueprint` replaces. Limits are in `libs/images.ts`.
+
 **Multipart is opt-in per route** (`config: { multipart: true }`). Its body is not parsed when the CSRF hook runs,
 so such a route must call `checkCsrf` itself and every other route rejects multipart with 415.
 

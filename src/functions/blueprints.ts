@@ -158,7 +158,8 @@ async function anomalyFlags(q: Query, userId: number, id: number, input: Bluepri
   return flags.join(',');
 }
 
-export async function createBlueprint(db: Db, user: User, input: BlueprintInput, maxBytes: number) {
+/** `images` are files already in the media folder; `](image:2)` in the description shows the second one. */
+export async function createBlueprint(db: Db, user: User, input: BlueprintInput, maxBytes: number, images: string[] = []) {
   const title = validate(input, user, maxBytes);
   const tags = parseTags(input.tags ?? '');
   const hash = sha256(input.content);
@@ -175,7 +176,14 @@ export async function createBlueprint(db: Db, user: User, input: BlueprintInput,
       parseNames(input.replicated ?? ''));
     await q.run('INSERT INTO blueprint_versions (blueprint_id, version, content, user_id, reason, created_at) VALUES (?,1,?,?,?,?)',
       id, input.content, user.id, 'First version', now);
-    await saveIndex(q, id, title, input.description ?? '', tags);
+    const ids: number[] = [];
+    for (const file of images) {
+      ids.push((await q.run('INSERT INTO images (blueprint_id, file, created_at) VALUES (?,?,?)', id, file, now)).id);
+    }
+    const description = (input.description ?? '').replace(/\]\(image:(\d)\)/g,
+      (typed, n) => ids[n - 1] ? `](/blueprint/${slug}/images/${ids[n - 1]})` : typed);
+    if (description !== (input.description ?? '')) await q.run('UPDATE blueprints SET description=? WHERE id=?', description, id);
+    await saveIndex(q, id, title, description, tags);
     await saveRefs(q, id, input.content);
     await q.run('UPDATE blueprints SET flags=? WHERE id=?', await anomalyFlags(q, user.id, id, input, hash, maxBytes), id);
     await announce(q, id);

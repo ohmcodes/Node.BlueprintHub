@@ -1,5 +1,6 @@
 <% layout('/partials/layout', { graph: true }) %>
 <% const v = it.values; const sel = (a, b) => String(a) === String(b) ? 'selected' : ''; const edit = it.mode === 'edit'; %>
+<% const upload = !edit && it.user && !it.user.is_guest; %>
 <h1><%= edit ? 'Edit blueprint' : 'New blueprint' %></h1>
 <% if (!edit) { %><p>Start a <a href="/create">Blueprint graph</a>, a <a href="/create?kind=material">material graph</a> or a <a href="/create?kind=widget">Widget Blueprint</a>.</p><% } %>
 <% if (it.error) { %><p class="alert" role="alert"><%= it.error %></p><% } %>
@@ -15,7 +16,7 @@
     </div>
   </div>
 <% } else { %>
-<form class="panel form" method="post" action="<%= edit ? '/blueprint/' + it.slug + '/edit' : '/create' %>"<% if (it.error) { %> data-unsaved<% } %>>
+<form class="panel form" method="post" action="<%= edit ? '/blueprint/' + it.slug + '/edit' : '/create' %>"<% if (upload) { %> enctype="multipart/form-data"<% } %><% if (it.error) { %> data-unsaved<% } %>>
   <input type="hidden" name="_csrf" value="<%= it.csrf %>">
   <% if (edit) { %><input type="hidden" name="base_version" value="<%= v.base_version %>"><input type="hidden" name="base_revision" value="<%= v.base_revision || '' %>"><% } %>
   <label>Title <input name="title" required maxlength="120" value="<%= v.title || '' %>"></label>
@@ -44,6 +45,13 @@
   <label>Description (Markdown)
     <textarea name="description" rows="8" maxlength="20000" placeholder="## What it does&#10;How to set it up..."><%= v.description || '' %></textarea>
   </label>
+  <% if (upload) { %>
+    <label>Images (optional) <input type="file" name="image" accept="image/png,image/jpeg,image/webp" multiple data-images data-max="<%= it.maxImages %>" data-bytes="<%= it.maxImageBytes %>">
+      <small>PNG, JPEG or WebP up to 1 MB each, five at most. Choose them all at once, then Insert puts one where your cursor is in the description.<% if (it.lostImages) { %> <strong>Choose your images again.</strong><% } %></small></label>
+    <div class="gallery" data-chosen></div>
+  <% } else if (!edit) { %>
+    <p class="hint">Guests cannot upload images. <a href="/register">Save your account</a> to add up to five.</p>
+  <% } %>
   <% if (edit) { %>
     <div class="gallery">
       <% (it.images || []).forEach((image) => { const src = '/blueprint/' + it.slug + '/images/' + image.id; %>
