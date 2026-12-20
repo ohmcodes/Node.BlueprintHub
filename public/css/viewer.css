@@ -193,7 +193,7 @@
 .gv-widget { position: absolute; box-sizing: border-box; border: 1px dashed rgb(255 255 255 / .35); overflow: hidden; }
 .gv-widget.gv-movable { cursor: move; }
 .gv-widget.gv-selected { border: 1px solid #f5a623; }
-.gv-widget-name { display: block; padding: 2px 4px; font-size: max(9px, 1.1cqw); color: #ccc; white-space: nowrap; }
+.gv-widget-name { display: block; padding: 2px 4px; font-size: max(9px, 1.1cqw); color: #ccc; white-space: nowrap; text-shadow: 0 0 3px #000, 0 0 2px #000; }
 .gv-ring::before, .gv-stick::before, .gv-stick::after { content: ''; position: absolute; inset: 1%; border-radius: 50%;
   border: max(1px, .3cqw) solid rgb(255 255 255 / .55); }
 .gv-stick::after { inset: 31%; border-color: #eee; }

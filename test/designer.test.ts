@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addWidget, layout, movable, moveWidget, pasteWidgets, readWidgets, removeWidget } from '../public/js/viewer/layout.js';
+import { addWidget, fill, layout, movable, moveWidget, pasteWidgets, readWidgets, removeWidget } from '../public/js/viewer/layout.js';
 
 const slot = (name: string, content: string, ...props: string[]) => [`   Begin Object Name="${name}"`, ...props.map((p) => `      ${p}`),
   `      Content="/Script/UMG.SizeBox'${content}'"`, '   End Object'].join('\n');
@@ -87,4 +87,41 @@ End Object
   assert.deepEqual(readWidgets(both.content)[0].children.map((c) => c.name), ['Button_0', 'Button_1']);
   assert.match(both.content, /WidgetName="Button_1"/);
   assert.match(pasteWidgets(first, 'hello').error, /not copied/);
+});
+
+// Written from knowledge of Unreal's clipboard format, not copied from an editor. Parts left at 1 are omitted.
+const image = (name: string, ...props: string[]) => [`Begin Object Class=/Script/UMG.Image Name="${name}"`,
+  ...props.map((p) => `   ${p}`), 'End Object'].join('\n');
+const tinted = (color: string, more = '') => `Brush=(${more}TintColor=(SpecifiedColor=${color},ColorUseRule=UseColor_Specified))`;
+const fillOf = (text: string) => fill(readWidgets(text)[0]);
+
+test('colour-only widgets are filled with their tint, alpha included', () => {
+  assert.equal(fillOf(image('A', 'ColorAndOpacity=(G=0.000000,B=0.000000,A=0.500000)')), 'rgb(255 0 0 / 0.5)');
+  assert.equal(fillOf(image('B', tinted('(R=0.000000,B=0.000000)'))), 'rgb(0 255 0 / 1)');
+  // Both multiply, and linear values are shown as sRGB.
+  assert.equal(fillOf(image('C', tinted('(R=0.500000,A=0.500000)', 'ImageSize=(X=64.000000,Y=64.000000),'),
+    'ColorAndOpacity=(G=0.000000,B=0.000000,A=0.500000)')), 'rgb(188 0 0 / 0.25)');
+  assert.equal(fillOf(image('D')), '');
+  assert.equal(fillOf(image('E', tinted('(R=0.000000)', 'ResourceObject="/Script/Engine.Texture2D\'/Game/T.T\'",'))), '');
+  assert.equal(fillOf(image('F', tinted('(R=0.000000)', 'DrawAs=NoDrawType,'))), '');
+  const other = (cls: string, line: string) => fillOf(`Begin Object Class=/Script/UMG.${cls} Name="W"\n   ${line}\nEnd Object`);
+  assert.equal(other('Border', 'BrushColor=(R=0.000000,G=0.000000)'), 'rgb(0 0 255 / 1)');
+  assert.equal(other('Border', 'Background=(TintColor=(SpecifiedColor=(R=0.000000,B=0.000000,A=0.000000)))'), 'rgb(0 255 0 / 0)');
+  assert.equal(other('Button', 'BackgroundColor=(G=0.000000,B=0.000000)'), 'rgb(255 0 0 / 1)');
+  assert.equal(other('Button', 'WidgetStyle=(Normal=(TintColor=(SpecifiedColor=(R=0.000000,G=0.000000))),Hovered=(TintColor=(SpecifiedColor=(B=0.000000))))'),
+    'rgb(0 0 255 / 1)');
+  // A colour survives being pasted onto a canvas that already has widgets.
+  const both = pasteWidgets(addWidget('', 'Button').content, image('Red', 'ColorAndOpacity=(G=0.000000,B=0.000000)'));
+  assert.equal(fill(layout(readWidgets(both.content)).find((b) => b.item.name === 'Red')!.item), 'rgb(255 0 0 / 1)');
+});
+
+test('canvas children are drawn in ZOrder', () => {
+  const canvas = `Begin Object Class=/Script/UMG.CanvasPanel Name="Canvas"
+${slot('S0', 'Front', 'ZOrder=1')}
+${slot('S1', 'Back', 'ZOrder=-1')}
+End Object
+${sizeBox('Front')}
+${sizeBox('Back')}
+`;
+  assert.deepEqual(layout(readWidgets(canvas)).map((b) => b.item.name), ['Canvas', 'Back', 'Front']);
 });

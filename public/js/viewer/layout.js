@@ -72,6 +72,59 @@ const edges = (/** @type {string} */ value, /** @type {Edges} */ fallback = { le
 
 const vector = (/** @type {string} */ value) => (value ? { width: part(value, 'X'), height: part(value, 'Y') } : null);
 
+/** One top level member of a struct such as `(A=1,B=(C=2))`, or empty. */
+function member(/** @type {string} */ value, /** @type {string} */ key) {
+  let depth = 0;
+  let quoted = false;
+  let from = -1;
+  for (let i = 0, start = 1; i < value.length; i++) {
+    const c = value[i];
+    if (quoted) {
+      if (c === '\\') i++;
+      else if (c === '"') quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === '(') depth++;
+    else if (depth === 1 && (c === ',' || c === ')')) {
+      if (from >= 0) return value.slice(from, i);
+      start = i + 1;
+    } else if (c === ')') depth--;
+    else if (depth === 1 && c === '=' && from < 0 && value.slice(start, i) === key) from = i + 1;
+  }
+  return '';
+}
+
+/** A linear colour. Unreal leaves out the parts that are still 1, the default of every colour read here. */
+const colour = (/** @type {string} */ value) =>
+  ['R', 'G', 'B', 'A'].map((k) => Math.min(1, Math.max(0, part(value, k, 1))));
+
+/** Where a widget keeps the colour of its box, and the brush that colour tints. */
+const PAINTED = /** @type {Record<string, { tint: string, brush: string[] }>} */ ({
+  Image: { tint: 'ColorAndOpacity', brush: ['Brush'] },
+  Border: { tint: 'BrushColor', brush: ['Background'] },
+  Button: { tint: 'BackgroundColor', brush: ['WidgetStyle', 'Normal'] },
+});
+
+/** The CSS colour of a widget drawn without a texture, or empty when the paste gives it none. */
+export function fill(/** @type {Item} */ item) {
+  const where = Object.hasOwn(PAINTED, item.cls) ? PAINTED[item.cls] : null;
+  if (!where) return '';
+  const [first, ...rest] = where.brush;
+  const brush = rest.reduce(member, prop(item.props, first));
+  const texture = member(brush, 'ResourceObject');
+  // A texture cannot be drawn here, and a flat block of its tint would not look like it.
+  if ((texture && texture !== 'None') || member(brush, 'DrawAs') === 'NoDrawType') return '';
+  const tint = member(brush, 'TintColor');
+  const specified = member(tint, 'ColorUseRule').includes('Foreground') ? '' : member(tint, 'SpecifiedColor');
+  const own = prop(item.props, where.tint);
+  if (!own && !specified) return '';
+  const a = colour(own);
+  const b = colour(specified);
+  const [r, g, bl, alpha] = a.map((v, i) => v * b[i]);
+  // Unreal's colours are linear; the screen wants sRGB.
+  const srgb = (/** @type {number} */ v) => Math.round((v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055) * 255);
+  return `rgb(${srgb(r)} ${srgb(g)} ${srgb(bl)} / ${Math.round(alpha * 1000) / 1000})`;
+}
+
 const STACKS = /** @type {Record<string, 'x' | 'y'>} */ ({
   HorizontalBox: 'x', VerticalBox: 'y', ScrollBox: 'y', StackBox: 'y', WrapBox: 'x',
 });
@@ -164,7 +217,9 @@ export function layout(/** @type {Item[]} */ roots) {
     };
     const way = STACKS[item.cls];
     if (item.cls === 'CanvasPanel') {
-      for (const c of item.children) {
+      // Drawn in this order, so a higher ZOrder ends up on top.
+      const z = (/** @type {Item} */ c) => Number(prop(c.slot?.props ?? [], 'ZOrder')) || 0;
+      for (const c of [...item.children].sort((a, b) => z(a) - z(b))) {
         const at = LAYOUT(c);
         const want = desired(c);
         const axis = (/** @type {number} */ start, /** @type {number} */ room, /** @type {number} */ min, /** @type {number} */ max,
