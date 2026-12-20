@@ -155,3 +155,15 @@ test('an interface message with no result is marked as an event', () => {
 End Object`);
   assert.equal(look(node).icon, 'Event');
 });
+
+test('a reroute is drawn as its own rounded dot, which the editor can still wire', () => {
+  const read = (path: string) => readFileSync(new URL(`../public/${path}`, import.meta.url), 'utf8');
+  const [node] = parseNodes('Begin Object Class=/Script/BlueprintGraph.K2Node_Knot Name="K"\nEnd Object\n');
+  assert.equal(look(node).shape, 'knot');
+  const [material] = parseNodes('Begin Object Class=/Script/UnrealEd.MaterialGraphNode_Knot Name="M"\nEnd Object\n');
+  assert.equal(look(material).shape, 'knot');
+  const css = read('css/viewer.css');
+  assert.match(css, /\.gv-node\.gv-knot::before \{ content: none; \}/);
+  assert.match(css, /\.gv-knot \.gv-dot\.gv-dot\.gv-linked \{ background: #fff;/);
+  assert.match(read('js/viewer/editor.js'), /closest\('\.gv-knot \.gv-dot'\)/);
+});

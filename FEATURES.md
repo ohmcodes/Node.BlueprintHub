@@ -58,3 +58,4 @@
 - Admins can restore the database from a backup
 - Graph editor: move, wire, delete and paste nodes, undo and redo, save as a new version
 - "?" button listing the controls
+- Reroute nodes: rounded, in the wire's colour, with a white connecting dot (hollow until wired)

@@ -63,6 +63,9 @@ the code is accepted; in between it holds only a signed five-minute cookie. `ses
 without a totp key as a normal user, so no route needs its own check. `ADMIN_KEY` enrols but never resets:
 a stolen key cannot take over an enrolled account. Keys are stored in the database, so backups hold them.
 
+**Reroutes** are plain CSS (`.gv-knot` in `viewer.css`), not an engine image: the node box is the pill and
+`.gv-dot` in its middle is both the wire end and the handle `editor.js` connects from. Drag the pill to move it.
+
 **Save as image** (`public/js/viewer/image.js`) copies the node layer into an SVG `foreignObject` and draws it
 on a canvas. Such an image may load nothing, so styles and engine pictures are inlined first. A new CSS file
 address works by itself; a web font or cross-origin picture would not.
