@@ -29,6 +29,39 @@ async function upload(c: Client, url: string, bytes: Buffer) {
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
 
 describe('stars, forks and lists', () => {
+  it('keeps favorites private, separate from stars, and behind the visibility rules', async () => {
+    const author = await registered(t.app, 'favauthor');
+    const fan = await registered(t.app, 'favfan');
+    const slug = await created(author, { title: 'Bookmark me' });
+    const tab = async (c: Client) => (await c.get('/portal/library?tab=favorites')).body;
+
+    assert.equal((await anon().post(`/blueprint/${slug}/favorite`)).statusCode, 401);
+    assert.equal((await fan.request('POST', `/blueprint/${slug}/favorite`, {})).statusCode, 403);
+    assert.equal((await fan.post(`/blueprint/${slug}/favorite`)).statusCode, 303);
+    assert.equal((await fan.post(`/blueprint/${slug}/favorite`)).statusCode, 303);
+    assert.match(await tab(fan), new RegExp(slug));
+    assert.ok(!(await tab(author)).includes(slug));
+    assert.match((await fan.get(`/blueprint/${slug}`)).body, /Favorited[\s\S]*/);
+    assert.match((await fan.get(`/blueprint/${slug}`)).body, /0 stars/);
+    assert.ok(!(await fan.get('/portal/library?tab=stars')).body.includes(slug));
+    assert.ok((await fan.get('/portal/export')).json().favorites[0].blueprint.endsWith(slug));
+
+    // Made private afterwards: gone from the tab and unnamed in the download, and it cannot be added.
+    await author.post(`/blueprint/${slug}/edit`, post({ title: 'Bookmark me', visibility: 'private', base_version: '1' }));
+    assert.ok(!(await tab(fan)).includes(slug));
+    assert.equal((await fan.get('/portal/export')).json().favorites[0].blueprint, null);
+    assert.equal((await fan.post(`/blueprint/${slug}/favorite`)).statusCode, 404);
+    await author.post(`/blueprint/${slug}/edit`, post({ title: 'Bookmark me', base_version: '1' }));
+    assert.match(await tab(fan), new RegExp(slug));
+
+    await fan.post(`/blueprint/${slug}/favorite`, { action: 'remove' });
+    assert.ok(!(await tab(fan)).includes(slug));
+
+    await fan.post(`/blueprint/${slug}/favorite`);
+    await fan.post('/portal/delete-account', { confirm: 'favfan', password: 'test-password-123' });
+    assert.equal((await t.db.get<{ n: number }>('SELECT COUNT(*) AS n FROM favorites'))!.n, 0);
+  });
+
   it('stars into a category and sorts by stars and comments', async () => {
     const author = await registered(t.app, 'star-author');
     const fan = await registered(t.app, 'star-fan');

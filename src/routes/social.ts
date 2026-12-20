@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify';
 import { getBlueprint } from '../functions/blueprints.ts';
 import {
   addComment, createCategory, deleteCategory, deleteComment, library, listCategories, listFollows,
-  markAllRead, notifications, setFollow, setForkCategory, star, unstar, type LibraryTab,
+  markAllRead, notifications, setFavorite, setFollow, setForkCategory, star, unstar, type LibraryTab,
 } from '../functions/social.ts';
 import { body, param, query, requireUser, safeNext, tight, type Ctx } from '../libs/web.ts';
 
@@ -15,6 +15,13 @@ export default function socialRoutes(app: FastifyInstance, { db }: Ctx) {
     const b = body(req);
     if (b.action === 'remove') await unstar(db, user, bp.id);
     else await star(db, user, bp, Number(b.category_id) || undefined);
+    return back(reply, bp.slug);
+  });
+
+  app.post('/blueprint/:slug/favorite', tight(60, '10 minutes'), async (req, reply) => {
+    const user = requireUser(req);
+    const bp = await getBlueprint(db, param(req, 'slug'), user);
+    await setFavorite(db, user, bp, body(req).action !== 'remove');
     return back(reply, bp.slug);
   });
 
@@ -42,7 +49,7 @@ export default function socialRoutes(app: FastifyInstance, { db }: Ctx) {
   app.get('/portal/library', async (req, reply) => {
     if (!req.user) return reply.redirect('/login?next=/portal/library', 303);
     const q = query(req);
-    const tab: LibraryTab = q.tab === 'forks' || q.tab === 'shared' ? q.tab : 'stars';
+    const tab: LibraryTab = q.tab === 'favorites' || q.tab === 'forks' || q.tab === 'shared' ? q.tab : 'stars';
     const category = Number(q.category) || undefined;
     return reply.page('portal/library', {
       title: 'My library', tab, category,

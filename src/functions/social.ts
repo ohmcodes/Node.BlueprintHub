@@ -1,4 +1,4 @@
-// Stars, categories, comments, follows and notifications.
+// Stars, favorites, categories, comments, follows and notifications.
 // Callers pass blueprints they got from getBlueprint, so visibility is already checked.
 import type { Db, Row } from '../libs/db.ts';
 import { AppError, forbidden, notFound } from '../libs/errors.ts';
@@ -54,20 +54,31 @@ export async function star(db: Db, user: User, bp: Row, categoryId?: number) {
 export const unstar = (db: Db, user: User, blueprintId: number) =>
   db.run('DELETE FROM stars WHERE user_id=? AND blueprint_id=?', user.id, blueprintId);
 
+export const isFavorite = async (db: Db, userId: number, blueprintId: number) =>
+  !!await db.get('SELECT 1 FROM favorites WHERE user_id=? AND blueprint_id=?', userId, blueprintId);
+
+export async function setFavorite(db: Db, user: User, bp: Row, on: boolean) {
+  requireAccount(user);
+  if (!on) return void await db.run('DELETE FROM favorites WHERE user_id=? AND blueprint_id=?', user.id, bp.id);
+  await db.run('INSERT OR IGNORE INTO favorites (user_id, blueprint_id, created_at) VALUES (?,?,?)', user.id, bp.id, Date.now());
+}
+
 export async function setForkCategory(db: Db, user: User, bp: Row, categoryId?: number) {
   if (!bp.isOwner || !bp.forked_from) throw forbidden();
   await db.run('UPDATE blueprints SET fork_category_id=? WHERE id=?', await ownCategory(db, user.id, categoryId), bp.id);
 }
 
-export type LibraryTab = 'stars' | 'forks' | 'shared';
+export type LibraryTab = 'stars' | 'favorites' | 'forks' | 'shared';
 
 export function library(db: Db, user: User, tab: LibraryTab, categoryId?: number) {
   const where: Record<LibraryTab, string> = {
     stars: `b.id IN (SELECT blueprint_id FROM stars WHERE user_id=?${categoryId ? ' AND category_id=?' : ''})`,
+    favorites: 'b.id IN (SELECT blueprint_id FROM favorites WHERE user_id=?)',
     forks: `b.user_id=? AND b.forked_from IS NOT NULL${categoryId ? ' AND b.fork_category_id=?' : ''}`,
     shared: 'b.id IN (SELECT blueprint_id FROM collaborators WHERE user_id=?)',
   };
-  const params = tab !== 'shared' && categoryId ? [user.id, categoryId] : [user.id];
+  // Only stars and forks are filed in categories.
+  const params = (tab === 'stars' || tab === 'forks') && categoryId ? [user.id, categoryId] : [user.id];
   return curatedList(db, user, user.id, where[tab], params, 'b.updated_at DESC', 500);
 }
 

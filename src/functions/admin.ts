@@ -162,6 +162,7 @@ export async function exportJson(db: Db) {
     tags: await db.all('SELECT bt.blueprint_id, t.name FROM blueprint_tags bt JOIN tags t ON t.id=bt.tag_id'),
     categories: await db.all('SELECT * FROM categories'),
     stars: await db.all('SELECT * FROM stars'),
+    favorites: await db.all('SELECT * FROM favorites'),
     comments: await db.all('SELECT * FROM comments'),
     collaborators: await db.all('SELECT * FROM collaborators'),
     links: await db.all('SELECT * FROM links'),

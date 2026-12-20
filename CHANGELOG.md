@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add to favorites bookmarks a blueprint just for you, listed in the Favorites tab of your library.
 - Refreshing or leaving a page with unsaved work now asks first, so typed text and graph changes are not lost by accident.
 - A blueprint link in Discord and elsewhere now shows a close-up of the graph, with node names, pin names, wires and comments.
 - Build a graph in the browser without opening Unreal: right-click the graph or press + to add nodes, then wire them.

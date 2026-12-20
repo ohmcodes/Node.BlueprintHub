@@ -4,14 +4,15 @@
   <div class="row"><a class="btn ghost" href="/portal">My blueprints</a><a class="btn ghost" href="/collections">Collections</a></div>
 </div>
 <nav class="tabs" aria-label="Library">
-  <% [['stars', 'Stars'], ['forks', 'Forks'], ['shared', 'Shared with me']].forEach(([key, label]) => { %>
+  <% [['stars', 'Stars'], ['favorites', 'Favorites'], ['forks', 'Forks'], ['shared', 'Shared with me']].forEach(([key, label]) => { %>
     <a href="/portal/library?tab=<%= key %>" <%= it.tab === key ? 'aria-current=page' : '' %>><%= label %></a>
   <% }) %>
 </nav>
-<% if (it.tab !== 'shared' && it.categories.length) { %>
+<% if ((it.tab === 'stars' || it.tab === 'forks') && it.categories.length) { %>
   <p class="tags"><a class="pill <%= it.category ? '' : 'type' %>" href="/portal/library?tab=<%= it.tab %>">All</a>
     <% it.categories.forEach((c) => { %><a class="pill <%= it.category === c.id ? 'type' : '' %>" href="/portal/library?tab=<%= it.tab %>&category=<%= c.id %>"><%= c.name %></a> <% }) %></p>
 <% } %>
+<% if (it.tab === 'favorites') { %><p class="hint">Your private bookmarks. Only you see them.</p><% } %>
 <%~ include('/partials/cards', { rows: it.rows, date: it.date, empty: 'Nothing here yet.', noCreate: true }) %>
 <div class="two">
   <section class="panel">

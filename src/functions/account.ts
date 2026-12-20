@@ -23,6 +23,7 @@ export async function exportData(db: Db, config: Config, user: User) {
   const images = await db.all<{ blueprint_id: number; file: string }>(`SELECT blueprint_id, file FROM images WHERE ${own}`, user.id);
 
   const stars = await mine('SELECT blueprint_id, category_id, created_at FROM stars WHERE user_id=?');
+  const favorites = await mine('SELECT blueprint_id, created_at FROM favorites WHERE user_id=?');
   const comments = await mine('SELECT blueprint_id, body, created_at, deleted_at FROM comments WHERE user_id=?');
   const items = await mine(`SELECT collection_id, blueprint_id, added_at FROM collection_items
     WHERE collection_id IN (SELECT id FROM collections WHERE user_id=?)`);
@@ -31,7 +32,7 @@ export async function exportData(db: Db, config: Config, user: User) {
     JOIN blueprints b ON b.id=v.blueprint_id WHERE v.user_id=? AND b.user_id != v.user_id`);
   const reports = await mine('SELECT blueprint_id, reason, created_at, resolved_at FROM reports WHERE user_id=?');
 
-  const ids = [...new Set([stars, comments, items, shared, edits, reports].flat().map((r) => r.blueprint_id as number))];
+  const ids = [...new Set([stars, favorites, comments, items, shared, edits, reports].flat().map((r) => r.blueprint_id as number))];
   const visible = ids.length
     ? await curatedList(db, user, user.id, `b.id IN (${ids.map(() => '?').join(',')})`, ids, 'b.id', ids.length)
     : [];
@@ -58,6 +59,7 @@ export async function exportData(db: Db, config: Config, user: User) {
     }))),
     categories: await mine('SELECT id, name FROM categories WHERE user_id=?'),
     stars: named(stars),
+    favorites: named(favorites),
     comments: named(comments),
     collections: await mine('SELECT id, slug, name, description, visibility, created_at FROM collections WHERE user_id=?'),
     collectionItems: named(items),

@@ -35,6 +35,13 @@
       <% if (it.starred) { %><button class="btn ghost" name="action" value="remove">Unstar</button><% } %>
     </form>
   <% } %>
+  <% if (account) { %>
+    <form method="post" action="<%= base %>/favorite"><%~ csrf %>
+      <% const mark = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v12l-4-3-4 3z"/></svg>'; %>
+      <% if (it.favorite) { %><input type="hidden" name="action" value="remove"><% } %>
+      <button class="btn count <%= it.favorite ? 'on' : 'ghost' %>" title="<%= it.favorite ? 'Remove from favorites' : 'Add to favorites (only you see them)' %>" aria-pressed="<%= it.favorite %>"><%~ mark %><span><%= it.favorite ? 'Favorited' : 'Add to favorites' %></span></button>
+    </form>
+  <% } %>
   <% if (it.user) { %><form method="post" action="<%= base %>/fork"><%~ csrf %><button class="btn ghost count" title="Fork" aria-label="Fork, <%= bp.forks %> forks"><%~ fork %><span><%= bp.forks %></span></button></form><% } %>
   <% if (!it.user) { %><a class="btn ghost count" href="/register" title="Create an account to fork" aria-label="<%= bp.forks %> forks. Create an account to fork."><%~ fork %><span><%= bp.forks %></span></a><% } %>
   <% if (bp.isOwner && bp.forked_from && it.categories.length) { %>
