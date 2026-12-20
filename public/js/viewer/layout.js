@@ -360,13 +360,25 @@ const free = (/** @type {string} */ text, /** @type {string} */ base) => {
   return `${base}_${i}`;
 };
 
+/** Panels made for many children. One of these at the top is the author's layout, so it is left there. */
+const PANELS = new Set(['CanvasPanel', 'Overlay', 'HorizontalBox', 'VerticalBox', 'ScrollBox', 'StackBox', 'WrapBox',
+  'GridPanel', 'UniformGridPanel', 'WidgetSwitcher']);
+
+const emptyCanvas = (/** @type {string} */ name) => `Begin Object Class=/Script/UMG.CanvasPanel Name="${name}"\nEnd Object\n`;
+
+/** A widget copied on its own cannot take another, so it goes on a new canvas when one is to join it. */
+function onCanvas(/** @type {string} */ text) {
+  const roots = readWidgets(text);
+  if (roots.some((w) => w.cls === 'CanvasPanel' || w.cls === 'Overlay') || (roots.length === 1 && PANELS.has(roots[0].cls))) return text;
+  return roots.length ? pasteWidgets(emptyCanvas(free(text, 'CanvasPanel')), text).content : text;
+}
+
 /**
- * Puts a new widget on the root canvas or overlay, making a canvas first in an empty Designer.
+ * Puts a new widget on the root canvas or overlay, making a canvas first where there is none to take it.
  * @returns {{ content: string, name: string, error: string }}
  */
 export function addWidget(/** @type {string} */ text, /** @type {keyof typeof NEW_WIDGETS} */ cls) {
-  const start = text.trim() ? text.replace(/\r\n/g, '\n').replace(/\n*$/, '\n')
-    : 'Begin Object Class=/Script/UMG.CanvasPanel Name="CanvasPanel_0"\nEnd Object\n';
+  const start = text.trim() ? onCanvas(text.replace(/\r\n/g, '\n').replace(/\n*$/, '\n')) : emptyCanvas('CanvasPanel_0');
   const root = readWidgets(start).find((w) => w.cls === 'CanvasPanel' || w.cls === 'Overlay');
   if (!root) return { content: text, name: '', error: 'Widgets can be added to a canvas or overlay at the top.' };
   const name = free(start, cls);
@@ -433,34 +445,35 @@ export const isWidgetText = (/** @type {string} */ text) => /^Begin Object Class
 
 /**
  * Widgets copied in Unreal, added to the Designer. An empty one takes the text as copied; otherwise what is
- * at the top of the paste goes on the root canvas or overlay, with new names where they are taken.
+ * at the top of the paste goes on the root canvas or overlay (made if need be), with new names where they are taken.
  * @returns {{ content: string, name: string, error: string }}
  */
 export function pasteWidgets(/** @type {string} */ text, /** @type {string} */ pasted) {
   let incoming = pasted.replace(/\r\n/g, '\n').replace(/\n*$/, '\n');
   if (!readWidgets(incoming).length) return { content: text, name: '', error: 'That is not copied Designer widgets.' };
   if (!readWidgets(text).length) return { content: incoming, name: readWidgets(incoming)[0].name, error: '' };
-  const root = readWidgets(text).find((w) => w.cls === 'CanvasPanel' || w.cls === 'Overlay');
+  const host = onCanvas(text);
+  const root = readWidgets(host).find((w) => w.cls === 'CanvasPanel' || w.cls === 'Overlay');
   if (!root) return { content: text, name: '', error: 'Widgets can be added to a canvas or overlay at the top.' };
 
   for (const [, name] of [...incoming.matchAll(/^Begin Object Class=\S+ Name="([^"]+)"/gm)]) {
-    if (!text.includes(`Name="${name}"`)) continue;
+    if (!host.includes(`Name="${name}"`)) continue;
     const base = name.replace(/_\d+$/, '');
     let i = 0;
-    while (text.includes(`Name="${base}_${i}"`) || incoming.includes(`Name="${base}_${i}"`)) i++;
+    while (host.includes(`Name="${base}_${i}"`) || incoming.includes(`Name="${base}_${i}"`)) i++;
     const next = `${base}_${i}`;
     const exact = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     // The block's own name, and every place that points at it.
     incoming = incoming.replace(new RegExp(`(Name="|WidgetName="|')${exact}(?=["'])`, 'g'), (_, before) => `${before}${next}`);
   }
 
-  const lines = text.replace(/\n*$/, '').split('\n');
+  const lines = host.replace(/\n*$/, '').split('\n');
   const from = lines.findIndex((l) => l.startsWith('Begin Object') && l.includes(`Name="${root.name}"`));
   const end = lines.findIndex((l, i) => i > from && l.trimEnd() === 'End Object');
   let count = lines.slice(from, end).filter((l) => /^\s+Slots\(\d+\)=/.test(l)).length;
   const slots = [];
   const added = readWidgets(incoming);
-  let held = text;
+  let held = host;
   for (const [i, widget] of added.entries()) {
     const slot = free(held, `${root.cls}Slot`);
     held += `Name="${slot}"`;

@@ -111,6 +111,8 @@ overlay, boxes, alignment, padding. Fonts and textures are not measured. `fill` 
 buttons without a texture (brush tint times the widget's own colour, linear to sRGB); widgets are drawn in
 document order, canvas children by `ZOrder`. Moving rewrites only the slot's
 `Padding` or canvas `Offsets`.
+A lone widget pasted into an empty Designer is kept as copied; `onCanvas` puts it on a new Canvas Panel only
+when another widget is added. A layout panel at the top (`PANELS`) is never wrapped.
 
 **Restoring a backup** (Admin, Backup). `restoreBackup` copies the chosen file, migrates the copy, backs up the
 current data, then replaces every table in one transaction while the site runs, and signs everyone out.

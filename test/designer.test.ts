@@ -125,3 +125,22 @@ ${sizeBox('Back')}
 `;
   assert.deepEqual(layout(readWidgets(canvas)).map((b) => b.item.name), ['Canvas', 'Back', 'Front']);
 });
+
+test('a widget pasted on its own stays as copied until another joins it on a canvas', () => {
+  const copied = `${image('Image_0')}\n`;
+  const alone = pasteWidgets('', copied).content;
+  assert.equal(alone, copied);
+  for (const next of [addWidget(alone, 'Image'), pasteWidgets(alone, copied)]) {
+    assert.equal(next.error, '');
+    const [root, ...others] = readWidgets(next.content);
+    assert.deepEqual([root.cls, others.length], ['CanvasPanel', 0]);
+    assert.deepEqual(root.children.map((c) => c.name), ['Image_0', 'Image_1']);
+    assert.equal(addWidget(next.content, 'Button').error, '');
+  }
+  // Several copied without their parent share the canvas too.
+  const pair = addWidget(`${image('A')}\n${image('B')}\n`, 'Button');
+  assert.deepEqual(readWidgets(pair.content)[0].children.map((c) => c.name), ['A', 'B', 'Button_0']);
+  // A panel at the top is the author's own, and is not wrapped.
+  const box = 'Begin Object Class=/Script/UMG.VerticalBox Name="Box"\nEnd Object\n';
+  assert.match(addWidget(box, 'Image').error, /canvas or overlay/);
+});
