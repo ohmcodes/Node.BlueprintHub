@@ -91,8 +91,8 @@ function drawNode(/** @type {GraphNode} */ node, /** @type {Map<string, HTMLElem
   const key = (/** @type {Pin} */ p) => `${node.name} ${p.id}`;
 
   if (kind.shape === 'knot') {
-    const dot = el('gv-dot gv-linked');
-    if (pins[0]) dot.style.setProperty('--pin', pinColour(pins[0]));
+    const dot = el(`gv-dot${pins.some((p) => p.links.length) ? ' gv-linked' : ''}`);
+    if (pins[0]) box.style.setProperty('--pin', pinColour(pins[0]));
     for (const pin of pins) dots.set(key(pin), dot);
     box.append(dot);
     return box;

@@ -136,7 +136,7 @@ export function look(/** @type {GraphNode} */ node) {
   if (node.cls === 'EdGraphNode_Comment') {
     return { shape: 'comment', title: unescape(property(node, 'NodeComment')) };
   }
-  if (node.cls === 'K2Node_Knot') return { shape: 'knot', title: '' };
+  if (node.cls === 'K2Node_Knot' || node.cls === 'MaterialGraphNode_Knot') return { shape: 'knot', title: '' };
   if (node.cls === 'K2Node_VariableGet') return { shape: 'variable', title: '' };
   if (node.cls === 'K2Node_VariableSet') return { shape: 'node', title: 'SET', tone: 'variable' };
   // Self and object references are drawn like a Get: a pill, tinted with the class's colour or else the pin's.
