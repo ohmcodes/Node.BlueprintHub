@@ -1,17 +1,18 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import {
-  countView, createBlueprint, deleteBlueprint, forkSource, getBlueprint, getVersion, listVersions, report,
+  countView, deleteBlueprint, forkSource, getBlueprint, getVersion, listVersions, report,
   updateBlueprint, VersionConflict, type BlueprintInput,
 } from '../functions/blueprints.ts';
 import { listWorkspaces } from '../functions/workspaces.ts';
 import { nodeLinks, setDefault, setNodeLink, setReplication } from '../functions/nodes.ts';
 import { myCollections } from '../functions/collections.ts';
-import { listCollaborators, listImages, related } from '../functions/extras.ts';
+import { createWithImages, listCollaborators, listImages, related } from '../functions/extras.ts';
 import { neededEngine, summarize } from '../functions/graph.ts';
 import { listCategories, listComments, starOf } from '../functions/social.ts';
 import { AppError, forbidden, notFound } from '../libs/errors.ts';
+import { MAX_IMAGE_BYTES, MAX_IMAGES } from '../libs/images.ts';
 import { renderMarkdown } from '../libs/markdown.ts';
-import { body, param, query, requireUser, tight, type Body, type Ctx } from '../libs/web.ts';
+import { body, checkCsrf, param, query, requireUser, tight, type Body, type Ctx } from '../libs/web.ts';
 
 const toInput = (b: Body): BlueprintInput => ({
   title: b.title ?? '',
@@ -35,24 +36,48 @@ export default function blueprintRoutes(app: FastifyInstance, { db, config }: Ct
   async function editor(req: FastifyRequest, reply: FastifyReply, data: Record<string, unknown>, status = 200) {
     return reply.page('pages/editor', {
       workspaces: req.user ? await listWorkspaces(db, req.user.id) : [],
+      maxImages: MAX_IMAGES, maxImageBytes: MAX_IMAGE_BYTES,
       ...data,
     }, status);
+  }
+
+  /** The create form arrives as multipart when it can carry screenshots. */
+  async function createForm(req: FastifyRequest) {
+    if (!req.isMultipart()) return { form: body(req), images: [] as Buffer[] };
+    const form: Body = {};
+    const images: Buffer[] = [];
+    // An oversized file is cut off one byte past the limit, so createWithImages refuses it with the form kept.
+    // A variable, because the plugin's types leave out throwFileSizeLimit.
+    const options = {
+      throwFileSizeLimit: false,
+      limits: { fileSize: MAX_IMAGE_BYTES + 1, files: MAX_IMAGES * 2, fields: 30, fieldSize: config.maxPasteBytes * 3 },
+    };
+    for await (const part of req.parts(options)) {
+      if (part.type === 'field') form[part.fieldname] = String(part.value);
+      else {
+        const data = await part.toBuffer();
+        // A file box left empty still sends a nameless, empty part.
+        if (part.filename || data.length) images.push(data);
+      }
+    }
+    checkCsrf(req, form._csrf);
+    return { form, images };
   }
 
   app.get('/create', (req, reply) => editor(req, reply, {
     title: 'New blueprint', mode: 'create', values: { visibility: 'public', ue_version: '5.9', project_id: query(req).project },
   }));
 
-  app.post('/create', tight(20, '10 minutes'), async (req, reply) => {
+  app.post('/create', { config: { multipart: true, rateLimit: { max: 20, timeWindow: '10 minutes' } } }, async (req, reply) => {
     const user = requireUser(req);
-    const input = toInput(body(req));
+    const { form, images } = await createForm(req);
     try {
-      return reply.redirect(`/blueprint/${await createBlueprint(db, user, input, config.maxPasteBytes)}`, 303);
+      return reply.redirect(`/blueprint/${await createWithImages(db, config, user, toInput(form), images)}`, 303);
     } catch (error) {
       if (!(error instanceof AppError)) throw error;
       return editor(req, reply, {
-        title: 'New blueprint', mode: 'create', values: body(req), error: error.message,
-        askSecrets: error.status === 422,
+        title: 'New blueprint', mode: 'create', values: form, error: error.message,
+        askSecrets: error.status === 422, lostImages: images.length > 0,
       }, error.status);
     }
   });

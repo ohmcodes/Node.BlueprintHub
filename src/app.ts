@@ -15,6 +15,7 @@ import * as constants from './functions/constants.ts';
 import type { Db } from './libs/db.ts';
 import { hmac, token } from './libs/crypto.ts';
 import { AppError } from './libs/errors.ts';
+import { MAX_IMAGE_BYTES } from './libs/images.ts';
 import { body, checkCsrf, cookieOptions, type Ctx } from './libs/web.ts';
 import adminRoutes from './routes/admin.ts';
 import authRoutes from './routes/auth.ts';
@@ -49,7 +50,7 @@ export async function buildApp(config: Config, db: Db, options: { logger?: boole
 
   await app.register(cookie);
   await app.register(formbody, { bodyLimit: config.maxPasteBytes * 3 + 200_000 });
-  await app.register(multipart, { limits: { fileSize: 1_000_000, files: 1, fields: 5 } });
+  await app.register(multipart, { limits: { fileSize: MAX_IMAGE_BYTES, files: 1, fields: 5 } });
   if (config.rateLimit) {
     await app.register(rateLimit, {
       max: 300,

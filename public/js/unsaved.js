@@ -7,8 +7,10 @@
   let submitted = null;
 
   const fields = (form) => [...form.elements];
-  const snapshot = (form) => JSON.stringify(fields(form).filter((f) => f.name && f.type !== 'file')
-    .map((f) => [f.name, f.type === 'checkbox' || f.type === 'radio' ? f.checked : f.value]));
+  const held = (f) => (f.type === 'checkbox' || f.type === 'radio' ? f.checked
+    // A chosen file is work too; its name and size say which.
+    : f.type === 'file' ? [...f.files ?? []].map((file) => [file.name, file.size]) : f.value);
+  const snapshot = (form) => JSON.stringify(fields(form).filter((f) => f.name).map((f) => [f.name, held(f)]));
   // Editing forms only: not sign-in forms, and not a lone picker such as the star category.
   const editing = (form) => form.method === 'post'
     && !fields(form).some((f) => f.type === 'password' || f.autocomplete === 'one-time-code')

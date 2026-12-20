@@ -5,3 +5,7 @@ export function imageType(data: Buffer) {
   if (data.toString('latin1', 0, 4) === 'RIFF' && data.toString('latin1', 8, 12) === 'WEBP') return 'webp';
   return null;
 }
+
+/** Limits for blueprint screenshots; the upload routes and both forms follow them. */
+export const MAX_IMAGES = 5;
+export const MAX_IMAGE_BYTES = 1_000_000;

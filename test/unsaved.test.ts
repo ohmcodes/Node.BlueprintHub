@@ -106,3 +106,13 @@ test('a page the server sent back unsaved warns at once', async (t) => {
   assert.doesNotMatch((await ann.get(`/blueprint/${slug}/edit`)).body, /data-unsaved/);
   assert.ok(page([form([], { hasAttribute: () => true, elements: [field('text', 'title')] })]).warns());
 });
+
+test('a chosen file counts as unsaved work', () => {
+  const picker = Object.assign(field('file', 'image'), { files: [] as { name: string; size: number }[] });
+  const { warns } = page([form([field('text', 'title'), picker])]);
+  assert.equal(warns(), false);
+  picker.files = [{ name: 'shot.png', size: 9 }];
+  assert.ok(warns());
+  picker.files = [];
+  assert.equal(warns(), false);
+});
