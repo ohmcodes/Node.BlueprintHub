@@ -83,14 +83,15 @@ export const EDITING = [
 ];
 
 /** The list of controls. */
-export function helpDialog(/** @type {boolean} */ canEdit) {
+export function helpDialog(/** @type {boolean} */ canEdit, material = false) {
   const dialog = /** @type {HTMLDialogElement} */ (el('gv-raw gv-help', '', 'dialog'));
   const section = (/** @type {string} */ title, /** @type {string[][]} */ rows) => {
     const list = el('', '', 'dl');
     for (const [keys, does] of rows) list.append(el('', keys, 'dt'), el('', does, 'dd'));
     dialog.append(el('', title, 'strong'), list);
   };
-  section('Graph controls', CONTROLS);
+  // Material graphs have no variables to replicate.
+  section('Graph controls', material ? CONTROLS.map(([keys, does]) => [keys, does.replace(', link and replication', ' and link')]) : CONTROLS);
   if (canEdit) section('Editing', EDITING);
   const close = button('btn ghost', 'Close');
   close.addEventListener('click', () => dialog.close());

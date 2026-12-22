@@ -47,7 +47,7 @@
 - Watermark, curved or angled wires, fullscreen and reset icons
 - Double right-click a node to read or edit its raw text; a card shows the whole paste
 - Link function calls, casts and library macros to other blueprints
-- Mark variables as replicated or RepNotify, with a link to the OnRep function
+- Mark variables as replicated or RepNotify, with a link to the OnRep function (not offered for material graphs)
 - Default values for variables, typed by the author: double-click a variable node, listed under "What this graph needs"
 - Right-click operator nodes to convert the comparison or the pin type
 - Tick and untick bool checkboxes on nodes with one click

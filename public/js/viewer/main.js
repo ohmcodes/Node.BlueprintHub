@@ -309,7 +309,7 @@ function rawDialog({ links, keyOf, mode, defaults, target: leadsTo, apply, edit,
     }
     if (!edit) return;
     if (unsaved) {
-      settings.append(el('hint', 'Save your graph changes to set defaults, links or replication.'));
+      if (!node.cls.startsWith('MaterialGraphNode')) settings.append(el('hint', 'Save your graph changes to set defaults, links or replication.'));
       return;
     }
     if (linkKey(node)) {
@@ -437,7 +437,8 @@ export function mount(/** @type {string} */ content, /** @type {HTMLElement} */ 
       return result.error;
     },
     leaving: () => { try { sessionStorage.setItem(viewKey, JSON.stringify([scale, x, y])); } catch { /* not kept */ } } });
-  const controls = helpDialog(Boolean(options.save || options.local));
+  const controls = helpDialog(Boolean(options.save || options.local),
+    nodes.length ? nodes.some((n) => n.cls.startsWith('MaterialGraphNode')) : options.type === 'material');
   help.addEventListener('click', () => controls.showModal());
   holder.replaceChildren(frame, raw.dialog, controls);
 

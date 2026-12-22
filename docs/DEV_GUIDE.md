@@ -248,6 +248,7 @@ To 0.3.0:
 ## Replication and operator menu
 
 - `replicated` and `repnotify` are comma lists of variable names; a variable notifies only if it is in both.
+- Material graphs have no replication UI: `canReplicate` (`graphs.js`) hides the form field, which is still submitted so stored names survive. The node select needs a `K2Node_Variable*`, which a material graph cannot hold.
 - `variable_defaults` is JSON of variable name to text, set with `setDefault`. It is typed by hand because the
   clipboard text has no class defaults, and it is never written into the graph text.
 - `replaceNode` (`edit.js`) applies hand-edited raw text: one node, same name, since wires point at names.

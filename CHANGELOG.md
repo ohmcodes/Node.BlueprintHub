@@ -6,6 +6,7 @@
 - Set Actor Location, Delay and the player getters from the Add node menu now have every pin Unreal gives them (Sweep, Sweep Hit Result, Teleport and the hidden ones).
 - Material graphs look more like Unreal's: title colours and names per node, white wires, coloured RGB, R, G, B and A pins, values and colour previews, and comment boxes.
 - Comment on any node while editing: select it and press the speech bubble button. The bubble is saved with the graph and comes along when you copy the nodes into Unreal.
+- Material blueprints no longer show replication settings, which materials do not have.
 - Each blueprint page shows its views and how many times it has been copied, beside the Star and Fork buttons.
 - Choose where an embedded graph starts: tick the box under Embed or share to use the view you are looking at.
 - Print String, line traces, Spawn Actor and other nodes fold their extra settings behind an arrow, as in Unreal, and development-only nodes say so.
