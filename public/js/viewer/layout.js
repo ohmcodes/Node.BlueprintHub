@@ -345,10 +345,12 @@ export const NEW_WIDGETS = /** @type {const} */ ({
   Button: [200, 70], TextBlock: [240, 48], Image: [128, 128], ProgressBar: [300, 32], Slider: [300, 32], CheckBox: [40, 40],
 });
 
-const slotBlock = (/** @type {string} */ panel, /** @type {string} */ slot, /** @type {string} */ cls,
-  /** @type {string} */ name, /** @type {string} */ place) => [
+// Unreal does not work out the parent from `Slots`: without the `Parent` line it pastes the child at the top.
+const slotBlock = (/** @type {string} */ panel, /** @type {string} */ parent, /** @type {string} */ slot,
+  /** @type {string} */ cls, /** @type {string} */ name, /** @type {string} */ place) => [
   `   Begin Object Class=/Script/UMG.${panel}Slot Name="${slot}"`, '   End Object',
   `   Begin Object Name="${slot}"`, ...(place ? [`      ${place}`] : []),
+  `      Parent="/Script/UMG.${panel}'${parent}'"`,
   `      Content="/Script/UMG.${cls}'${name}'"`, '   End Object',
   `   Slots(__N__)="/Script/UMG.${panel}Slot'${slot}'"`,
 ];
@@ -393,7 +395,7 @@ export function addWidget(/** @type {string} */ text, /** @type {keyof typeof NE
   const from = lines.findIndex((l) => l.startsWith('Begin Object') && l.includes(`Name="${root.name}"`));
   const end = lines.findIndex((l, i) => i > from && l.trimEnd() === 'End Object');
   const count = lines.slice(from, end).filter((l) => /^\s+Slots\(\d+\)=/.test(l)).length;
-  lines.splice(end, 0, ...slotBlock(root.cls, slot, cls, name, place).map((l) => l.replace('__N__', String(count))));
+  lines.splice(end, 0, ...slotBlock(root.cls, root.name, slot, cls, name, place).map((l) => l.replace('__N__', String(count))));
   const size = cls === 'Image' ? [`   Brush=(ImageSize=(X=${number(width)},Y=${number(height)}))`] : [];
   lines.push(...[`Begin Object Class=/Script/UMG.${cls} Name="${name}"`, ...size, 'End Object'], '');
   return { content: lines.join('\n').replace(/\n{2,}/g, '\n'), name, error: '' };
@@ -482,7 +484,7 @@ export function pasteWidgets(/** @type {string} */ text, /** @type {string} */ p
     const place = root.cls === 'CanvasPanel'
       ? `LayoutData=(Offsets=(Left=${number(at)},Top=${number(at)},Right=${number(desired(widget).width)},Bottom=${number(desired(widget).height)}))`
       : `Padding=(Left=${number(at)},Top=${number(at)})`;
-    slots.push(...slotBlock(root.cls, slot, '', '', place).map((l) => l
+    slots.push(...slotBlock(root.cls, root.name, slot, '', '', place).map((l) => l
       .replace('__N__', String(count))
       .replace(/Content=.*$/, `Content="${path}'${widget.name}'"`)));
     count++;

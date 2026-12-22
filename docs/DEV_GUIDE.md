@@ -172,6 +172,24 @@ wire is thin and white. A material node's values are shown, not edited: they liv
 Not drawn: the rendered previews (only constant colours are known), value type colours (copies carry no types),
 and which result inputs the material's settings switch off (unwired Opacity is greyed).
 
+**Pasting into Unreal is checked in Unreal**: `npm run check:paste -- "<engine folder>"` builds the Add node menu's
+nodes, some wired graphs, Designer edits and widget events with the viewer's own code, pastes them into scratch assets
+(`-run=PasteCheck` in `tools/ue-export`) and compares what arrived. Add a case when you hand-write a node or change
+`layout.js`. It takes every tenth node of the engine list; `--all-engine-nodes` takes all. It also rewrites
+`test/fixtures/designer-copy.txt`, a Designer copy written by Unreal. It does not open an editor window: the Designer's
+and material editor's own paste steps are repeated in `PasteCheckCommandlet.cpp`.
+
+Results on 5.9 (2026-12-22). Every hand-written node, event and Designer case pastes as written. What Unreal does by
+itself, and the site cannot change:
+
+- An operator (`+ - * / > < ==`) with no wire and only zero values arrives untyped, like one dragged from Unreal's
+  menu, and takes its type from the first wire. A value that is not zero keeps the type.
+- A material's result node is never pasted, nor are the wires into it.
+- A Designer slot needs its `Parent="..."` line, or the child lands outside its panel (fixed in `slotBlock`).
+- Of the engine's list: editor-only functions do not paste into an ordinary Blueprint, and a few nodes lose a
+  default (`SkipHidden` on ForEach enum, the unnamed pin of some Switch nodes, some struct defaults). The untrimmed
+  export fails the same way.
+
 **Corner badges** (server only, client only, latent, interface). Pasted text does not carry function flags,
 so the export also writes `public/js/viewer/engine-corners.js` from them. Your own project's functions get
 no server or client badge. Interface events are recognised by name (`BPI...` or `...Interface`).

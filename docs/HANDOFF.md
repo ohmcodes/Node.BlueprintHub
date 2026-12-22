@@ -16,7 +16,8 @@ Its default site, bphub.ohmcodes.com, works only once M3 is deployed.
 
 ## Queue (2026-12-22), in order
 1. Paste graphs edited or converted on the site back into Unreal.
-2. Paste Add node menu nodes and Designer widgets into Unreal.
+2. Done (2026-12-22): Add node menu nodes, button events and Designer widgets paste into Unreal 5.9, headless
+   (`npm run check:paste`; results and Unreal's own limits in the dev guide).
 3. Done except fullscreen (2026-12-22): database restore, Designer save, image upload and Insert, account deletion
    all work when clicked in a browser.
 4. Mostly done (see M3 above): only Claude Code's own tool calls remain.
@@ -38,10 +39,10 @@ Since then: Add node menu with every core Blueprint and material node (`npm run 
 (`layout.js`, `designer.js`) and admin database restore.
 
 ## Not verified
-- Exported engine nodes, Designer-made widgets (add, move) and button click events have not been pasted into Unreal.
-- Nodes from the Add node menu (Blueprint and material, `catalog.js`) have not been pasted into Unreal. The material result node in particular may be skipped by Unreal.
-- Widget Designer text was only tested with a hand-written sample. Paste a real Hierarchy copy from UE 5.9,
-  and a real function graph with its entry node.
+- Pasting was checked headless, not with Ctrl+V in an open editor window.
+- Designer widgets added on the site before 2026-12-22 were saved without `Parent` lines and still paste outside
+  their canvas; delete and add them again.
+- A real function graph copied from Unreal, with its entry node, has not been tried on the site.
 - Graphs edited or converted here have not been pasted back into Unreal. Do this first.
 - Fullscreen: click it by hand in a normal browser, on a single graph and on a blueprint with several graphs.
   Automated browsers (Claude app pane, Edge and Chrome driven by script) refuse it even on a blank page.

@@ -6,6 +6,6 @@ public class NodeExport : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		PrivateDependencyModuleNames.AddRange(new string[] {
-			"Core", "CoreUObject", "Engine", "UnrealEd", "BlueprintGraph", "MaterialEditor", "Json", "UMG" });
+			"Core", "CoreUObject", "Engine", "UnrealEd", "BlueprintGraph", "MaterialEditor", "Json", "UMG", "UMGEditor", "Slate", "SlateCore" });
 	}
 }

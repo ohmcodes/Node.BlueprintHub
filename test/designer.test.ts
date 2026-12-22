@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { addWidget, fill, layout, movable, moveWidget, pasteWidgets, readWidgets, removeWidget } from '../public/js/viewer/layout.js';
 
@@ -143,4 +144,23 @@ test('a widget pasted on its own stays as copied until another joins it on a can
   // A panel at the top is the author's own, and is not wrapped.
   const box = 'Begin Object Class=/Script/UMG.VerticalBox Name="Box"\nEnd Object\n';
   assert.match(addWidget(box, 'Image').error, /canvas or overlay/);
+});
+
+// Written by Unreal itself: `npm run check:paste` rewrites it.
+const copied = readFileSync(new URL('./fixtures/designer-copy.txt', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+
+test('a Designer copy from Unreal is read, and its widgets move', () => {
+  const [root] = readWidgets(copied);
+  assert.deepEqual(root.children.map((c) => c.name), ['PlayButton', 'Logo']);
+  assert.deepEqual(root.children[0].children.map((c) => c.name), ['PlayText']);
+  assert.deepEqual(placed(moveWidget(copied, 'Logo', 25, 60)).Logo, [65, 100, 256, 256]);
+});
+
+test('an added or pasted widget names its parent, without which Unreal puts it outside the canvas', () => {
+  for (const next of [addWidget('', 'Button').content, addWidget(copied, 'CheckBox').content, pasteWidgets(copied, copied).content]) {
+    for (const block of next.match(/^ {3}Begin Object Name="[^"]*"[^\n]*\n[\s\S]*?^ {3}End Object/gm) ?? []) {
+      assert.match(block, /Parent="\/Script\/UMG\.\w+'\w+'"/);
+    }
+  }
+  assert.match(addWidget('', 'Button').content, /Parent="\/Script\/UMG\.CanvasPanel'CanvasPanel_0'"/);
 });

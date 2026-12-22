@@ -135,7 +135,8 @@ function expression(/** @type {string} */ cls, /** @type {string[]} */ propertie
 
 /** @type {NewNode[]} */
 const MATERIAL = [
-  { id: 'result', label: 'Material result', build: () => node('/Script/UnrealEd.MaterialGraphNode_Root', 'MaterialGraphNode_Root_0', [],
+  // Every material has its own result node, so Unreal skips a pasted one and the wires into it.
+  { id: 'result', label: 'Material result (preview only)', build: () => node('/Script/UnrealEd.MaterialGraphNode_Root', 'MaterialGraphNode_Root_0', [],
     ['Base Color', 'Metallic', 'Specular', 'Roughness', 'Emissive Color', 'Opacity', 'Normal'].map((name) => ({ category: 'materialinput', name }))) },
   { id: 'constant', label: 'Constant', asks: 'number', build: (value) => expression('Constant', [`R=${number(value)}`], [setting('Value', number(value)), output]) },
   { id: 'colour', label: 'Constant colour', asks: 'colour',

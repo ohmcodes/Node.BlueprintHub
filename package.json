@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "sync:engine-style": "node scripts/sync-engine-style.ts",
     "export:nodes": "node scripts/export-nodes.ts",
+    "check:paste": "node scripts/paste-check.ts",
     "test": "node --test \"test/*.test.ts\"",
     "test:load": "node test/load/load.ts",
     "admin:promote": "node --env-file-if-exists=.env scripts/promote.ts",

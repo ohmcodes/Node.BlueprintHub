@@ -1,0 +1,35 @@
+Begin Object Class=/Script/UMG.CanvasPanel Name="CanvasPanel_0" ExportPath="/Script/UMG.CanvasPanel'/Temp/PasteCheckBP_0.PasteCheckBP_0:WidgetTree.CanvasPanel_0'"
+   Begin Object Class=/Script/UMG.CanvasPanelSlot Name="CanvasPanelSlot_0" ExportPath="/Script/UMG.CanvasPanelSlot'/Temp/PasteCheckBP_0.PasteCheckBP_0:WidgetTree.CanvasPanel_0.CanvasPanelSlot_0'"
+   End Object
+   Begin Object Class=/Script/UMG.CanvasPanelSlot Name="CanvasPanelSlot_1" ExportPath="/Script/UMG.CanvasPanelSlot'/Temp/PasteCheckBP_0.PasteCheckBP_0:WidgetTree.CanvasPanel_0.CanvasPanelSlot_1'"
+   End Object
+   Begin Object Name="CanvasPanelSlot_0" ExportPath="/Script/UMG.CanvasPanelSlot'/Temp/PasteCheckBP_0.PasteCheckBP_0:WidgetTree.CanvasPanel_0.CanvasPanelSlot_0'"
+      LayoutData=(Offsets=(Top=120.000000,Right=320.000000,Bottom=90.000000),Anchors=(Minimum=(X=0.500000,Y=0.500000),Maximum=(X=0.500000,Y=0.500000)),Alignment=(X=0.500000,Y=0.500000))
+      Parent="/Script/UMG.CanvasPanel'CanvasPanel_0'"
+      Content="/Script/UMG.Button'PlayButton'"
+   End Object
+   Begin Object Name="CanvasPanelSlot_1" ExportPath="/Script/UMG.CanvasPanelSlot'/Temp/PasteCheckBP_0.PasteCheckBP_0:WidgetTree.CanvasPanel_0.CanvasPanelSlot_1'"
+      LayoutData=(Offsets=(Left=40.000000,Top=40.000000,Right=256.000000,Bottom=256.000000))
+      Parent="/Script/UMG.CanvasPanel'CanvasPanel_0'"
+      Content="/Script/UMG.Image'Logo'"
+   End Object
+   Slots(0)="/Script/UMG.CanvasPanelSlot'CanvasPanelSlot_0'"
+   Slots(1)="/Script/UMG.CanvasPanelSlot'CanvasPanelSlot_1'"
+End Object
+Begin Object Class=/Script/UMGEditor.WidgetSlotPair Name="WidgetSlotPair_0" ExportPath="/Script/UMGEditor.WidgetSlotPair'/Engine/Transient.WidgetSlotPair_0'"
+   WidgetName="CanvasPanel_0"
+End Object
+Begin Object Class=/Script/UMG.Button Name="PlayButton" ExportPath="/Script/UMG.Button'/Temp/PasteCheckBP_0.PasteCheckBP_0:WidgetTree.PlayButton'"
+   Begin Object Class=/Script/UMG.ButtonSlot Name="ButtonSlot_0" ExportPath="/Script/UMG.ButtonSlot'/Temp/PasteCheckBP_0.PasteCheckBP_0:WidgetTree.PlayButton.ButtonSlot_0'"
+   End Object
+   Begin Object Name="ButtonSlot_0" ExportPath="/Script/UMG.ButtonSlot'/Temp/PasteCheckBP_0.PasteCheckBP_0:WidgetTree.PlayButton.ButtonSlot_0'"
+      Parent="/Script/UMG.Button'PlayButton'"
+      Content="/Script/UMG.TextBlock'PlayText'"
+   End Object
+   Slots(0)="/Script/UMG.ButtonSlot'ButtonSlot_0'"
+End Object
+Begin Object Class=/Script/UMG.TextBlock Name="PlayText" ExportPath="/Script/UMG.TextBlock'/Temp/PasteCheckBP_0.PasteCheckBP_0:WidgetTree.PlayText'"
+   Text="Play"
+End Object
+Begin Object Class=/Script/UMG.Image Name="Logo" ExportPath="/Script/UMG.Image'/Temp/PasteCheckBP_0.PasteCheckBP_0:WidgetTree.Logo'"
+End Object
