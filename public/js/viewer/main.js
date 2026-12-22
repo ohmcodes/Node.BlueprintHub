@@ -2,6 +2,7 @@
 // Paste text is untrusted: it only ever reaches the page through textContent.
 import { linkKey, parseNodes } from './parse.js';
 import { angled, curved, WIRE_STYLES } from './wires.js';
+import { MAX_ZOOM, MIN_ZOOM } from './view.js';
 import { el, helpDialog, setIcon, SVG, tool } from './ui.js';
 import { editor } from './editor.js';
 import { saveImage } from './image.js';
@@ -336,7 +337,8 @@ const store = (/** @type {string} */ value) => { try { localStorage.setItem('bh-
  *   defaults?: Record<string, string>, edit?: { action: string, csrf: string },
  *   save?: { action: string, csrf: string, base: string }, onChange?: (content: string) => void,
  *   name?: string, title?: string, local?: boolean, screen?: HTMLElement, find?: (node: GraphNode) => Target | undefined,
- *   whole?: (content: string) => string, changed?: () => boolean, session?: { saved: boolean }, widgets?: () => import('./catalog.js').DesignerWidget[], designed?: () => boolean }} [options]
+ *   whole?: (content: string) => string, changed?: () => boolean, session?: { saved: boolean }, widgets?: () => import('./catalog.js').DesignerWidget[], designed?: () => boolean,
+ *   start?: import('./view.js').StartView, onView?: () => void }} [options]
  */
 export function mount(/** @type {string} */ content, /** @type {HTMLElement} */ holder, options = {}) {
   let nodes = resolveWildcards(parseNodes(content).slice(0, MAX_NODES));
@@ -481,9 +483,20 @@ export function mount(/** @type {string} */ content, /** @type {HTMLElement} */ 
     world.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
     frame.style.backgroundPosition = `${x}px ${y}px`;
     frame.style.backgroundSize = [128, 128, 16, 16].map((s) => `${s * scale}px ${s * scale}px`).join(', ');
+    options.onView?.();
+  };
+  /** The graph point in the middle of the frame and the zoom, whatever size the frame is. */
+  const view = () => ({ x: (frame.clientWidth / 2 - x) / scale, y: (frame.clientHeight / 2 - y) / scale, zoom: scale });
+  /** Moves from where the graph is to the asked-for view; what is not asked for stays. */
+  const startAt = (/** @type {import('./view.js').StartView} */ asked) => {
+    const to = { ...view(), ...asked };
+    scale = to.zoom;
+    x = frame.clientWidth / 2 - to.x * scale;
+    y = frame.clientHeight / 2 - to.y * scale;
+    apply();
   };
   const zoomAt = (/** @type {number} */ next, /** @type {number} */ px, /** @type {number} */ py) => {
-    const to = Math.min(2, Math.max(0.1, next));
+    const to = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, next));
     x = px - ((px - x) / scale) * to;
     y = py - ((py - y) / scale) * to;
     scale = to;
@@ -524,6 +537,7 @@ export function mount(/** @type {string} */ content, /** @type {HTMLElement} */ 
   });
   draw();
   fit();
+  if (options.start) startAt(options.start);
   try {
     const kept = JSON.parse(sessionStorage.getItem(viewKey) ?? 'null');
     sessionStorage.removeItem(viewKey);
@@ -692,5 +706,5 @@ export function mount(/** @type {string} */ content, /** @type {HTMLElement} */ 
   };
   frame.addEventListener('wheel', (event) => { if (!menu.contains(/** @type {Node} */ (event.target))) closeMenu(); }, { passive: true });
   frame.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeMenu(); });
-  return { refresh: editing.mark, focus };
+  return { refresh: editing.mark, focus, view };
 }

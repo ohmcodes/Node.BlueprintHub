@@ -8,6 +8,7 @@ import {
   addCollaborator, addImage, addLink, getImage, removeCollaborator, removeImage, removeLink,
 } from '../functions/extras.ts';
 import { diffGraphs } from '../functions/graph.ts';
+import { readView } from '../../public/js/viewer/view.js';
 import { thumbnail } from '../functions/thumbnail.ts';
 import { AppError, notFound } from '../libs/errors.ts';
 import { body, checkCsrf, param, query, requireUser, tight, type Ctx } from '../libs/web.ts';
@@ -50,7 +51,7 @@ export default function extraRoutes(app: FastifyInstance, { db, config }: Ctx) {
   app.get('/embed/:slug', async (req, reply) => {
     const bp = await getBlueprint(db, param(req, 'slug'));
     await countView(db, bp.id);
-    return reply.page('pages/embed', { title: bp.title, bp, nodeLinks: await nodeLinks(db, bp), version: await getVersion(db, bp.id, bp.current_version) });
+    return reply.page('pages/embed', { title: bp.title, bp, start: readView(query(req)), nodeLinks: await nodeLinks(db, bp), version: await getVersion(db, bp.id, bp.current_version) });
   });
 
   const visible = (slug: string, user?: Parameters<typeof getBlueprint>[2]) => getBlueprint(db, slug, user);

@@ -11,7 +11,8 @@ import { widgetTree } from './widgets.js';
 import { button, el } from './ui.js';
 
 /** @typedef {import('./graphs.js').Graph} Graph */
-/** @typedef {NonNullable<Parameters<typeof mount>[2]> & { title?: string, onGraph?: (graph: Graph) => void }} Options */
+/** @typedef {NonNullable<Parameters<typeof mount>[2]> & { title?: string, onGraph?: (graph: Graph) => void }} Options
+ * `start.graph` names the graph to open first; x, y and zoom then apply to that one. */
 
 const SECTIONS = /** @type {const} */ ([['graph', 'Graphs', '▦'], ['widget', 'Designer', '▣'], ['function', 'Functions', 'ƒ'], ['macro', 'Macros', 'M'], ['cpp', 'C++', '{ }']]);
 const MAX_LINES = 5000;
@@ -82,13 +83,14 @@ export function mountBlueprint(/** @type {string} */ content, /** @type {HTMLEle
   root.append(side, main);
   holder.replaceChildren(single ? panes : root);
 
-  /** @type {Map<number, { pane: HTMLElement, viewer?: { refresh: () => void, focus: (name: string) => void } }>} */
+  /** @type {Map<number, { pane: HTMLElement, viewer?: { refresh: () => void, focus: (name: string) => void, view?: () => import('./view.js').StartView } }>} */
   const views = new Map();
   const open = /** @type {number[]} */ ([]);
   /** @type {number[]} */
   let history = [];
   let at = -1;
   let shown = -1;
+  let start = 0;
   const session = { saved: false };
   // One save stores every graph and the Designer, so one warning covers them all.
   if (options.save) addEventListener('beforeunload', (event) => { if (whole() !== original && !session.saved) event.preventDefault(); });
@@ -171,6 +173,7 @@ export function mountBlueprint(/** @type {string} */ content, /** @type {HTMLEle
     }
     return mount(graph.text, pane, {
       ...options, name: graph.name, session, whole,
+      start: index === start ? options.start : undefined,
       changed: () => whole() !== original,
       type: graph.kind === 'graph' ? options.type : graph.kind,
       designed: () => graphs.some((g) => g.kind === 'widget'),
@@ -250,10 +253,20 @@ export function mountBlueprint(/** @type {string} */ content, /** @type {HTMLEle
   back.addEventListener('click', () => { if (at > 0) show(history[--at]); });
   forward.addEventListener('click', () => { if (at < history.length - 1) show(history[++at]); });
 
-  let start = 0;
-  try {
-    const last = sessionStorage.getItem(lastKey);
-    start = Math.max(0, graphs.findIndex((g) => g.name === last));
-  } catch { /* start at the first */ }
+  // A view in the address means the same for every reader, so the graph last looked at does not count then.
+  if (options.start && Object.keys(options.start).length) {
+    const asked = options.start.graph?.toLowerCase();
+    start = Math.max(0, graphs.findIndex((g) => g.name.toLowerCase() === asked));
+  } else {
+    try {
+      const last = sessionStorage.getItem(lastKey);
+      start = Math.max(0, graphs.findIndex((g) => g.name === last));
+    } catch { /* start at the first */ }
+  }
   go(start);
+
+  return {
+    /** What is on screen now, to build an address from. */
+    currentView: () => ({ graph: single ? undefined : graphs[shown].name, ...views.get(shown)?.viewer?.view?.() }),
+  };
 }
