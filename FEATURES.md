@@ -34,7 +34,7 @@
 
 **Sharing**: up to five images (added while creating or on the blueprint page, insertable into the description) and a video link, embed code (optionally starting at a chosen graph, position and zoom), link preview cards on every page (a readable picture of the start of the graph for listed blueprints), shareable collections.
 
-**Viewer**: save the graph as a PNG, engine-style nodes, pin tooltips, comment bubbles, and a replication mark for replicated events and listed variables.
+**Viewer**: save the graph as a PNG, engine-style nodes, pin tooltips, comment bubbles, and a replication mark for replicated events and listed variables. Material graphs have the material editor's title colours, captions, pin colours, wires, values and colour previews.
 
 ## Planned
 

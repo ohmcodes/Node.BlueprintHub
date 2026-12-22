@@ -9,7 +9,7 @@ import { saveImage } from './image.js';
 import { ENUMS } from './engine-enums.js';
 import { cssColour, isColour } from './swatch.js';
 import { addPin, conversions, convertOperator, convertType, replaceNode } from './edit.js';
-import { addsPins, commentColour, corner, eventNode, localCall, look, member, onSelf, pinColour, pinLabel, pinTip, property, replication, resolveWildcards, titlePin, unescape, usesReplicated, valueColour, words, shownPins } from './kinds.js';
+import { addsPins, commentColour, corner, eventNode, localCall, look, member, onSelf, pinColour, pinLabel, pinTip, property, replication, resolveWildcards, titlePin, unescape, usesReplicated, valueColour, words, shownPins, inactive, materialValue, preview, wire } from './kinds.js';
 
 /** @typedef {import('./parse.js').GraphNode} GraphNode */
 /** @typedef {import('./parse.js').Pin} Pin */
@@ -54,7 +54,16 @@ function pinRow(/** @type {Pin} */ pin, /** @type {Map<string, HTMLElement>} */ 
   row.append(dot, el('gv-label', label, 'span'));
   // A free Target pin of a call on this Blueprint means itself, and the editor says so.
   if (self && pin.name === 'self' && !pin.output && !pin.links.length) row.append(el('gv-value', 'self', 'span'));
-  else if (!pin.output && !pin.links.length && pin.category !== 'exec') {
+  else if (!pin.output && !pin.links.length && pin.category === 'optional') {
+    // A material node's own values are shown, not typed over: the node keeps them outside the pin.
+    const value = materialValue(pin);
+    if (value?.type === 'check') row.append(el(`gv-check gv-fixed${value.text ? ' gv-on' : ''}`, '', 'span'));
+    else if (value?.type === 'colour') {
+      const swatch = el('gv-value gv-swatch', '', 'span');
+      swatch.style.background = value.text;
+      row.append(swatch);
+    } else if (value) row.append(el('gv-value', value.text, 'span'));
+  } else if (!pin.output && !pin.links.length && pin.category !== 'exec') {
     // A bool shows its box even when the text gives no value, which means false.
     if (pin.category === 'bool' && !pin.container) row.append(el(`gv-check${pin.value === 'true' ? ' gv-on' : ''}`, '', 'span'));
     else if (!pin.container && Object.hasOwn(ENUMS, pin.subObject)) row.append(enumPicker(pin));
@@ -145,10 +154,25 @@ function drawNode(/** @type {GraphNode} */ node, /** @type {Map<string, HTMLElem
   const inputs = el('gv-inputs');
   const outputs = el('gv-outputs');
   const self = onSelf(node);
-  for (const pin of pins.filter((p) => p !== inTitle)) (pin.output ? outputs : inputs).append(pinRow(pin, dots, key(pin), kind.shape === 'compact', self));
+  for (const pin of pins.filter((p) => p !== inTitle)) {
+    const row = pinRow(pin, dots, key(pin), kind.shape === 'compact', self);
+    // A setting that takes no wire has no pin to show, and a switched off result input is greyed.
+    if (pin.unwirable) row.classList.add('gv-unwirable');
+    if (inactive(node, pin)) {
+      row.classList.add('gv-inactive');
+      for (const part of [row, row.querySelector('.gv-dot')]) /** @type {HTMLElement} */ (part).style.setProperty('--pin', '#3f3f3f');
+    }
+    (pin.output ? outputs : inputs).append(row);
+  }
   body.append(inputs, outputs);
   if (kind.shape === 'compact') inputs.after(el('gv-symbol', kind.title));
   box.append(body);
+  const colour = preview(node);
+  if (colour) {
+    const sample = el('gv-preview');
+    sample.style.background = colour;
+    box.append(sample);
+  }
   if (addsPins(node)) {
     const add = el('gv-add-pin', 'Add pin', 'button');
     add.setAttribute('type', 'button');
@@ -488,8 +512,9 @@ export function mount(/** @type {string} */ content, /** @type {HTMLElement} */ 
           if (!to) return;
           const path = document.createElementNS(SVG, 'path');
           wired.push({ path, a: centre(from, origin), b: centre(to, origin) });
-          path.setAttribute('stroke', pinColour(pin));
-          path.setAttribute('stroke-width', pin.category === 'exec' ? '3' : '2');
+          const drawn = wire(node, pin);
+          path.setAttribute('stroke', drawn.colour);
+          path.setAttribute('stroke-width', String(drawn.width));
           wires.append(path);
         });
       }

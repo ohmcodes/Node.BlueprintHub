@@ -62,7 +62,7 @@ test('search and graph kind narrow the list', () => {
 test('material nodes wire together and are kept apart from Blueprint nodes', () => {
   const graph = add(add(add('', 'result'), 'colour'), 'material-multiply');
   const [result, colour, multiply] = parseNodes(graph);
-  assert.deepEqual([result, colour, multiply].map((n) => look(n).title), ['Material', 'Constant Colour', 'Multiply']);
+  assert.deepEqual([result, colour, multiply].map((n) => look(n).title), ['Material', '0.823,0,0', 'Multiply']);
   const end = (n: typeof result, name: string) => ({ node: n.name, pin: n.pins.find((p) => p.name === name)!.id });
   assert.equal(connect(graph, end(colour, 'Output'), end(multiply, 'A')).error, '');
   assert.equal(connect(graph, end(multiply, 'Output'), end(result, 'Base Color')).error, '');

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { canvas, fit, mix, rgb, textWidth, type RGB } from '../libs/canvas.ts';
 import { parseNodes, type GraphNode, type Pin } from '../../public/js/viewer/parse.js';
 import { splitGraphs } from '../../public/js/viewer/graphs.js';
-import { addsPins, commentColour, look, member, pinColour, pinLabel, property, resolveWildcards, titlePin, unescape, valueColour, shownPins } from '../../public/js/viewer/kinds.js';
+import { addsPins, commentColour, look, member, pinColour, pinLabel, property, resolveWildcards, titlePin, unescape, valueColour, shownPins, inactive, materialValue, preview, wire } from '../../public/js/viewer/kinds.js';
 import { curved } from '../../public/js/viewer/wires.js';
 
 const W = 1200;
@@ -50,8 +50,11 @@ function measure(node: GraphNode) {
   const middle = kind.shape === 'compact' ? textWidth(short(kind.title), 22) + 16 : 20;
   const heading = header ? Math.max(textWidth(short(kind.title), 14) + 34, textWidth(short(kind.subtitle ?? ''), 11) + 34) : 0;
   const w = Math.min(520, Math.max(110, heading, side(inputs) + side(outputs) + middle));
-  return { node, kind, x, y, w, h: header + rows * 24 + (addsPins(node) ? 30 : 10) + footer(node), header, pins, rows };
+  return { node, kind, x, y, w, h: header + rows * 24 + (addsPins(node) ? 30 : 10) + footer(node) + (preview(node) ? PREVIEW + 9 : 0), header, pins, rows };
 }
+
+/** The side of the colour preview under a material node, as in viewer.css. */
+const PREVIEW = 90;
 
 /** Room under the pins for the "Development Only" banner and the advanced arrow, as the viewer draws them. */
 const footer = (node: GraphNode) => (property(node, 'EnabledState') === 'DevelopmentOnly' ? 20 : 0)
@@ -61,7 +64,7 @@ const footer = (node: GraphNode) => (property(node, 'EnabledState') === 'Develop
 function typedValue(node: GraphNode, pin: Pin) {
   if (pin.category === 'exec' || pin.category === 'bool') return '';
   if (pin.name === 'self') return member(node, 'FunctionReference') && property(node, 'FunctionReference').includes('bSelfContext=True') ? 'self' : '';
-  const value = short(unescape(pin.value));
+  const value = short(pin.category === 'optional' ? materialValue(pin)?.text ?? '' : unescape(pin.value));
   return value.length > 24 ? `${value.slice(0, 22)}..` : value;
 }
 
@@ -156,8 +159,8 @@ export function thumbnail(content: string) {
         const xs = screen.filter((_, n) => n % 2 === 0);
         const ys = screen.filter((_, n) => n % 2 === 1);
         if (Math.max(...xs) < 0 || Math.min(...xs) > W || Math.max(...ys) < 0 || Math.min(...ys) > H) continue;
-        const exec = pin.category === 'exec';
-        draw.curve(screen, S(exec ? 3 : 2), exec ? WHITE : rgb(pinColour(pin)));
+        const drawn = wire(b.node, pin);
+        draw.curve(screen, S(drawn.width), rgb(drawn.colour));
         wires++;
       }
     }
@@ -239,19 +242,23 @@ export function thumbnail(content: string) {
 
     for (const pin of b.pins) {
       const at = spots.get(`${node.name} ${pin.id}`)!;
-      dot(pin, at);
+      const off = inactive(node, pin);
+      if (!pin.unwirable) dot(off ? { ...pin, category: 'optional' } : pin, at);
       const size = S(12);
       const label = kind.shape === 'compact' || (b.header && pin === titlePin(node)) ? '' : short(pinLabel(pin));
       const middle = Y(at[1]) - size * 0.36;
       const room = Math.max(0, w - S(34));
       const name = label ? fit(label, size, room) : '';
-      if (pin.output) draw.text(name, X(at[0]) - S(12) - textWidth(name, size), middle, size, [218, 218, 218]);
+      const ink: RGB = off ? [110, 110, 110] : [218, 218, 218];
+      if (pin.output) draw.text(name, X(at[0]) - S(12) - textWidth(name, size), middle, size, ink);
       else {
-        draw.text(name, X(at[0]) + S(11), middle, size, [218, 218, 218]);
+        draw.text(name, X(at[0]) + S(11), middle, size, ink);
         if (pin.links.length || kind.shape === 'compact') continue;
         const after = X(at[0]) + S(11) + (name ? textWidth(name, size) + S(8) : 0);
         const text = typedValue(node, pin);
-        if (pin.category === 'bool' && !pin.container) {
+        const own = materialValue(pin);
+        if (own?.type === 'colour') draw.box(after, Y(at[1]) - S(7), S(28), S(14), S(2), rgb(own.text));
+        else if ((pin.category === 'bool' && !pin.container) || own?.type === 'check') {
           draw.box(after, Y(at[1]) - S(6), S(12), S(12), S(2), [120, 120, 120]);
           draw.box(after + S(1), Y(at[1]) - S(5), S(10), S(10), S(2), [17, 17, 17]);
           if (pin.value === 'true') draw.box(after + S(3), Y(at[1]) - S(3), S(6), S(6), 0, [225, 225, 225]);
@@ -262,6 +269,13 @@ export function thumbnail(content: string) {
           draw.text(cut, after + S(5), Y(at[1]) - S(11) * 0.36, S(11), [204, 204, 204]);
         }
       }
+    }
+
+    const sample = preview(node);
+    if (sample) {
+      const [px, py] = [x + (w - S(PREVIEW)) / 2, y + h - S(PREVIEW + 7)];
+      draw.box(px - 1, py - 1, S(PREVIEW) + 2, S(PREVIEW) + 2, 0, BLACK);
+      draw.box(px, py, S(PREVIEW), S(PREVIEW), 0, rgb(sample));
     }
 
     if (addsPins(node)) draw.text('Add pin +', x + w - textWidth('Add pin +', S(12)) - S(12), y + h - S(19), S(12), [218, 218, 218]);

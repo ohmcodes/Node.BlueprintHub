@@ -1,5 +1,5 @@
 // How each node class looks: title, subtitle, header colour and shape.
-import { CALL_CLASSES, COMPACT_TITLES, MACRO_ICONS, NODE_ICONS, NODE_TINTS, OPERATORS, PIN_COLOURS, STRUCT_COLOURS, VARIABLE_CLASSES } from './engine-style.js';
+import { CALL_CLASSES, COMPACT_TITLES, MACRO_ICONS, MATERIAL_CAPTIONS, MATERIAL_TINTS, NODE_ICONS, NODE_TINTS, OPERATORS, PIN_COLOURS, STRUCT_COLOURS, VARIABLE_CLASSES } from './engine-style.js';
 import { CORNERS } from './engine-corners.js';
 import { shortName } from './parse.js';
 
@@ -112,12 +112,94 @@ const DISPATCHERS = /** @type {Record<string, string>} */ ({
   K2Node_RemoveDelegate: 'Unbind Event from', K2Node_ClearDelegate: 'Unbind all Events from',
 });
 
-/** A material node is named after the expression inside it, or the value or parameter that expression holds. */
+/** The expression inside a material node: `MaterialExpressionLinearInterpolate` gives `LinearInterpolate`. */
+const expressionOf = (/** @type {GraphNode} */ node) => node.lines
+  .map((l) => /^Begin Object Class=\S*\.MaterialExpression(\w+)/.exec(l)?.[1]).find(Boolean) ?? '';
+
+/** A number as the editor's `%.3g` and friends write it. */
+const short = (/** @type {string} */ value, digits = 3) => String(Number((Number(value) || 0).toPrecision(digits)));
+
+/** The channels of `(R=1.0,G=0.5,...)`, as the text holds them (linear). */
+const channels = (/** @type {string} */ value) => ['R', 'G', 'B', 'A'].map((c) => Number(new RegExp(`\\b${c}=(-?[0-9.]+)`).exec(value)?.[1]) || 0);
+
+/** A linear colour as the screen colour `#rrggbb`. */
+const screen = (/** @type {number[]} */ linear) => `#${linear.slice(0, 3).map((v) => {
+  const c = Math.min(1, Math.max(0, v));
+  return Math.round(255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055)).toString(16).padStart(2, '0');
+}).join('')}`;
+
+/** A material node is titled as the editor captions the expression inside it, a parameter by its name first. */
 function materialLook(/** @type {GraphNode} */ node) {
-  const cls = node.lines.map((l) => /^Begin Object Class=\S*\.MaterialExpression(\w+)/.exec(l)?.[1]).find(Boolean) ?? '';
+  if (node.cls === 'MaterialGraphNode_Root') return /** @type {Look} */ ({ shape: 'node', title: 'Material', tone: 'other', tint: NODE_TINTS[node.cls] });
+  const cls = expressionOf(node);
+  const own = (/** @type {Record<string, string>} */ table) => (Object.hasOwn(table, cls) ? table[cls] : undefined);
+  const value = channels(property(node, /Parameter$/.test(cls) ? 'DefaultValue' : 'Constant'));
+  const list = (/** @type {number} */ count, digits = 3) => value.slice(0, count).map((v) => short(String(v), digits)).join(',');
+  const flag = property(node, 'DefaultValue').toLowerCase() === 'true' ? 'True' : 'False';
+  let caption = own(MATERIAL_CAPTIONS) ?? words(cls.replace(/^Substrate/, 'Substrate '));
+  if (cls === 'Constant') caption = short(property(node, 'R'), 4);
+  else if (cls === 'Constant2Vector') caption = `${short(property(node, 'R'))},${short(property(node, 'G'))}`;
+  else if (cls === 'Constant3Vector') caption = list(3);
+  else if (cls === 'Constant4Vector') caption = list(4, 2);
+  else if (cls === 'TextureCoordinate') caption = `TexCoord[${Number(property(node, 'CoordinateIndex')) || 0}]`;
+  else if (cls === 'ComponentMask') caption = `Mask ( ${['R', 'G', 'B', 'A'].filter((c) => property(node, c) === 'True').map((c) => `${c} `).join('')})`;
+  else if (cls === 'ScalarParameter') caption = `Param (${short(property(node, 'DefaultValue'), 4)})`;
+  else if (cls === 'VectorParameter') caption = `Param (${list(4)})`;
+  else if (cls === 'StaticSwitchParameter') caption = `Switch Param (${flag})`;
+  else if (cls === 'StaticBoolParameter') caption = `Static Bool Param (${flag})`;
+  else if (cls === 'MaterialFunctionCall') caption = shortName(property(node, 'MaterialFunction')) || caption;
+
   const parameter = property(node, 'ParameterName');
-  const title = parameter || (cls === 'Constant' ? String(Number(property(node, 'R')) || 0) : words(cls.replace('3Vector', ' Colour')));
-  return /** @type {Look} */ ({ shape: 'node', title: title || 'Material', subtitle: parameter ? words(cls) : '', tone: 'other' });
+  const reroute = cls === 'NamedRerouteDeclaration' ? screen(channels(property(node, 'NodeColor'))) : '';
+  return /** @type {Look} */ ({
+    shape: 'node', title: parameter ? `'${parameter}'` : reroute ? property(node, 'Name') || caption : caption || 'Material',
+    subtitle: parameter ? caption : '', tone: 'other', tint: reroute || (own(MATERIAL_TINTS) ?? '#aaeda0'),
+  });
+}
+
+/** The colour the editor previews under a constant colour or vector parameter node; empty for other nodes. */
+export function preview(/** @type {GraphNode} */ node) {
+  if (node.cls !== 'MaterialGraphNode') return '';
+  const cls = expressionOf(node);
+  if (!['Constant3Vector', 'Constant4Vector', 'VectorParameter'].includes(cls)) return '';
+  return screen(channels(property(node, cls === 'VectorParameter' ? 'DefaultValue' : 'Constant')));
+}
+
+/** Pin categories only material graphs use; a material output has none at all. */
+const MATERIAL_PINS = ['required', 'optional', 'mask', 'materialinput', ''];
+export const materialPin = (/** @type {import('./parse.js').Pin} */ pin) => MATERIAL_PINS.includes(pin.category);
+const MASKS = /** @type {Record<string, string>} */ ({ red: '#ff0000', green: '#00ff00', blue: '#0000ff', alpha: '#bcbcbc' });
+/** The editor's grey for an input that is optional or switched off. */
+const INACTIVE = '#3f3f3f';
+
+/**
+ * The result node's inputs that a new material leaves switched off. The text does not say how the
+ * material is set, so one with a wire counts as on.
+ */
+export const inactive = (/** @type {GraphNode} */ node, /** @type {import('./parse.js').Pin} */ pin) => (
+  node.cls === 'MaterialGraphNode_Root' && !pin.links.length && /^Opacity( ?Mask)?$/.test(pin.name));
+
+/** A wire's colour and width. The editor draws a material's wires thin and white, whatever the pin. */
+export const wire = (/** @type {GraphNode} */ node, /** @type {import('./parse.js').Pin} */ pin) => {
+  if (pin.category === 'exec') return { colour: '#ffffff', width: 3 };
+  return node.cls.startsWith('MaterialGraphNode') ? { colour: '#ffffff', width: 1.5 } : { colour: pinColour(pin), width: 2 };
+};
+
+/**
+ * What the editor shows beside an unwired material input: its own value, as a number box, a tick box
+ * or a colour. Undefined when the pin has none.
+ * @returns {{ type: 'box' | 'check' | 'colour', text: string } | undefined}
+ */
+export function materialValue(/** @type {import('./parse.js').Pin} */ pin) {
+  if (pin.category !== 'optional' || pin.value === '') return undefined;
+  if (pin.sub === 'bool') return { type: 'check', text: pin.value === 'true' ? 'true' : '' };
+  if (pin.sub === 'rgb' || pin.sub === 'rgba') {
+    // Unreal writes a colour pin as `r,g,b` or as `(R=r,G=g,B=b,A=a)`.
+    const values = pin.value.includes('=') ? channels(pin.value) : pin.value.split(',').map((v) => Number(v) || 0);
+    return { type: 'colour', text: screen(values) };
+  }
+  const number = !pin.subObject && Number.isFinite(Number(pin.value));
+  return { type: 'box', text: number ? String(Number(pin.value)) : pin.value };
 }
 
 /** The class whose event a node overrides. */
@@ -150,11 +232,11 @@ export const titlePin = (/** @type {GraphNode} */ node) => (EVENT_CLASSES.includ
 
 /** @returns {Look} */
 export function look(/** @type {GraphNode} */ node) {
-  if (node.cls === 'MaterialGraphNode' || node.cls === 'MaterialGraphNode_Root') return materialLook(node);
-  if (node.cls === 'EdGraphNode_Comment') {
+  if (node.cls === 'EdGraphNode_Comment' || node.cls === 'MaterialGraphNode_Comment') {
     return { shape: 'comment', title: unescape(property(node, 'NodeComment')) };
   }
   if (node.cls === 'K2Node_Knot' || node.cls === 'MaterialGraphNode_Knot') return { shape: 'knot', title: '' };
+  if (node.cls.startsWith('MaterialGraphNode')) return materialLook(node);
   if (node.cls === 'K2Node_VariableGet') return { shape: 'variable', title: '' };
   if (node.cls === 'K2Node_VariableSet') return { shape: 'node', title: 'SET', tone: 'variable' };
   // Self and object references are drawn like a Get: a pill, tinted with the class's colour or else the pin's.
@@ -217,6 +299,8 @@ export function look(/** @type {GraphNode} */ node) {
 
 /** The words beside a pin. The editor leaves the plain execution pins unnamed, and labels the Self node's output. */
 export const pinLabel = (/** @type {import('./parse.js').Pin} */ pin) => pin.label || (pin.name === 'self' && pin.output ? 'Self'
+  // The editor writes a material pin's name as it is: "UVs", "BaseColor".
+  : materialPin(pin) ? pin.name
   : ['execute', 'then', 'self'].includes(pin.name) ? '' : words(pin.category === 'bool' ? pin.name.replace(/^b(?=[A-Z])/, '') : pin.name));
 
 /** A comment box's colour as screen RGB; the paste holds linear values. */
@@ -225,8 +309,12 @@ export const commentColour = (/** @type {GraphNode} */ node) => ['R', 'G', 'B'].
   return Math.round(Math.min(1, value) ** (1 / 2.2) * 255);
 });
 
-export const pinColour = (/** @type {import('./parse.js').Pin} */ pin) =>
-  STRUCT_COLOURS[pin.subObject] ?? PIN_COLOURS[pin.category] ?? '#8a8a8a';
+export const pinColour = (/** @type {import('./parse.js').Pin} */ pin) => {
+  if (pin.category === 'mask') return Object.hasOwn(MASKS, pin.sub) ? MASKS[pin.sub] : '#ffffff';
+  if (pin.category === 'optional') return INACTIVE;
+  if (materialPin(pin)) return '#ffffff';
+  return STRUCT_COLOURS[pin.subObject] ?? PIN_COLOURS[pin.category] ?? '#8a8a8a';
+};
 
 /** The second colour of a Map pin, for the type of its values. */
 export const valueColour = (/** @type {import('./parse.js').Pin} */ pin) =>

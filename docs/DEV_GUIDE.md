@@ -132,6 +132,14 @@ minutes. Casts and animation nodes are skipped (they crash a headless editor), a
 editor's exit code is 1 over engine warnings, so the script checks for the output file. Like
 `public/img/engine/`, this is Epic's material: the owner asked for it.
 
+**Material styling** follows the editor's source, not guesses. `npm run sync:engine-style` writes each
+expression's title colour (`MATERIAL_TINTS`, the rules of `UMaterialGraphNode::GetNodeTitleColor` over the class
+headers) and fixed caption (`MATERIAL_CAPTIONS`); captions built from values are worded in `materialLook`
+(`kinds.js`). Pins are coloured by category (`required` white, `optional` grey, `mask` by channel) and every data
+wire is thin and white. A material node's values are shown, not edited: they live on the expression, not the pin.
+Not drawn: the rendered previews (only constant colours are known), value type colours (copies carry no types),
+and which result inputs the material's settings switch off (unwired Opacity is greyed).
+
 **Corner badges** (server only, client only, latent, interface). Pasted text does not carry function flags,
 so the export also writes `public/js/viewer/engine-corners.js` from them. Your own project's functions get
 no server or client badge. Interface events are recognised by name (`BPI...` or `...Interface`).
