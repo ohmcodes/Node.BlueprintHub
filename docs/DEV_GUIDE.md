@@ -252,7 +252,10 @@ a line in `routes/openapi.ts` (a test compares it with the routes) and a tool.
 
 ## Live reload
 
-`npm run dev` restarts the server when source files change. Outside production every page also asks `/dev/version`
+`npm run dev` restarts the server when a file in `src/` or `public/js/viewer/` changes. It watches only those
+(`--watch-path`): plain `--watch` also followed every module in `node_modules`, and on Windows merely reading one
+can count as a change. Never add `--env-file` to that script; `server.ts` loads `.env` itself, because the flag
+makes Node watch the whole repository, database included. Outside production every page also asks `/dev/version`
 once a second and reloads when a template or browser file changed or the server restarted. It holds back while a
 form has typed text or a graph has unsaved edits. A tab opened before this feature needs one manual refresh.
 

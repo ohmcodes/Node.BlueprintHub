@@ -1,8 +1,12 @@
+import { existsSync } from 'node:fs';
 import { buildApp } from './app.ts';
 import { loadConfig } from './config.ts';
 import { scheduleBackups } from './functions/backup.ts';
 import { openDb } from './libs/db.ts';
 
+// Read here, not with --env-file: under --watch-path that flag watches the whole folder, so the
+// server's own database writes restarted it forever. Variables already set still win.
+if (existsSync('.env')) process.loadEnvFile();
 const config = loadConfig();
 const db = openDb(config.dbPath);
 const app = await buildApp(config, db, { logger: true });
