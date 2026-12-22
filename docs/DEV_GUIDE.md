@@ -246,6 +246,27 @@ a line in `routes/openapi.ts` (a test compares it with the routes) and a tool.
   the older handshake. A request with an `Origin` other than `BASE_URL`'s is refused (DNS rebinding); programs send
   none. A browser page testing `/mcp` on localhost therefore gets 403 when `BASE_URL` is the public address.
 
+### Checked with outside clients (2026-12-22, local run, temporary `DATA_DIR`)
+
+- Claude Code 2.1.326: the `claude mcp add` command on `/api` (run with a temporary `CLAUDE_CONFIG_DIR`, so no
+  saved settings change) connects with no key, a read-only key and a write key. A wrong key shows as HTTP 401 with our
+  message. A headless run (`claude -p --mcp-config <file> --strict-mcp-config`) listed the right tools for no key and
+  a read-only key. It made no tool calls: the command line login had expired. Still to do.
+- Official MCP client: every tool with each key, including the refusals (missing tool, stale save, secret, bad input,
+  someone else's blueprint).
+- Fixed then: MCP `create_blueprint` and `update_blueprint` silently dropped `video_url` (and create `expiration`), and
+  a stale save answered with the web form's wording. MCP input schemas drop unknown fields without an error, so a new
+  field must be added to `routes/mcp.ts` too.
+- A chat assistant has to type an image's base64 itself for `add_image`, which fails for real screenshots. Scripts
+  should use `POST /api/v1/blueprints/{slug}/images`.
+
+### Load test
+
+`npm run test:load` saves through the web forms, then gives each of `LOAD_USERS` (100) accounts a write key and has
+all of them create, read, change, read and search `LOAD_EACH` (10) times over the REST API. Rate limits are off.
+Measured 2026-12-22 on the local machine: 1,000 web saves in 6.5 s (p95 808 ms, two requests each); REST 2,001 writes
+and 3,000 reads in 10.1 s, none lost (writes p95 369 ms, reads p95 255 ms).
+
 ## Known limits
 - Windows queues about 200 new connections at once; a burst larger than that is refused before reaching the app.
   Measured: 180 users saving at the same moment, 1,800 saves, none lost (local machine, 2026-12-16).

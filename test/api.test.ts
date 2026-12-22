@@ -71,6 +71,7 @@ test('the API creates, reads, changes and deletes', async () => {
   const stale = await call(app, 'PATCH', url, key, { base_version: 1, content: graph });
   assert.equal(stale.statusCode, 409);
   assert.equal(stale.json().current_version, 2);
+  assert.match(stale.json().error, /base_version/);
   assert.equal((await call(app, 'GET', `${url}?version=1`)).json().content, graph);
   assert.equal((await call(app, 'GET', `${url}/versions`)).json().versions.length, 2);
 
@@ -234,9 +235,11 @@ test('an MCP client can use the tools its key allows', async () => {
     const writer = await connect(key, options);
     assert.equal(writer.getProtocolEra(), options.versionNegotiation ? 'modern' : 'legacy');
     assert.ok((await names(writer)).includes('delete_blueprint'));
-    const made = await run(writer, 'create_blueprint', { ...input, visibility: 'public' });
+    const video = 'https://example.com/clip';
+    const made = await run(writer, 'create_blueprint', { ...input, visibility: 'public', video_url: video, expiration: '1d' });
     assert.equal(made.error, false, made.text);
     const bp = JSON.parse(made.text);
+    assert.equal(bp.video_url, video);
     const saved = await run(writer, 'update_blueprint', { slug: bp.slug, base_version: 1, title: 'By MCP' });
     assert.equal(JSON.parse(saved.text).title, 'By MCP');
     assert.match((await run(writer, 'search_blueprints', { q: 'MCP' })).text, new RegExp(bp.slug));

@@ -8,7 +8,7 @@ import { failureLimiter } from '../libs/limiter.ts';
 import type { Actor } from './api-keys.ts';
 import {
   createBlueprint, deleteBlueprint, forkBlueprint, getBlueprint, getVersion, listVersions, myBlueprints,
-  search, SecretsFound, updateBlueprint, type BlueprintInput,
+  search, SecretsFound, updateBlueprint, VersionConflict, type BlueprintInput,
 } from './blueprints.ts';
 import { VISIBILITIES } from './constants.ts';
 import { addImage, listImages, removeImage } from './extras.ts';
@@ -105,10 +105,14 @@ export function apiService(db: Db, config: Config) {
   }
 
   /** Turns a refusal meant for the web form into one a program can act on. */
-  async function explainSecrets<T>(run: () => Promise<T>) {
+  async function explain<T>(run: () => Promise<T>) {
     try {
       return await run();
     } catch (error) {
+      if (error instanceof VersionConflict) {
+        error.message = `Someone else saved first (the blueprint is at version ${error.currentVersion}). `
+          + 'Read it again, then send your change with the new version as base_version.';
+      }
       if (!(error instanceof SecretsFound)) throw error;
       throw new AppError(error.message.replace('tick the box', 'send confirm_secrets'), 422);
     }
@@ -174,7 +178,7 @@ export function apiService(db: Db, config: Config) {
 
     async create(actor: Actor, input: Fields) {
       const user = writer(actor);
-      const slug = await explainSecrets(() => createBlueprint(db, user, {
+      const slug = await explain(() => createBlueprint(db, user, {
         title: text(input, 'title') ?? '',
         content: lines(text(input, 'content')) ?? '',
         ue_version: text(input, 'ue_version') ?? '',
@@ -214,7 +218,7 @@ export function apiService(db: Db, config: Config) {
         // Fields left out were read just now, so a save in between must not be undone by them.
         base_revision: Number(input.base_revision) || bp.revision,
       };
-      await explainSecrets(() => updateBlueprint(db, user, slug, Number(input.base_version), next, config.maxPasteBytes));
+      await explain(() => updateBlueprint(db, user, slug, Number(input.base_version), next, config.maxPasteBytes));
       return get(actor, slug);
     },
 

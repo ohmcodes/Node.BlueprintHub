@@ -7,7 +7,7 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { Actor } from '../functions/api-keys.ts';
 import { imageBodyLimit, type ApiService } from '../functions/api.ts';
-import { BLUEPRINT_TYPES, CLASS_TAGS, ENGINE_VERSIONS, VISIBILITIES } from '../functions/constants.ts';
+import { BLUEPRINT_TYPES, CLASS_TAGS, ENGINE_VERSIONS, EXPIRATIONS, VISIBILITIES } from '../functions/constants.ts';
 import { AppError } from '../libs/errors.ts';
 import type { Ctx } from '../libs/web.ts';
 
@@ -21,6 +21,7 @@ const editable = {
   tags: z.array(z.string()).optional(),
   visibility: z.enum(VISIBILITIES).optional(),
   project_id: z.number().int().optional(),
+  video_url: z.string().optional().describe('An https:// address'),
   confirm_secrets: z.boolean().optional().describe('Only after the user agrees to save text that looks like a secret'),
 };
 
@@ -77,6 +78,7 @@ function buildServer(api: ApiService, actor: Actor) {
     inputSchema: z.object({
       title: z.string(), content: z.string().describe('Graph text copied from the Unreal editor'),
       ue_version: z.enum(ENGINE_VERSIONS as [string, ...string[]]), ...editable,
+      expiration: z.enum(Object.keys(EXPIRATIONS)).optional().describe('Delete itself after this long'),
     }),
   }, (args) => answer(() => api.create(actor, args)));
 

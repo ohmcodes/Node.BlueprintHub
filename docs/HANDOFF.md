@@ -3,8 +3,12 @@
 ## M3 done (2026-12-22)
 API keys (Settings), REST API under `/api/v1`, OpenAPI at `/api/openapi.json`, MCP server at `/mcp`, guide page `/api`.
 Shared logic is `functions/api.ts`; see "API and MCP" in the dev guide. `test/api.test.ts` uses the official MCP client.
-Not verified: an outside client (Claude Code `claude mcp add`) and the live server behind its proxy.
-Images: upload (base64), list and remove are in both (queue item 5, done). Not tried with an outside client.
+Checked 2026-12-22: `claude mcp add` connects with no, read-only and write keys; every tool with each key through the
+official MCP client; load test with REST traffic (results in the dev guide). Not verified: tool calls made by Claude
+Code itself (its command line login had expired; run `claude auth login`, then "Checked with outside clients" in the
+dev guide) and the live server behind its proxy.
+Images: upload (base64), list and remove are in both (queue item 5, done). A chat assistant cannot really supply the
+base64, so use the REST route for real files.
 M4 (Unreal plugin) is done in its own repository, `D:\REPO\PublicREPO\UE.BlueprintHubPlugin` (commit 838d549, not pushed).
 Its default site, bphub.ohmcodes.com, works only once M3 is deployed.
 
@@ -14,7 +18,7 @@ Its default site, bphub.ohmcodes.com, works only once M3 is deployed.
 1. Paste graphs edited or converted on the site back into Unreal.
 2. Paste Add node menu nodes and Designer widgets into Unreal.
 3. Click through in a browser: database restore, Designer save, image upload and Insert, account deletion, fullscreen.
-4. Connect Claude Code to the MCP server, and run the load test with API traffic.
+4. Mostly done (see M3 above): only Claude Code's own tool calls remain.
 5. Done: image upload in the API and MCP server.
 
 
@@ -43,7 +47,7 @@ Since then: Add node menu with every core Blueprint and material node (`npm run 
 - Account deletion was tested by `test/account.test.ts`, not clicked in a browser.
 - Folding was checked at 375px in the Claude app browser, not on a real phone.
 - Image upload and the "Insert" button were not clicked in a browser.
-- Docker build, Google sign-in, real SMTP (Resend), a real authenticator app, preview cards on a public host, load test since the viewer work.
+- Docker build, Google sign-in, real SMTP (Resend), a real authenticator app, preview cards on a public host.
 - Animation, Behavior Tree, Niagara, MetaSound and PCG rendering (no real samples).
 
 ## Next
