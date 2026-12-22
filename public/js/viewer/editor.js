@@ -4,6 +4,7 @@ import { connect, disconnect, moveNodes, pasteNodes, removeNodes, setValue } fro
 import { isWidgetText } from './layout.js';
 import { palette } from './palette.js';
 import { button, el, SVG, tool } from './ui.js';
+import { colourText, hexOf } from './swatch.js';
 
 /** @typedef {import('./parse.js').GraphNode} GraphNode */
 
@@ -437,6 +438,27 @@ export function editor(graph) {
     field.select();
   }
 
+  /** Opens the browser's colour picker on a swatch; a pick writes Unreal's text for it. */
+  function pick(/** @type {HTMLElement} */ swatch, /** @type {Ends[number]} */ end) {
+    const before = swatch.dataset.value ?? '';
+    const input = /** @type {HTMLInputElement} */ (el('gv-picker', '', 'input'));
+    input.type = 'color';
+    input.value = hexOf(before);
+    input.setAttribute('aria-label', 'Pin colour');
+    const rect = swatch.getBoundingClientRect();
+    Object.assign(input.style, { position: 'fixed', left: `${rect.left}px`, top: `${rect.bottom}px`, width: '1px', height: '1px', opacity: '0', pointerEvents: 'none' });
+    document.body.append(input);
+    input.addEventListener('change', () => {
+      const result = setValue(content, end, colourText(input.value, before));
+      frame.focus();
+      if (result.error) notice(result.error);
+      else change(result.content);
+    });
+    input.addEventListener('blur', () => input.remove());
+    input.focus();
+    if (typeof input.showPicker === 'function') { try { input.showPicker(); } catch { input.click(); } } else input.click();
+  }
+
   return {
     buttons: [toggle, create, paste, undo, redo, save],
     /** A right-click on empty space; `at` is where on screen. */
@@ -456,6 +478,13 @@ export function editor(graph) {
         event.preventDefault();
         frame.focus();
         change(setValue(content, endOf(row), String(!check.classList.contains('gv-on'))).content);
+        return true;
+      }
+      const swatch = /** @type {HTMLElement | null | undefined} */ (document.elementFromPoint(event.clientX, event.clientY)?.closest('.gv-swatch'));
+      const swatchRow = /** @type {HTMLElement | null | undefined} */ (swatch?.closest('.gv-pin'));
+      if (swatch && swatchRow) {
+        event.preventDefault();
+        pick(swatch, endOf(swatchRow));
         return true;
       }
       const value = /** @type {HTMLElement | null | undefined} */ (document.elementFromPoint(event.clientX, event.clientY)?.closest('.gv-typed'));

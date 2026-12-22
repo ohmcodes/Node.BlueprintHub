@@ -79,7 +79,9 @@ gives unresolved wildcard pins the wired type on the parsed pins only, never in 
 
 **Advanced pins** (`shownPins` in `kinds.js`, used by the viewer and `thumbnail.ts`) follow the node's
 `AdvancedPinDisplay` line. The arrow only changes the view, never the text, so copy and Unreal paste are unaffected.
-The starter Print String in `catalog.js` mirrors the engine export; `test/advanced-pins.test.ts` compares the two.
+The starter Print String in `catalog.js` mirrors the engine export; `test/advanced-pins.test.ts` compares the two. `test/engine-pins.test.ts` does the same pin-name check for Set Actor Location, Delay, Get Player Character and Integer64 To String; add a node there when you hand-write another.
+
+**Colour pins** (`swatch.js`): a `LinearColor` pin draws as `.gv-swatch`; the click in `editor.js` opens an `<input type=color>` and writes the pick through `setValue`, keeping the alpha. Values are linear, the swatch is sRGB.
 
 **Reroutes** are plain CSS (`.gv-knot` in `viewer.css`), not an engine image: the node box is the pill and
 `.gv-dot` in its middle is both the wire end and the handle `editor.js` connects from. Drag the pill to move it.
