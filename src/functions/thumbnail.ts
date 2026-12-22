@@ -35,7 +35,7 @@ function measure(node: GraphNode) {
   const y = coordinate(node.y);
   if (kind.shape === 'comment') {
     const size = (key: string, fallback: number) => Math.abs(coordinate(Number(property(node, key)))) || fallback;
-    return { node, kind, x, y, w: size('NodeWidth', 400), h: size('NodeHeight', 200), header: 0, pins: [] as Pin[], rows: 0 };
+    return { node, kind, x, y, w: node.rig?.width ?? size('NodeWidth', 400), h: node.rig?.height ?? size('NodeHeight', 200), header: 0, pins: [] as Pin[], rows: 0 };
   }
   const pins = shownPins(node).slice(0, MAX_PINS);
   if (kind.shape === 'knot') return { node, kind, x, y, w: 42, h: 24, header: 0, pins, rows: 0 };
@@ -63,6 +63,7 @@ const footer = (node: GraphNode) => (property(node, 'EnabledState') === 'Develop
 /** What an unwired input holds, as the viewer shows it in its box. */
 function typedValue(node: GraphNode, pin: Pin) {
   if (pin.category === 'exec' || pin.category === 'bool') return '';
+  if (pin.rig) return short(pin.value).slice(0, 24);
   if (pin.name === 'self') return member(node, 'FunctionReference') && property(node, 'FunctionReference').includes('bSelfContext=True') ? 'self' : '';
   const value = short(pin.category === 'optional' ? materialValue(pin)?.text ?? '' : unescape(pin.value));
   return value.length > 24 ? `${value.slice(0, 22)}..` : value;
@@ -90,7 +91,7 @@ function view(boxes: Box[]) {
   const maxX = Math.max(...boxes.map((b) => b.x + b.w)) + 24;
   const maxY = Math.max(...boxes.map((b) => b.y + b.h)) + 24;
   const zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, W / (maxX - minX), H / (maxY - minY)));
-  const starts = boxes.filter((b) => /Event|FunctionEntry|Tunnel/.test(b.node.cls));
+  const starts = boxes.filter((b) => b.node.rig?.event || /Event|FunctionEntry|Tunnel/.test(b.node.cls));
   const start = (starts.length ? starts : boxes.filter((b) => b.kind.shape !== 'comment'))
     .sort((a, b) => a.x - b.x || a.y - b.y)[0] ?? boxes[0];
   // Keep the comment around the start in sight: its title says what follows.

@@ -233,6 +233,10 @@ export const titlePin = (/** @type {GraphNode} */ node) => (EVENT_CLASSES.includ
 
 /** @returns {Look} */
 export function look(/** @type {GraphNode} */ node) {
+  if (node.rig) {
+    const { shape, title, subtitle, tint } = node.rig;
+    return /** @type {Look} */ ({ shape, title, subtitle, tone: 'other', tint: shape === 'variable' ? undefined : tint });
+  }
   if (node.cls === 'EdGraphNode_Comment' || node.cls === 'MaterialGraphNode_Comment') {
     return { shape: 'comment', title: unescape(property(node, 'NodeComment')) };
   }
@@ -310,14 +314,22 @@ export function look(/** @type {GraphNode} */ node) {
 export const variablePin = (/** @type {GraphNode} */ node, /** @type {boolean | undefined} */ output = undefined) => node.pins.find((p) => (
   p.category !== 'exec' && !p.parent && (!p.hidden || p.subPins.length > 0) && (output === undefined || p.output === output)));
 
+/** A Control Rig pin's name as its editor writes it: the execute pins are all "Execute", and "Scale 3D". */
+const rigWords = (/** @type {import('./parse.js').Pin} */ pin) => (/^Execute(Pin|Context)$/.test(pin.name) ? 'Execute'
+  : words(pin.category === 'bool' ? pin.name.replace(/^b(?=[A-Z])/, '') : pin.name).replace(/(\d) D\b/, (_, d) => `${d}D`).replace(/(?<=[a-z])(?=\dD\b)/, ' '));
+
 /** The words beside a pin. The editor leaves the plain execution pins unnamed, and labels the Self node's output. */
-export const pinLabel = (/** @type {import('./parse.js').Pin} */ pin) => pin.label || (pin.name === 'self' && pin.output ? 'Self'
+export const pinLabel = (/** @type {import('./parse.js').Pin} */ pin) => (pin.mirror ? '' : pin.rig
+  ? pin.label || rigWords(pin)
+  : blueprintLabel(pin));
+
+const blueprintLabel = (/** @type {import('./parse.js').Pin} */ pin) => pin.label || (pin.name === 'self' && pin.output ? 'Self'
   // The editor writes a material pin's name as it is: "UVs", "BaseColor".
   : materialPin(pin) ? pin.name
   : ['execute', 'then', 'self'].includes(pin.name) ? '' : words(pin.category === 'bool' ? pin.name.replace(/^b(?=[A-Z])/, '') : pin.name));
 
 /** A comment box's colour as screen RGB; the paste holds linear values. */
-export const commentColour = (/** @type {GraphNode} */ node) => ['R', 'G', 'B'].map((c) => {
+export const commentColour = (/** @type {GraphNode} */ node) => node.rig?.colour ?? ['R', 'G', 'B'].map((c) => {
   const value = Number(new RegExp(`${c}=([0-9.]+)`).exec(property(node, 'CommentColor'))?.[1] ?? 1);
   return Math.round(Math.min(1, value) ** (1 / 2.2) * 255);
 });

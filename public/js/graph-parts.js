@@ -3,7 +3,7 @@
 import { designerWidgets } from './viewer/catalog.js';
 import { designer } from './viewer/designer.js';
 import { keepHeight, resizeBar, savedHeight } from './viewer/height.js';
-import { canReplicate, guessGraph, isMaterial, joinGraphs, KINDS, MAX_GRAPHS, splitGraphs } from './viewer/graphs.js';
+import { canReplicate, guessGraph, isMaterial, isRig, joinGraphs, KINDS, MAX_GRAPHS, splitGraphs } from './viewer/graphs.js';
 import { mount } from './viewer/main.js';
 import { parseNodes } from './viewer/parse.js';
 
@@ -12,14 +12,16 @@ const field = holder?.querySelector('textarea[name="content"]');
 const form = field?.closest('form');
 
 if (holder && field && form) {
-  const LABELS = { graph: 'Event graph', material: 'Material graph', function: 'Function', macro: 'Macro', widget: 'Widget designer', cpp: 'C++ file' };
-  const DEFAULTS = { graph: 'EventGraph', material: 'Material', function: 'NewFunction', macro: 'NewMacro', widget: 'Designer', cpp: 'MyClass.h' };
+  const LABELS = { graph: 'Event graph', material: 'Material graph', 'control-rig': 'Control Rig graph', function: 'Function', macro: 'Macro', widget: 'Widget designer', cpp: 'C++ file' };
+  const DEFAULTS = { graph: 'EventGraph', material: 'Material', 'control-rig': 'RigGraph', function: 'NewFunction', macro: 'NewMacro', widget: 'Designer', cpp: 'MyClass.h' };
   const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
   const list = make('div', { className: 'graph-list' });
   const add = make('button', { type: 'button', className: 'btn ghost', textContent: 'Add function, macro, designer or C++' });
   const readers = new Map();
-  // "Material" is a choice on this form only: it is saved as a graph, and its nodes say what it is.
-  const choices = ['graph', 'material', ...KINDS.filter((kind) => kind !== 'graph')];
+  // "Material" and "Control Rig" are choices on this form only: they are saved as graphs, and their nodes say what they are.
+  const asGraph = ['material', 'control-rig'];
+  const choiceOf = (kind, text) => (kind !== 'graph' ? kind : isMaterial(text) ? 'material' : isRig(text) ? 'control-rig' : kind);
+  const choices = ['graph', 'material', 'control-rig', ...KINDS.filter((kind) => kind !== 'graph')];
 
   // The hidden field carries the result, so it must not be "required" itself.
   field.required = false;
@@ -50,7 +52,7 @@ if (holder && field && form) {
     const box = make('fieldset', { className: 'graph-part' });
     const kind = make('select', { ariaLabel: 'Kind of graph' });
     for (const value of choices) kind.append(make('option', { value, textContent: LABELS[value] }));
-    kind.value = graph.kind === 'graph' && isMaterial(graph.text) ? 'material' : graph.kind;
+    kind.value = choiceOf(graph.kind, graph.text);
     const name = make('input', { value: graph.name, maxLength: 80, ariaLabel: 'Graph name', placeholder: 'Name, as in Unreal' });
     const remove = make('button', { type: 'button', className: 'btn ghost small part-remove', textContent: 'Remove' });
     const text = make('textarea', { rows: 8, spellcheck: false, className: 'code', value: graph.text,
@@ -117,7 +119,7 @@ if (holder && field && form) {
     text.addEventListener('input', () => {
       if (!chosen && text.value.trim()) {
         const guess = guessGraph(text.value);
-        kind.value = guess.kind === 'graph' && isMaterial(text.value) ? 'material' : guess.kind;
+        kind.value = choiceOf(guess.kind, text.value);
         name.value = free(guess.name || DEFAULTS[kind.value], box);
       }
       canvas.classList.toggle('is-empty', !parseNodes(text.value).length);
@@ -126,7 +128,7 @@ if (holder && field && form) {
       sync();
     });
     remove.addEventListener('click', () => { box.remove(); readers.delete(box); sync(); });
-    readers.set(box, () => ({ kind: kind.value === 'material' ? 'graph' : kind.value, choice: kind.value,
+    readers.set(box, () => ({ kind: asGraph.includes(kind.value) ? 'graph' : kind.value, choice: kind.value,
       name: name.value.trim() || DEFAULTS[kind.value], text: text.value }));
     return box;
   }

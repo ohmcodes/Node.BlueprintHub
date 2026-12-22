@@ -3,7 +3,7 @@ export const ENGINE_VERSIONS = [
   ...Array.from({ length: 28 }, (_, i) => `4.${27 - i}`),
 ];
 export const BLUEPRINT_TYPES = [
-  'blueprint', 'widget-blueprint', 'function', 'function-library', 'macro-library', 'material', 'animation', 'behavior-tree', 'niagara', 'metasound', 'pcg',
+  'blueprint', 'widget-blueprint', 'function', 'function-library', 'macro-library', 'material', 'control-rig', 'animation', 'behavior-tree', 'niagara', 'metasound', 'pcg',
 ] as const;
 export const CLASS_TAGS = [
   'Actor', 'Pawn', 'Character', 'PlayerController', 'PlayerState', 'GameMode', 'GameState',

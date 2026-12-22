@@ -81,6 +81,8 @@ shows on your page; it shows on the other page only if you own both.
 
 ## Images, video, embed
 Add up to five PNG, JPEG or WebP images (1 MB each) while creating a blueprint or on its page, and a video link in the editor. Videos cannot be uploaded.
+**Control Rig** graphs paste the same way: in Unreal select nodes in the Rig Graph, copy, and paste into an empty box. They are view only here: change the raw text to replace one. What is inside a collapsed node or a function is not shown.
+
 Copied nodes do not say which variables replicate. List them under "Replicated variables" in the editor and their Get and Set nodes show the replication mark. Materials do not replicate, so a blueprint of only material graphs has no such field.
 **Embed or share** has the code for another website and the link
 that shows a preview card in Discord, with a close-up of where the graph starts. Private blueprints have neither.
