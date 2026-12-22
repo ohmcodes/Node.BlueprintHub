@@ -15,7 +15,8 @@ Its default site, bphub.ohmcodes.com, works only once M3 is deployed.
 `npm run dev` no longer restarts forever (it watches `src/` and `public/js/viewer/` only; see the dev guide).
 
 ## Queue (2026-12-22), in order
-1. Paste graphs edited or converted on the site back into Unreal.
+1. Done (2026-12-22): graphs edited or converted on the site paste into Unreal, headless; three wiring rules fixed (see
+   "Edited and converted graphs" in the dev guide).
 2. Done (2026-12-22): Add node menu nodes, button events and Designer widgets paste into Unreal 5.9, headless
    (`npm run check:paste`; results and Unreal's own limits in the dev guide).
 3. Done except fullscreen (2026-12-22): database restore, Designer save, image upload and Insert, account deletion
@@ -43,7 +44,6 @@ Since then: Add node menu with every core Blueprint and material node (`npm run 
 - Designer widgets added on the site before 2026-12-22 were saved without `Parent` lines and still paste outside
   their canvas; delete and add them again.
 - A real function graph copied from Unreal, with its entry node, has not been tried on the site.
-- Graphs edited or converted here have not been pasted back into Unreal. Do this first.
 - Fullscreen: click it by hand in a normal browser, on a single graph and on a blueprint with several graphs.
   Automated browsers (Claude app pane, Edge and Chrome driven by script) refuse it even on a blank page.
 - Folding was checked at 375px in the Claude app browser, not on a real phone.

@@ -145,7 +145,9 @@ so it never reveals a blueprint the viewer may not see.
 **The editor changes text, not a model** (`public/js/viewer/edit.js`). The paste is the source of truth: each
 operation rewrites only the `LinkedTo`, position and name lines it must, so everything the viewer does not
 understand survives and the result still pastes into Unreal. `editor.js` holds the mouse and keyboard side.
-The type rules in `whyNot` are deliberately simple; Unreal has the final say when the nodes are pasted.
+The type rules in `whyNot` are deliberately simple; Unreal has the final say when the nodes are pasted. It does
+refuse what Unreal would certainly drop: a second enum or a plain byte into an enum pin, a plain Object into a
+narrower class, and a single value into an array function's array pin (or an array into its item).
 
 **Comment bubbles** (`setComment` in `edit.js`, `annotate` in `editor.js`) write `NodeComment` and
 `bCommentBubbleVisible` at the node's own depth. A material node gets `Desc` on its expression too, since the
@@ -189,6 +191,18 @@ itself, and the site cannot change:
 - Of the engine's list: editor-only functions do not paste into an ordinary Blueprint, and a few nodes lose a
   default (`SkipHidden` on ForEach enum, the unnamed pin of some Switch nodes, some struct defaults). The untrimmed
   export fails the same way.
+
+**Edited and converted graphs were pasted back** (2026-12-22, UE 5.9 headless, compiled, pins, links, values and
+comments compared): move, wire and rewire, delete, duplicate, comment and uncomment on the fixtures (Blueprint and
+material); every automatic conversion node in an event and a function graph; Add pin on Make Array, Set and Map;
+reroutes; typed values, including every entry of the engine's enum dropdowns; comparison and pin type conversion;
+array, loop and delegate wires. This was a one-off run, not part of `check:paste`. The same run on 5.8 matched,
+apart from some enum dropdown cases on nodes from the 5.9 list whose enum or node 5.8 does not have. Unreal's own limits:
+
+- A converted operator with no wire and only zero values arrives untyped, as above.
+- The site lets a class wire into a narrower one (an Actor into a Character pin), as it does not know the class
+  tree. Unreal keeps the wire and reports a compile error; drag it again there to get the cast.
+- `preview.txt` is hand written with short pin ids, which Unreal cannot read; the run gave them real ones.
 
 **Corner badges** (server only, client only, latent, interface). Pasted text does not carry function flags,
 so the export also writes `public/js/viewer/engine-corners.js` from them. Your own project's functions get

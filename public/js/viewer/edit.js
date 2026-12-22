@@ -120,6 +120,12 @@ const MATERIAL_PINS = ['', 'required', 'optional', 'mask', 'materialinput'];
 /** Why two pins cannot be wired, or empty if they can. */
 export function whyNot(/** @type {Pin} */ a, /** @type {Pin} */ b) {
   if (a.output === b.output) return 'Wire an output to an input.';
+  const [from, to] = a.output ? [a, b] : [b, a];
+  // A wildcard that is already a collection, as an array function's array pin is, takes no single value.
+  // A reroute's wildcard is not one, so it takes either.
+  const fixed = [[a, b], [b, a]].some(([wild, other]) => wild.category === 'wildcard' && wild.container
+    && wild.container !== other.container && !(other.category === 'wildcard' && !other.container));
+  if (fixed) return 'One pin is a single value and the other a collection.';
   if (a.category === 'wildcard' || b.category === 'wildcard') return '';
   if (MATERIAL_PINS.includes(a.category) && MATERIAL_PINS.includes(b.category)) return '';
   if ((a.category === 'exec') !== (b.category === 'exec')) return 'Execution pins only connect to execution pins.';
@@ -128,6 +134,14 @@ export function whyNot(/** @type {Pin} */ a, /** @type {Pin} */ b) {
   if (a.container !== b.container) return 'One pin is a single value and the other a collection.';
   if (a.category === 'struct' && a.subObject && b.subObject && a.subObject !== b.subObject) {
     return `A ${a.subObject} does not fit a ${b.subObject}.`;
+  }
+  // An enum gives a plain byte, but only its own values go into it.
+  if (a.category === 'byte' && to.subObject && to.subObject !== from.subObject) {
+    return `A ${from.subObject || 'byte'} does not fit a ${to.subObject}.`;
+  }
+  // Which other classes fit is for Unreal to say, but a plain Object never goes into a narrower one.
+  if (from.subObject === 'Object' && to.subObject && to.subObject !== 'Object' && ['object', 'class', 'softobject', 'softclass'].includes(a.category)) {
+    return `An Object must be cast to ${to.subObject} first.`;
   }
   return '';
 }
@@ -175,6 +189,10 @@ export function connect(/** @type {string} */ content, /** @type {End} */ a, /**
   const second = graph.pinOf(b);
   if (!first || !second) return { content, error: 'That pin is not there.' };
   if (a.node === b.node) return { content, error: 'A node cannot be wired to itself.' };
+  // An array node's element pins are wildcards that cannot become a collection themselves.
+  const nested = [[a, first, second], [b, second, first]].some(([end, pin, other]) => pin.category === 'wildcard' && !pin.container
+    && other.container && graph.nodes.find((n) => n.name === end.node)?.pins.some((p) => p.category === 'wildcard' && p.container));
+  if (nested) return { content, error: 'A collection cannot hold another collection.' };
   const error = whyNot(first, second);
   if (error) return convert(content, { end: a, pin: first }, { end: b, pin: second }) ?? { content, error };
   for (const [end, pin] of /** @type {[End, Pin][]} */ ([[a, first], [b, second]])) {
