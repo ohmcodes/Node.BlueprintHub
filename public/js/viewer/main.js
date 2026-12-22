@@ -7,6 +7,7 @@ import { el, helpDialog, setIcon, SVG, tool } from './ui.js';
 import { editor } from './editor.js';
 import { saveImage } from './image.js';
 import { ENUMS } from './engine-enums.js';
+import { cssColour, isColour } from './swatch.js';
 import { addPin, conversions, convertOperator, convertType, replaceNode } from './edit.js';
 import { addsPins, commentColour, corner, eventNode, localCall, look, member, onSelf, pinColour, pinLabel, pinTip, property, replication, resolveWildcards, titlePin, unescape, usesReplicated, valueColour, words, shownPins } from './kinds.js';
 
@@ -57,7 +58,13 @@ function pinRow(/** @type {Pin} */ pin, /** @type {Map<string, HTMLElement>} */ 
     // A bool shows its box even when the text gives no value, which means false.
     if (pin.category === 'bool' && !pin.container) row.append(el(`gv-check${pin.value === 'true' ? ' gv-on' : ''}`, '', 'span'));
     else if (!pin.container && Object.hasOwn(ENUMS, pin.subObject)) row.append(enumPicker(pin));
-    else if (typed(pin)) {
+    else if (isColour(pin)) {
+      const box = el('gv-value gv-swatch', '', 'span');
+      box.dataset.value = pin.value;
+      box.style.setProperty('--swatch', cssColour(pin.value));
+      box.title = pin.value;
+      row.append(box);
+    } else if (typed(pin)) {
       const value = pin.value.replace(/\\(.)/g, (_, c) => (c === 'n' ? '\n' : c === 'r' ? '' : c));
       const box = el('gv-value gv-typed', value || (pin.category === 'name' ? 'None' : ''), 'span');
       box.dataset.value = value;

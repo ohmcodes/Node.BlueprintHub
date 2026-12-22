@@ -52,6 +52,8 @@
   border: 1px solid #555; border-radius: 4px; color: #ccc; }
 .gv-enum { font: inherit; color: #ccc; background: #111; color-scheme: dark; cursor: pointer; padding: 0 2px; max-width: 260px; }
 .gv-typed { cursor: text; min-width: 28px; min-height: 18px; white-space: pre; }
+.gv-swatch { cursor: pointer; width: 34px; min-height: 16px; padding: 0; border-color: #888;
+  background: linear-gradient(var(--swatch, #000), var(--swatch, #000)), repeating-conic-gradient(#666 0 25%, #333 0 50%) 0 0 / 8px 8px; }
 .gv-field { font: inherit; color: #eee; background: #111; border: 1px solid var(--pin, #888); border-radius: 4px; padding: 0 6px;
   user-select: text; resize: both; }
 .gv-check { cursor: pointer; width: 13px; height: 13px; border: 1px solid #666; border-radius: 3px; background: #111; }

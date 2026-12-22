@@ -152,7 +152,7 @@ const CONVERSIONS = /** @type {const} */ ([
   ...[['int', 'Int'], ['float', 'Double'], ['bool', 'Bool'], ['name', 'Name'], ['int64', 'Int64'], ['byte', 'Byte'],
     ['vector', 'Vector'], ['rotator', 'Rotator'], ['object', 'Object'], ['text', 'Text']].map(([from, word]) => (
     [from, 'string', from === 'text' ? 'KismetTextLibrary' : 'KismetStringLibrary', `Conv_${word}ToString`,
-      { vector: 'InVec', rotator: 'InRot', object: 'InObj' }[from] ?? `In${word}`])),
+      { vector: 'InVec', rotator: 'InRot', object: 'InObj', int64: 'InInt' }[from] ?? `In${word}`])),
   ['string', 'name', 'KismetStringLibrary', 'Conv_StringToName', 'InString'],
   ['string', 'text', 'KismetTextLibrary', 'Conv_StringToText', 'InString'],
   ['string', 'int', 'KismetStringLibrary', 'Conv_StringToInt', 'InString'],
@@ -190,6 +190,9 @@ export function conversionBetween(/** @type {import('./parse.js').Pin} */ from, 
   return found ? conversionNode(found) : '';
 }
 
+/** The hidden world context pin a library function takes. */
+const WORLD = /** @type {Spec} */ ({ category: 'object', object: `/Script/CoreUObject.Class'"/Script/CoreUObject.Object"'`, name: 'WorldContextObject', hidden: true, constant: true });
+
 /** Print String as Unreal 5.9 copies it: the settings sit in a closed advanced section. */
 function printString() {
   const colour = '(R=0.000000,G=0.660000,B=1.000000,A=1.000000)';
@@ -201,7 +204,7 @@ function printString() {
     { category: 'name', name: 'Key', value: 'None', constant: true },
   ]).map((p) => ({ ...p, advanced: true }));
   return call('KismetSystemLibrary', 'PrintString', [
-    { category: 'object', object: `/Script/CoreUObject.Class'"/Script/CoreUObject.Object"'`, name: 'WorldContextObject', hidden: true, constant: true },
+    WORLD,
     { ...STRING, name: 'InString', value: 'Hello' }, ...advanced,
   ], { lines: ['AdvancedPinDisplay=Hidden', 'EnabledState=DevelopmentOnly'] });
 }
@@ -219,7 +222,8 @@ export const NODES = [
   { id: 'sequence', group: 'Flow', label: 'Sequence', build: () => k2('K2Node_ExecutionSequence', [],
     [execIn, { ...EXEC, name: 'then_0', out: true }, { ...EXEC, name: 'then_1', out: true }]) },
   { id: 'delay', group: 'Flow', label: 'Delay', latent: true, build: () => call('KismetSystemLibrary', 'Delay',
-    [{ ...FLOAT, sub: 'float', name: 'Duration', value: '0.2' }]) },
+    [WORLD, { ...FLOAT, sub: 'float', name: 'Duration', value: '0.2' },
+      { category: 'struct', object: `/Script/CoreUObject.ScriptStruct'"/Script/Engine.LatentActionInfo"'`, name: 'LatentInfo', value: 'LatentInfo', hidden: true }]) },
   { id: 'reroute', group: 'Flow', label: 'Reroute', build: () => k2('K2Node_Knot', [],
     [{ ...WILD, name: 'InputPin' }, { ...WILD, name: 'OutputPin', out: true }]) },
 
@@ -229,14 +233,16 @@ export const NODES = [
   { id: 'location', group: 'Actor', label: 'Get Actor Location', build: () => call('Actor', 'K2_GetActorLocation',
     [{ ...VECTOR, name: 'ReturnValue', out: true }], { pure: true, self: true }) },
   { id: 'move', group: 'Actor', label: 'Set Actor Location', build: () => call('Actor', 'K2_SetActorLocation',
-    [{ ...VECTOR, name: 'NewLocation' }, { ...BOOL, name: 'ReturnValue', out: true }], { self: true }) },
+    [{ ...VECTOR, name: 'NewLocation', value: '0, 0, 0' }, { ...BOOL, name: 'bSweep', value: 'false' },
+      { category: 'struct', object: `/Script/CoreUObject.ScriptStruct'"/Script/Engine.HitResult"'`, name: 'SweepHitResult', out: true },
+      { ...BOOL, name: 'bTeleport', value: 'false' }, { ...BOOL, name: 'ReturnValue', out: true, value: 'false' }], { self: true }) },
   { id: 'rotation', group: 'Actor', label: 'Get Actor Rotation', build: () => call('Actor', 'K2_GetActorRotation',
     [{ ...ROTATOR, name: 'ReturnValue', out: true }], { pure: true, self: true }) },
   { id: 'destroy', group: 'Actor', label: 'Destroy Actor', build: () => call('Actor', 'K2_DestroyActor', [], { self: true }) },
   { id: 'player', group: 'Game', label: 'Get Player Character', build: () => call('GameplayStatics', 'GetPlayerCharacter',
-    [{ ...INT, name: 'PlayerIndex', value: '0' }, { ...ACTOR, object: library('Character'), name: 'ReturnValue', out: true }], { pure: true }) },
+    [WORLD, { ...INT, name: 'PlayerIndex', value: '0' }, { ...ACTOR, object: library('Character'), name: 'ReturnValue', out: true }], { pure: true }) },
   { id: 'controller', group: 'Game', label: 'Get Player Controller', build: () => call('GameplayStatics', 'GetPlayerController',
-    [{ ...INT, name: 'PlayerIndex', value: '0' }, { ...ACTOR, object: library('PlayerController'), name: 'ReturnValue', out: true }], { pure: true }) },
+    [WORLD, { ...INT, name: 'PlayerIndex', value: '0' }, { ...ACTOR, object: library('PlayerController'), name: 'ReturnValue', out: true }], { pure: true }) },
 
   ...[['Add', '+'], ['Subtract', '-'], ['Multiply', '*'], ['Divide', '/']].map(([op, sign]) => (
     { id: op.toLowerCase(), group: 'Math', label: `${op} ( ${sign} )`, build: () => operator(op, FLOAT) })),
