@@ -410,7 +410,9 @@ const PARTS = /** @type {Record<string, Part[]>} */ ({
 
 /** Whether "Split Struct Pin" is offered: an unwired Vector, Rotator or Transform pin of a Blueprint node. */
 export function canSplit(/** @type {GraphNode} */ node, /** @type {Pin} */ pin) {
-  return node.cls.startsWith('K2Node_') && !['K2Node_Knot', 'K2Node_Copy', 'K2Node_SetFieldsInStruct'].includes(node.cls)
+  // On an entry, Return or custom event node Unreal reads each part as one more parameter.
+  return node.cls.startsWith('K2Node_') && !['K2Node_Knot', 'K2Node_Copy', 'K2Node_SetFieldsInStruct',
+    'K2Node_FunctionEntry', 'K2Node_FunctionResult', 'K2Node_CustomEvent'].includes(node.cls)
     && pin.category === 'struct' && Object.hasOwn(PARTS, pin.subObject) && !pin.container
     && !pin.hidden && !pin.unwirable && !pin.links.length && !pin.subPins.length;
 }

@@ -99,7 +99,8 @@ are every Return node's inputs. A node whose `FunctionReference` names a `Member
 Calls elsewhere are left alone: they live in other graphs with their own undo history. Checked 2026-12-21 by
 import and compile in UE 5.8: entry, Return and custom event with every offered type. Two engine behaviours: a
 graph that has an entry drops a pasted one, and `PostPasteNode` turns the parts of a split pin on these nodes
-into extra parameters.
+into extra parameters, so
+`canSplit` refuses splitting on them.
 
 **Reroutes** are plain CSS (`.gv-knot` in `viewer.css`), not an engine image: the node box is the pill and
 `.gv-dot` in its middle is both the wire end and the handle `editor.js` connects from. Drag the pill to move it.
