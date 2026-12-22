@@ -8,8 +8,8 @@ import { editor } from './editor.js';
 import { saveImage } from './image.js';
 import { ENUMS } from './engine-enums.js';
 import { cssColour, isColour } from './swatch.js';
-import { addPin, conversions, convertOperator, convertType, replaceNode } from './edit.js';
-import { addsPins, commentColour, corner, eventNode, localCall, look, member, onSelf, pinColour, pinLabel, pinTip, property, replication, resolveWildcards, titlePin, unescape, usesReplicated, valueColour, words, shownPins, inactive, materialValue, preview, wire } from './kinds.js';
+import { addPin, canSplit, conversions, convertOperator, convertType, recombinePin, replaceNode, splitPin } from './edit.js';
+import { addsPins, commentColour, corner, eventNode, localCall, look, member, onSelf, pinColour, pinLabel, pinTip, property, replication, resolveWildcards, titlePin, unescape, usesReplicated, valueColour, words, shownPins, inactive, materialValue, preview, wire, variablePin } from './kinds.js';
 
 /** @typedef {import('./parse.js').GraphNode} GraphNode */
 /** @typedef {import('./parse.js').Pin} Pin */
@@ -131,7 +131,7 @@ function drawNode(/** @type {GraphNode} */ node, /** @type {Map<string, HTMLElem
     box.append(mail);
   }
   if (kind.shape === 'variable') {
-    const value = pins.find((p) => p.output) ?? pins[0];
+    const value = variablePin(node, true) ?? pins[0];
     box.style.setProperty('--pin', kind.tint ?? (value ? pinColour(value) : '#888'));
   }
   const inTitle = kind.title && kind.shape === 'node' ? titlePin(node) : undefined;
@@ -147,7 +147,7 @@ function drawNode(/** @type {GraphNode} */ node, /** @type {Map<string, HTMLElem
       icon.style.setProperty('--icon', `url(/static/img/engine/${kind.icon}.svg)`);
       header.append(icon);
     }
-    const variable = node.pins.find((p) => p.category !== 'exec' && !p.hidden);
+    const variable = variablePin(node);
     if (kind.tone === 'variable' && variable) header.style.setProperty('--tint', pinColour(variable));
     header.append(text);
     if (inTitle) {
@@ -162,7 +162,7 @@ function drawNode(/** @type {GraphNode} */ node, /** @type {Map<string, HTMLElem
   const outputs = el('gv-outputs');
   const self = onSelf(node);
   for (const pin of pins.filter((p) => p !== inTitle)) {
-    const row = pinRow(pin, dots, key(pin), kind.shape === 'compact', self);
+    const row = pinRow(pin, dots, key(pin), kind.shape === 'compact' && !pin.parent, self);
     // A setting that takes no wire has no pin to show, and a switched off result input is greyed.
     if (pin.unwirable) row.classList.add('gv-unwirable');
     if (inactive(node, pin)) {
@@ -728,6 +728,26 @@ export function mount(/** @type {string} */ content, /** @type {HTMLElement} */ 
     if (index >= 0 && Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) < 6) openMenu(nodes[index], event);
   });
 
+  // A finger held on a pin opens the same menu; not every touch browser sends the context menu event.
+  let holding = 0;
+  let held = { x: 0, y: 0 };
+  const letGo = () => clearTimeout(holding);
+  frame.addEventListener('pointerdown', (event) => {
+    letGo();
+    const target = /** @type {Element} */ (event.target);
+    if (event.pointerType !== 'touch' || !event.isPrimary || menu.contains(target) || target.closest('.gv-field, .gv-enum')) return;
+    const at = { clientX: event.clientX, clientY: event.clientY };
+    held = { x: at.clientX, y: at.clientY };
+    holding = window.setTimeout(() => {
+      const index = nodeAt(/** @type {MouseEvent} */ (at));
+      if (index >= 0 && pinAt(at)) openMenu(nodes[index], at);
+    }, 500);
+  });
+  frame.addEventListener('pointermove', (event) => {
+    if (Math.hypot(event.clientX - held.x, event.clientY - held.y) > 8) letGo();
+  });
+  for (const type of ['pointerup', 'pointercancel']) frame.addEventListener(type, letGo);
+
   // A right-click on empty space adds a node there. Read on release, so a right-drag still pans.
   frame.addEventListener('pointerup', (event) => {
     if (event.button !== 2 || Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) >= 6) return;
@@ -743,12 +763,20 @@ export function mount(/** @type {string} */ content, /** @type {HTMLElement} */ 
   frame.append(menu);
   let pressed = { x: 0, y: 0 };
   const closeMenu = () => { menu.hidden = true; };
-  const openMenu = (/** @type {GraphNode} */ node, /** @type {MouseEvent} */ event) => {
+  /** The pin whose row is at a place on screen. */
+  const pinAt = (/** @type {{ clientX: number, clientY: number }} */ at) => {
+    const row = /** @type {HTMLElement | null | undefined} */ (document.elementFromPoint(at.clientX, at.clientY)?.closest('.gv-pin'));
+    const node = row && nodes.find((n) => n.name === row.dataset.node);
+    return node ? node.pins.find((p) => p.id === row.dataset.pin) : undefined;
+  };
+  const openMenu = (/** @type {GraphNode} */ node, /** @type {{ clientX: number, clientY: number }} */ event) => {
     const offers = conversions(node);
-    if (!offers) return;
+    const pin = pinAt(event);
+    const split = Boolean(pin && canSplit(node, pin));
+    if (!offers && !split && !pin?.parent) return;
     menu.replaceChildren();
     const section = (/** @type {string} */ title, /** @type {{ id: string, label: string }[]} */ entries,
-      /** @type {string} */ prefix, /** @type {typeof convertType} */ convert) => {
+      /** @type {string} */ prefix, /** @type {(content: string, name: string, to: string) => string} */ convert) => {
       if (!entries.length) return;
       menu.append(el('gv-menu-title', title));
       for (const { id, label } of entries) {
@@ -758,8 +786,15 @@ export function mount(/** @type {string} */ content, /** @type {HTMLElement} */ 
         menu.append(item);
       }
     };
-    section('Convert operator', offers.operators, 'Convert to ', convertOperator);
-    section('Pin conversions', offers.types, 'To ', convertType);
+    if (pin) {
+      const act = (/** @type {typeof splitPin} */ change) => (/** @type {string} */ content) => change(content, { node: node.name, pin: pin.id });
+      if (split) section('Pin', [{ id: '', label: 'Split Struct Pin' }], '', act(splitPin));
+      if (pin.parent) section('Pin', [{ id: '', label: 'Recombine Struct Pin' }], '', act(recombinePin));
+    }
+    if (offers) {
+      section('Convert operator', offers.operators, 'Convert to ', convertOperator);
+      section('Pin conversions', offers.types, 'To ', convertType);
+    }
     menu.hidden = false;
     // Just clear of the pointer, so a second right-click still lands on the node.
     const r = frame.getBoundingClientRect();

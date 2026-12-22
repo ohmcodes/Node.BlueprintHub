@@ -61,6 +61,7 @@ export const CONTROLS = [
   ['Click, Shift+click', 'Select'],
   ['Hover a pin', 'What it is'],
   ['Right-click an operator node', 'Convert the operator or its pin type'],
+  ['Right-click (or press and hold) a Vector, Rotator or Transform pin', 'Split it into its parts, or recombine them'],
   ['Double right-click a node', 'Edit its raw text, link and replication'],
   ['Click a checkbox', 'Tick or untick a bool'],
   ['Pick from a list on a pin', 'Change an engine enum'],
