@@ -63,7 +63,7 @@ export async function saveImage(/** @type {HTMLElement} */ world, /** @type {HTM
   for (const mark of ['gv-selected', 'gv-from', 'gv-found']) {
     for (const node of copy.querySelectorAll(`.${mark}`)) node.classList.remove(mark);
   }
-  for (const extra of copy.querySelectorAll('.gv-pending')) extra.remove();
+  for (const extra of copy.querySelectorAll('.gv-pending, .gv-comment-button, .gv-bubble-field')) extra.remove();
   for (const node of copy.querySelectorAll('[style*="url("]')) {
     node.setAttribute('style', await inline(node.getAttribute('style') ?? '', location.href));
   }

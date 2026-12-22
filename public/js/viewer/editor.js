@@ -1,9 +1,10 @@
 // The mouse and keyboard side of editing. The changes themselves are in edit.js.
 import { takesNodes } from './catalog.js';
-import { connect, disconnect, moveNodes, pasteNodes, removeNodes, setValue } from './edit.js';
+import { connect, disconnect, MAX_COMMENT, moveNodes, pasteNodes, removeNodes, setComment, setValue } from './edit.js';
+import { property, unescape } from './kinds.js';
 import { isWidgetText } from './layout.js';
 import { palette } from './palette.js';
-import { button, el, SVG, tool } from './ui.js';
+import { button, el, setIcon, SVG, tool } from './ui.js';
 import { colourText, hexOf } from './swatch.js';
 
 /** @typedef {import('./parse.js').GraphNode} GraphNode */
@@ -69,7 +70,15 @@ export function editor(graph) {
 
   const mark = () => {
     const nodes = graph.nodes();
-    for (const [i, box] of graph.boxes().entries()) box.classList.toggle('gv-selected', selected.has(nodes[i].name));
+    // One selected node, for someone who may edit, wears the comment button.
+    const lone = canEdit && selected.size === 1 ? [...selected][0] : '';
+    for (const [i, box] of graph.boxes().entries()) {
+      box.classList.toggle('gv-selected', selected.has(nodes[i].name));
+      const shown = box.querySelector(':scope > .gv-comment-button');
+      const wanted = nodes[i].name === lone && !box.classList.contains('gv-comment') && !box.querySelector(':scope > .gv-bubble-field');
+      if (!wanted) shown?.remove();
+      else if (!shown) box.append(commentButton(box, nodes[i]));
+    }
     for (const item of [paste, undo, redo, save]) item.hidden = !on;
     // Always there for those who may edit: it is how an empty graph is started.
     create.hidden = !canEdit || !takesNodes(graph.type);
@@ -457,6 +466,59 @@ export function editor(graph) {
     input.addEventListener('blur', () => input.remove());
     input.focus();
     if (typeof input.showPicker === 'function') { try { input.showPicker(); } catch { input.click(); } } else input.click();
+  }
+
+  /** Types a node's comment above it. Enter or leaving keeps the text, Esc drops it, no text removes it. */
+  function annotate(/** @type {HTMLElement} */ box, /** @type {GraphNode} */ node) {
+    // A hidden comment is offered too, so it is not typed over unseen.
+    const before = unescape(property(node, 'NodeComment'));
+    const field = /** @type {HTMLTextAreaElement} */ (el('gv-field gv-bubble-field', '', 'textarea'));
+    field.value = before;
+    field.dataset.was = field.value;
+    field.maxLength = MAX_COMMENT;
+    field.placeholder = 'Comment';
+    field.enterKeyHint = 'done';
+    field.setAttribute('aria-label', 'Node comment');
+    const size = () => {
+      const lines = field.value.split('\n');
+      field.rows = Math.min(8, lines.length);
+      field.cols = Math.min(40, Math.max(16, ...lines.map((l) => l.length + 2)));
+    };
+    let done = false;
+    const finish = (/** @type {boolean} */ keep) => {
+      if (done) return;
+      done = true;
+      const text = field.value;
+      field.remove();
+      box.classList.remove('gv-noting');
+      if (keep && text !== field.dataset.was) change(setComment(content, node.name, text));
+      mark();
+    };
+    field.addEventListener('input', size);
+    field.addEventListener('keydown', (event) => {
+      // Keys typed here are not the graph's: Delete must not remove nodes.
+      event.stopPropagation();
+      if (event.isComposing || (event.key !== 'Escape' && (event.key !== 'Enter' || event.shiftKey))) return;
+      event.preventDefault();
+      finish(event.key === 'Enter');
+      frame.focus({ preventScroll: true });
+    });
+    field.addEventListener('paste', (event) => event.stopPropagation());
+    field.addEventListener('blur', () => finish(true));
+    size();
+    box.classList.add('gv-noting');
+    box.append(field);
+    mark();
+    field.focus({ preventScroll: true });
+    field.select();
+  }
+
+  function commentButton(/** @type {HTMLElement} */ box, /** @type {GraphNode} */ node) {
+    const has = property(node, 'bCommentBubbleVisible') === 'True' && property(node, 'NodeComment');
+    const item = button('gv-comment-button');
+    setIcon(item, 'comment', has ? 'Edit comment' : 'Add comment');
+    item.addEventListener('click', () => annotate(box, node));
+    return item;
   }
 
   return {

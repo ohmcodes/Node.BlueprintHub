@@ -38,6 +38,7 @@ On the Create page, choose all the images at once. Insert writes `image:1`, `ima
 Owners and collaborators get a pencil icon on the graph (Fork someone else's blueprint to edit your copy).
 
 - Drag a node (or a comment by its title) to move it; this works without the pencil, and anyone can do it for their own view. Click or Shift+click to select; Delete removes.
+- To comment on a node, select it and press the speech bubble button on its corner. Enter keeps the text, Shift+Enter starts a new line, Esc cancels, and emptying the box removes the bubble.
 - Drag from one pin to another to connect. For nodes far apart, Shift+click the first pin, pan or zoom, and Shift+click the second (Esc cancels). Alt+click a pin to break its wires.
 - Right-click empty space, or press **+**, to add a node. Search by name; variables, events, parameters and comments ask for a name or value first. You can start a whole graph this way on the **Create** page, without Unreal.
 - Type two letters or more to search all the engine's nodes (Unreal 5.9, engine classes only; nodes of your project or of plugins still have to be pasted).

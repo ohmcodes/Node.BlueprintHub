@@ -119,6 +119,10 @@ operation rewrites only the `LinkedTo`, position and name lines it must, so ever
 understand survives and the result still pastes into Unreal. `editor.js` holds the mouse and keyboard side.
 The type rules in `whyNot` are deliberately simple; Unreal has the final say when the nodes are pasted.
 
+**Comment bubbles** (`setComment` in `edit.js`, `annotate` in `editor.js`) write `NodeComment` and
+`bCommentBubbleVisible` at the node's own depth. A material node gets `Desc` on its expression too, since the
+material editor rebuilds comments from it. Comment boxes are left alone: their `NodeComment` is the title.
+
 **New nodes are clipboard text too** (`public/js/viewer/catalog.js`, window in `palette.js`). Each entry writes
 one `Begin Object` block and goes through `pasteNodes`, so names, ids and undo work as for a paste. Unreal
 fills in pins from the function or class a node names, so only the pins worth wiring are written. Macros
