@@ -92,6 +92,15 @@ value is written Pitch, Yaw, Roll but its parts are Roll, Pitch, Yaw. A Transfor
 both lists. Only Vector, Rotator and Transform are offered; other structs' parts are not in the pasted text.
 Checked 2026-12-21: UE 5.9 imports the text (inputs, outputs, nested, wired parts) with the same pins as its own split.
 
+**Function inputs and outputs** (`signature.js`, window in `params.js`) follow `UK2Node_EditablePinBase`: each is a pin
+plus a `CustomProperties UserDefinedPin` line, and Unreal rebuilds the pin from the line. Lines are rewritten from
+the pins after each change, keeping an unchanged one (and its default). Inputs are the entry's outputs, outputs
+are every Return node's inputs. A node whose `FunctionReference` names a `MemberParent` is inherited and locked.
+Calls elsewhere are left alone: they live in other graphs with their own undo history. Checked 2026-12-21 by
+import and compile in UE 5.8: entry, Return and custom event with every offered type. Two engine behaviours: a
+graph that has an entry drops a pasted one, and `PostPasteNode` turns the parts of a split pin on these nodes
+into extra parameters.
+
 **Reroutes** are plain CSS (`.gv-knot` in `viewer.css`), not an engine image: the node box is the pill and
 `.gv-dot` in its middle is both the wire end and the handle `editor.js` connects from. Drag the pill to move it.
 

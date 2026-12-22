@@ -238,6 +238,11 @@ export function look(/** @type {GraphNode} */ node) {
   }
   if (node.cls === 'K2Node_Knot' || node.cls === 'MaterialGraphNode_Knot') return { shape: 'knot', title: '' };
   if (node.cls.startsWith('MaterialGraphNode')) return materialLook(node);
+  // A function's two ends: the editor titles the entry with the function's name.
+  if (node.cls === 'K2Node_FunctionEntry' || node.cls === 'K2Node_FunctionResult') {
+    const title = node.cls === 'K2Node_FunctionResult' ? 'Return Node' : words(member(node, 'FunctionReference')) || 'Function Entry';
+    return { shape: 'node', title, tone: 'other', icon: NODE_ICONS[node.cls], tint: NODE_TINTS[node.cls] };
+  }
   if (node.cls === 'K2Node_VariableGet') return { shape: 'variable', title: '' };
   if (node.cls === 'K2Node_VariableSet') return { shape: 'node', title: 'SET', tone: 'variable' };
   // Self and object references are drawn like a Get: a pill, tinted with the class's colour or else the pin's.

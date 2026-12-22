@@ -80,6 +80,9 @@
   font: inherit; cursor: pointer; }
 .gv-add-pin::after { content: ' \2295'; }
 .gv-add-pin:hover { color: #fff; }
+.gv-edit-pins { display: none; width: 100%; margin: 0; padding: 2px 12px 5px; border: 0; background: none; color: #9a9a9a; font: inherit; font-size: 11px; text-align: center; cursor: pointer; }
+.gv-edit-pins:hover, .gv-edit-pins:focus-visible { color: #fff; }
+.gv-editing .gv-edit-pins { display: block; }
 /* Unreal's striped warning strip and the chevron that folds the advanced pins. */
 .gv-devonly { margin: 0 2px 2px; padding: 0 8px; text-align: center; color: #fff; text-shadow: 1px 1px #000; font-size: .85em;
   background: repeating-linear-gradient(-45deg, rgb(255 230 0 / .3) 0 8px, rgb(255 230 0 / .08) 8px 16px); }
@@ -321,3 +324,12 @@
 .part-raw { margin-top: 6px; }
 .part-raw summary { cursor: pointer; font-size: 13px; }
 .part-raw summary[hidden] { display: none; }
+.gv-params { width: min(560px, 92vw); }
+.gv-param-list { max-height: 50vh; overflow-y: auto; margin-bottom: 10px; }
+.gv-param { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.gv-param input:not([type]) { flex: 1; min-width: 140px; }
+.gv-param select, .gv-param input:not([type]) { margin: 0; }
+.gv-param select { width: auto; }
+.gv-param label.gv-param-array { display: flex; flex-direction: row; align-items: center; gap: 4px; margin: 0; }
+.gv-param-array input { width: auto; margin: 0; }
+.gv-param-none { padding: 4px 0; color: #aaa; }

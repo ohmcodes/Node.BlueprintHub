@@ -8,6 +8,8 @@ import { editor } from './editor.js';
 import { saveImage } from './image.js';
 import { ENUMS } from './engine-enums.js';
 import { cssColour, isColour } from './swatch.js';
+import { parameters } from './params.js';
+import { signatureOf } from './signature.js';
 import { addPin, canSplit, conversions, convertOperator, convertType, recombinePin, replaceNode, splitPin } from './edit.js';
 import { addsPins, commentColour, corner, eventNode, localCall, look, member, onSelf, pinColour, pinLabel, pinTip, property, replication, resolveWildcards, titlePin, unescape, usesReplicated, valueColour, words, shownPins, inactive, materialValue, preview, wire, variablePin } from './kinds.js';
 
@@ -83,7 +85,8 @@ function pinRow(/** @type {Pin} */ pin, /** @type {Map<string, HTMLElement>} */ 
   return row;
 }
 
-function drawNode(/** @type {GraphNode} */ node, /** @type {Map<string, HTMLElement>} */ dots, event = false, open = false) {
+function drawNode(/** @type {GraphNode} */ node, /** @type {Map<string, HTMLElement>} */ dots, event = false, open = false,
+  /** @type {ReturnType<typeof signatureOf>} */ signature = null) {
   const kind = look(node);
   // The editor marks a call to an event with the event's icon, not the function's.
   if (event) kind.icon = 'Event';
@@ -185,6 +188,13 @@ function drawNode(/** @type {GraphNode} */ node, /** @type {Map<string, HTMLElem
     add.setAttribute('type', 'button');
     add.dataset.add = node.name;
     box.append(add);
+  }
+  if (signature) {
+    // Shown only while editing (viewer.css); the right-click menu offers the same.
+    const edit = el('gv-edit-pins', `Edit ${signature.side}`, 'button');
+    edit.setAttribute('type', 'button');
+    edit.dataset.signature = node.name;
+    box.append(edit);
   }
   if (property(node, 'EnabledState') === 'DevelopmentOnly') box.append(el('gv-devonly', 'Development Only'));
   if (property(node, 'AdvancedPinDisplay') && node.pins.some((p) => p.advanced && !p.hidden)) {
@@ -440,7 +450,12 @@ export function mount(/** @type {string} */ content, /** @type {HTMLElement} */ 
   const controls = helpDialog(Boolean(options.save || options.local),
     nodes.length ? nodes.some((n) => n.cls.startsWith('MaterialGraphNode')) : options.type === 'material');
   help.addEventListener('click', () => controls.showModal());
-  holder.replaceChildren(frame, raw.dialog, controls);
+  const params = parameters({
+    nodes: () => nodes,
+    content: () => editing.content(),
+    change: (next) => editing.change(next),
+  });
+  holder.replaceChildren(frame, raw.dialog, controls, params.dialog);
 
   // Short messages along the bottom of the graph.
   const message = el('gv-notice');
@@ -489,7 +504,7 @@ export function mount(/** @type {string} */ content, /** @type {HTMLElement} */ 
     boxes = nodes.map((node) => {
       const call = localCall(node);
       const local = target(node);
-      const box = drawNode(node, dots, call?.kind === 'function' && (Boolean(eventNode(nodes, call.name)) || Boolean(local?.event)), isOpen(node));
+      const box = drawNode(node, dots, call?.kind === 'function' && (Boolean(eventNode(nodes, call.name)) || Boolean(local?.event)), isOpen(node), signatureOf(nodes, node));
       if (usesReplicated(node, options.replicated ?? '')) box.append(el('gv-replicated'));
       const link = links[keyOf(node)];
       if (local || link) {
@@ -627,7 +642,7 @@ export function mount(/** @type {string} */ content, /** @type {HTMLElement} */ 
     const target = /** @type {Node} */ (event.target);
     if (tools.contains(target) || message.contains(target) || menu.contains(target)) return;
     // A press inside a value being typed is for that box.
-    if (/** @type {Element} */ (target).closest?.('.gv-field, .gv-enum, .gv-add-pin, .gv-advanced, .gv-comment-button')) return;
+    if (/** @type {Element} */ (target).closest?.('.gv-field, .gv-enum, .gv-add-pin, .gv-edit-pins, .gv-advanced, .gv-comment-button')) return;
     // One elsewhere keeps what was typed first, so a drag does not start from the old text.
     if (document.activeElement?.matches('.gv-field')) /** @type {HTMLElement} */ (document.activeElement).blur();
     closeMenu();
@@ -682,6 +697,8 @@ export function mount(/** @type {string} */ content, /** @type {HTMLElement} */ 
       /** @type {HTMLElement | null} */ (world.querySelector(`[data-advanced="${CSS.escape(name)}"]`))?.focus({ preventScroll: true });
       return;
     }
+    const edit = /** @type {HTMLElement} */ (event.target).closest?.('.gv-edit-pins');
+    if (edit instanceof HTMLElement) return params.show(edit.dataset.signature ?? '');
     const add = /** @type {HTMLElement} */ (event.target).closest?.('.gv-add-pin');
     if (add instanceof HTMLElement) editing.change(addPin(editing.content(), add.dataset.add ?? ''));
   });
@@ -691,7 +708,7 @@ export function mount(/** @type {string} */ content, /** @type {HTMLElement} */ 
   // Double left-click follows a node's link.
   frame.addEventListener('dblclick', (event) => {
     // Two quick clicks on a checkbox or a value are meant for it.
-    if (document.elementFromPoint(event.clientX, event.clientY)?.closest('.gv-check, .gv-typed, .gv-field, .gv-enum, .gv-add-pin, .gv-advanced, .gv-comment-button')) return;
+    if (document.elementFromPoint(event.clientX, event.clientY)?.closest('.gv-check, .gv-typed, .gv-field, .gv-enum, .gv-add-pin, .gv-edit-pins, .gv-advanced, .gv-comment-button')) return;
     const index = nodeAt(event);
     if (index < 0) return;
     // A variable shows its default value.
@@ -773,7 +790,8 @@ export function mount(/** @type {string} */ content, /** @type {HTMLElement} */ 
     const offers = conversions(node);
     const pin = pinAt(event);
     const split = Boolean(pin && canSplit(node, pin));
-    if (!offers && !split && !pin?.parent) return;
+    const signature = signatureOf(nodes, node);
+    if (!offers && !split && !pin?.parent && !signature) return;
     menu.replaceChildren();
     const section = (/** @type {string} */ title, /** @type {{ id: string, label: string }[]} */ entries,
       /** @type {string} */ prefix, /** @type {(content: string, name: string, to: string) => string} */ convert) => {
@@ -790,6 +808,12 @@ export function mount(/** @type {string} */ content, /** @type {HTMLElement} */ 
       const act = (/** @type {typeof splitPin} */ change) => (/** @type {string} */ content) => change(content, { node: node.name, pin: pin.id });
       if (split) section('Pin', [{ id: '', label: 'Split Struct Pin' }], '', act(splitPin));
       if (pin.parent) section('Pin', [{ id: '', label: 'Recombine Struct Pin' }], '', act(recombinePin));
+    }
+    if (signature) {
+      const item = el('gv-menu-item', `Edit ${signature.side}…`, 'button');
+      item.setAttribute('type', 'button');
+      item.addEventListener('click', () => { closeMenu(); params.show(node.name); });
+      menu.append(el('gv-menu-title', signature.custom ? 'Event' : 'Function'), item);
     }
     if (offers) {
       section('Convert operator', offers.operators, 'Convert to ', convertOperator);
