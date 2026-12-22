@@ -18,6 +18,7 @@ const ICONS = {
   redo: 'M10 3l3 3-3 3M13 6H7a4 4 0 0 0 0 8h2',
   image: 'M2 3h12v10H2zM2 11l3.5-3.5L9 11l2-2 3 3M10.5 6h.01',
   save: 'M3 3h8l2 2v8H3zM5 3v3h5V3M5 13V9h6v4',
+  comment: 'M2 3h12v8H8l-4 3v-3H2zM5 6h6M5 8.5h4',
 };
 
 export function setIcon(/** @type {HTMLElement} */ button, /** @type {keyof typeof ICONS} */ name, /** @type {string} */ label) {
@@ -76,6 +77,7 @@ export const EDITING = [
   ['Right-click empty space, or the + button', 'Add a new node'],
   ['Ctrl+V, or the paste button', 'Add nodes copied in Unreal'],
   ['Delete', 'Remove the selected nodes (Ctrl+A first for all)'],
+  ['Select a node, then its speech bubble button', 'Add or change its comment (Enter keeps it, Shift+Enter starts a line, Esc cancels)'],
   ['Ctrl+Z, Ctrl+Y', 'Undo, redo'],
   ['Ctrl+S', 'Save as a new version'],
 ];

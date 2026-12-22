@@ -75,6 +75,12 @@ function drawNode(/** @type {GraphNode} */ node, /** @type {Map<string, HTMLElem
   box.style.left = `${node.x}px`;
   box.style.top = `${node.y}px`;
 
+  const bubble = () => {
+    if (property(node, 'bCommentBubbleVisible') !== 'True') return;
+    const comment = unescape(property(node, 'NodeComment'));
+    if (comment) box.append(el('gv-bubble', comment));
+  };
+
   if (kind.shape === 'comment') {
     box.style.width = `${Number(property(node, 'NodeWidth')) || 400}px`;
     box.style.height = `${Number(property(node, 'NodeHeight')) || 200}px`;
@@ -91,6 +97,7 @@ function drawNode(/** @type {GraphNode} */ node, /** @type {Map<string, HTMLElem
     if (pins[0]) box.style.setProperty('--pin', pinColour(pins[0]));
     for (const pin of pins) dots.set(key(pin), dot);
     box.append(dot);
+    bubble();
     return box;
   }
 
@@ -159,10 +166,7 @@ function drawNode(/** @type {GraphNode} */ node, /** @type {Map<string, HTMLElem
     box.append(arrow);
   }
   if (replication(node)) box.append(el('gv-replicated'));
-  if (property(node, 'bCommentBubbleVisible') === 'True') {
-    const comment = unescape(property(node, 'NodeComment'));
-    if (comment) box.append(el('gv-bubble', comment));
-  }
+  bubble();
   return box;
 }
 
@@ -590,7 +594,7 @@ export function mount(/** @type {string} */ content, /** @type {HTMLElement} */ 
     const target = /** @type {Node} */ (event.target);
     if (tools.contains(target) || message.contains(target) || menu.contains(target)) return;
     // A press inside a value being typed is for that box.
-    if (/** @type {Element} */ (target).closest?.('.gv-field, .gv-enum, .gv-add-pin, .gv-advanced')) return;
+    if (/** @type {Element} */ (target).closest?.('.gv-field, .gv-enum, .gv-add-pin, .gv-advanced, .gv-comment-button')) return;
     // One elsewhere keeps what was typed first, so a drag does not start from the old text.
     if (document.activeElement?.matches('.gv-field')) /** @type {HTMLElement} */ (document.activeElement).blur();
     closeMenu();
@@ -654,7 +658,7 @@ export function mount(/** @type {string} */ content, /** @type {HTMLElement} */ 
   // Double left-click follows a node's link.
   frame.addEventListener('dblclick', (event) => {
     // Two quick clicks on a checkbox or a value are meant for it.
-    if (document.elementFromPoint(event.clientX, event.clientY)?.closest('.gv-check, .gv-typed, .gv-field, .gv-enum, .gv-add-pin, .gv-advanced')) return;
+    if (document.elementFromPoint(event.clientX, event.clientY)?.closest('.gv-check, .gv-typed, .gv-field, .gv-enum, .gv-add-pin, .gv-advanced, .gv-comment-button')) return;
     const index = nodeAt(event);
     if (index < 0) return;
     // A variable shows its default value.

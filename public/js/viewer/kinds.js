@@ -43,7 +43,8 @@ export const member = (/** @type {GraphNode} */ node, /** @type {string} */ key)
   /MemberName="([^"]+)"/.exec(property(node, key))?.[1] ?? '';
 
 /** Editor text with its backslash escapes undone. */
-export const unescape = (/** @type {string} */ text) => text.replace(/\\r/g, '').replace(/\\n/g, '\n').replace(/\\(["'])/g, '$1');
+// One pass, so a typed backslash followed by an n stays two characters.
+export const unescape = (/** @type {string} */ text) => text.replace(/\\([\\nr"'])/g, (_, c) => (c === 'n' ? '\n' : c === 'r' ? '' : c));
 
 const TYPES = /** @type {Record<string, string>} */ ({
   exec: 'Exec', bool: 'Boolean', int: 'Integer', int64: 'Integer64', byte: 'Byte', float: 'Float (single-precision)',

@@ -32,6 +32,49 @@ function writeValue(/** @type {string} */ block, /** @type {string} */ key, /** 
   return block.replace(/\n([ \t]*End Object)$/, (_, end) => `\n   ${key}=${value}\n${end}`);
 }
 
+/**
+ * Writes or removes one node's comment bubble, as the editor keeps it. A material node's comment also lives
+ * on its expression, as `Desc`, which is what the material editor reads back.
+ */
+function writeComment(/** @type {string} */ block, /** @type {string} */ comment, /** @type {boolean} */ material) {
+  const quoted = `"${comment.replace(/[\\"]/g, '\\$&').replace(/\n/g, '\\r\\n')}"`;
+  /** @type {string[]} the `Begin Object` lines that are open: the node, then an object inside it */
+  const open = [];
+  const out = [];
+  /** Which key holds the words in the innermost open object, or empty if it holds none. */
+  const holds = () => {
+    if (open.length === 1) return 'NodeComment';
+    return material && open.length === 2 && /^Begin Object Name="MaterialExpression/.test(open[1]) ? 'Desc' : '';
+  };
+  for (const line of block.split('\n')) {
+    const bare = line.trim();
+    if (bare.startsWith('Begin Object')) open.push(bare);
+    else if (bare === 'End Object') {
+      const key = holds();
+      const indent = '   '.repeat(open.length);
+      if (key && comment) out.push(`${indent}${key}=${quoted}`, `${indent}bCommentBubbleVisible=True`);
+      open.pop();
+    } else if (holds()) {
+      // Whether the bubble is pinned stays as it was, unless the comment goes.
+      const drop = bare.startsWith(`${holds()}=`) || bare.startsWith('bCommentBubbleVisible=')
+        || (!comment && bare.startsWith('bCommentBubblePinned='));
+      if (drop) continue;
+    }
+    out.push(line);
+  }
+  return out.join('\n');
+}
+
+export const MAX_COMMENT = 1000;
+
+/** Gives a node a comment bubble, changes it, or with empty text removes it. */
+export function setComment(/** @type {string} */ content, /** @type {string} */ name, /** @type {string} */ text) {
+  const clean = text.replace(/\r\n?/g, '\n').replace(/[\x00-\x08\x0B-\x1F]/g, '').slice(0, MAX_COMMENT).trimEnd();
+  const comment = clean.trim() ? clean : '';
+  return join(parseNodes(content).map((node) => (node.name === name && node.cls !== 'EdGraphNode_Comment'
+    && node.cls !== 'MaterialGraphNode_Comment' ? writeComment(node.raw, comment, node.cls === 'MaterialGraphNode') : node.raw)));
+}
+
 /** The links of a graph, open for changes; `text()` writes them back. */
 function wiring(/** @type {string} */ content) {
   const nodes = parseNodes(content);
