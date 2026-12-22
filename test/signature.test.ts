@@ -69,9 +69,7 @@ test('a kept line keeps its default, and an unknown type stays as it is', () => 
 test('a split input keeps its parts when renamed and loses them when removed', () => {
   let content = ok(editParam(entry, 'Entry', { add: true }));
   content = ok(editParam(content, 'Entry', { retype: 'NewParam', type: 'vector', array: false }));
-  // A pasted graph can arrive already split, though splitting is not offered on an entry node here.
-  const other = content.replace('K2Node_FunctionEntry', 'K2Node_CallFunction');
-  content = splitPin(other, { node: 'Entry', pin: data(content, 'Entry')[0].id }).replace('K2Node_CallFunction', 'K2Node_FunctionEntry');
+  content = splitPin(content, { node: 'Entry', pin: data(content, 'Entry')[0].id });
   content = ok(editParam(content, 'Entry', { rename: 'NewParam', to: 'HitPoint' }));
   assert.deepEqual(node(content, 'Entry').pins.filter((p) => p.parent).map((p) => [p.name, p.label]),
     [['HitPoint_X', 'Hit Point X'], ['HitPoint_Y', 'Hit Point Y'], ['HitPoint_Z', 'Hit Point Z']]);

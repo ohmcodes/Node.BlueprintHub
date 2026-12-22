@@ -118,10 +118,3 @@ test('a split element is not copied half by Add pin, and split operator pins are
     .replace('NodeGuid=A0', 'NodeGuid=A0\n   OperationName="Add"');
   assert.equal(conversions(parseNodes(add)[0]), null);
 });
-
-test('splitting is not offered on entry, Return or custom event nodes', () => {
-  const parameter = parseNodes(graph)[0].pins.find((p) => p.name === 'NewLocation')!;
-  for (const cls of ['K2Node_FunctionEntry', 'K2Node_FunctionResult', 'K2Node_CustomEvent']) {
-    assert.equal(canSplit({ ...parseNodes(graph)[0], cls }, parameter), false, cls);
-  }
-});
