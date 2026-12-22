@@ -65,6 +65,13 @@
 .gv-variable { border-radius: 14px; background: linear-gradient(100deg, color-mix(in srgb, var(--pin) 35%, #111), #101010 70%); }
 .gv-variable .gv-body { padding: 3px 12px; }
 
+/* Material nodes: settings without a pin, their values, the colour preview and greyed result inputs. */
+.gv-unwirable > .gv-dot { visibility: hidden; }
+.gv-check.gv-fixed { cursor: inherit; }
+.gv-swatch { width: 28px; height: 14px; padding: 0; }
+.gv-preview { width: 90px; height: 90px; margin: 2px auto 7px; border: 1px solid #000; }
+.gv-pin.gv-inactive { color: #6e6e6e; }
+
 .gv-add-pin { display: block; margin: 0 0 0 auto; padding: 1px 12px 5px; border: 0; background: none; color: #dadada;
   font: inherit; cursor: pointer; }
 .gv-add-pin::after { content: ' \2295'; }

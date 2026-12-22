@@ -166,6 +166,60 @@ for (const [name, title] of Object.entries(compactTitles)) {
 const operators = Object.fromEntries([...families]
   .map(([family, titles]) => [family, [...titles].sort((a, b) => b[1] - a[1])[0][0]]));
 
+// --- Material expressions -----------------------------------------------------------------------
+// The editor picks a material node's title colour and caption from the expression inside it.
+const expressions = new Map<string, { parent: string; named: boolean }>();
+const expressionHeaders = 'Source/Runtime/Engine/Public/Materials';
+for (const file of readdirSync(join(engine, expressionHeaders)).filter((f) => /^MaterialExpression\w*\.h$/.test(f))) {
+  const header = read(join(expressionHeaders, file));
+  const found = [...header.matchAll(/^class\s+(?:\w+_API\s+)?UMaterialExpression(\w*)\s*:\s*public\s+U(\w+)/gm)];
+  found.forEach((m, i) => expressions.set(m[1], {
+    parent: m[2].replace(/^MaterialExpression/, ''),
+    named: /HasAParameterName\(\)[^;{]*\{\s*return\s+true/.test(header.slice(m.index, found[i + 1]?.index)),
+  }));
+}
+const lineage = (cls: string) => {
+  const out: string[] = [];
+  for (let c: string | undefined = cls; c && !out.includes(c); c = expressions.get(c)?.parent) out.push(c);
+  return out;
+};
+const title = (name: string) => need(titleColours.get(name), `title colour ${name}`, '#aaeda0');
+const setting = (name: string) => need(pinSettings.get(name), `pin colour ${name}`, '#8a8a8a');
+// In the order of UMaterialGraphNode::GetNodeTitleColor; the first rule that fits wins.
+const materialRules: [string[], string][] = [
+  [['StaticBool'], setting('Boolean')],
+  [['Constant', 'ScalarParameter'], setting('Float')],
+  [['Constant2Vector', 'Constant3Vector', 'Constant4Vector', 'VectorParameter'], setting('Vector')],
+  [['TextureBase', 'SparseVolumeTextureBase', 'FontSample'], setting('Object')],
+  [['FunctionInput', 'TextureCoordinate'], title('Event')],
+  [['MaterialFunctionCall', 'MaterialAttributeLayers'], title('FunctionCall')],
+  [['FunctionOutput', 'MaterialLayerOutput', 'CustomOutput'], title('Result')],
+  [['SubstrateBSDF', 'SubstrateUtilityBase'], '#b51de6'],
+];
+const materialTints: Record<string, string> = {};
+for (const cls of expressions.keys()) {
+  const line = lineage(cls);
+  const rule = cls === 'StaticBoolParameter' ? materialRules[0]
+    : materialRules.find(([of]) => of.some((c) => line.includes(c)));
+  // Parameters are teal unless a rule above already gave them a colour.
+  const named = line.includes('DynamicParameter') || line.some((c) => expressions.get(c)?.named);
+  if (rule) materialTints[cls] = rule[1];
+  else if (named) materialTints[cls] = '#008080';
+}
+need(materialTints.Constant && materialTints.TextureSample ? true : undefined, 'material title colours', false);
+
+// A caption that is one fixed text; the ones built from values are worded in kinds.js.
+const materialCaptions: Record<string, string> = {};
+const expressionSources = 'Source/Runtime/Engine/Private/Materials';
+for (const file of readdirSync(join(engine, expressionSources)).filter((f) => /^MaterialExpression\w*\.cpp$/.test(f))) {
+  for (const m of read(join(expressionSources, file)).matchAll(/\bUMaterialExpression(\w+)::GetCaption\([^)]*\)\s*const\s*\n\{([\s\S]*?)\n\}/g)) {
+    const adds = m[2].split('\n').filter((l) => l.includes('OutCaptions.Add(') && !l.includes('ParameterName'));
+    const text = adds.length === 1 ? /OutCaptions\.Add\(\s*(?:FString\()?\s*TEXT\("([^"%]*)"\)\s*\)/.exec(adds[0])?.[1] : undefined;
+    if (text) materialCaptions[m[1]] = text;
+  }
+}
+need(materialCaptions.LinearInterpolate, 'material captions', '');
+
 // --- Enums --------------------------------------------------------------------------------------
 // A pin holds an enum value's code name; the editor lists and shows their display names.
 const enums: Record<string, [string, string][]> = {};
@@ -267,6 +321,7 @@ writeFileSync(join(out, 'public/js/viewer/engine-style.js'), `// ${note}\n`
   + table('PIN_COLOURS', pinColours) + table('STRUCT_COLOURS', structColours) + table('NODE_TINTS', nodeTints)
   + table('NODE_ICONS', nodeIcons) + table('MACRO_ICONS', macroIcons) + table('COMPACT_TITLES', compactTitles)
   + table('OPERATORS', operators)
+  + table('MATERIAL_TINTS', materialTints) + table('MATERIAL_CAPTIONS', materialCaptions)
   + `export const VARIABLE_CLASSES = ${JSON.stringify(variableClasses)};\n`
   + `export const CALL_CLASSES = ${JSON.stringify(callClasses)};\n`);
 writeFileSync(join(out, 'public/js/viewer/engine-enums.js'), `// ${note}\n`
