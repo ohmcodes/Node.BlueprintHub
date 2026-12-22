@@ -1,6 +1,6 @@
 // The REST API. HTTP only: the work is in functions/api.ts. Errors become JSON in app.ts.
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import type { ApiService, Fields } from '../functions/api.ts';
+import { imageBodyLimit, type ApiService, type Fields } from '../functions/api.ts';
 import { param, query, type Ctx } from '../libs/web.ts';
 import { openApi } from './openapi.ts';
 
@@ -37,4 +37,12 @@ export default function apiRoutes(app: FastifyInstance, { config }: Ctx, api: Ap
   app.post(`${v1}/blueprints/:slug/fork`, async (req, reply) => reply.code(201).send(await api.fork(req.actor!, slug(req))));
   app.put(`${v1}/blueprints/:slug/star`, (req) => api.star(req.actor!, slug(req), true));
   app.delete(`${v1}/blueprints/:slug/star`, (req) => api.star(req.actor!, slug(req), false));
+
+  app.get(`${v1}/blueprints/:slug/images`, (req) => api.images(req.actor!, slug(req)));
+  app.post(`${v1}/blueprints/:slug/images`, { bodyLimit: imageBodyLimit(config) },
+    async (req, reply) => reply.code(201).send(await api.addImage(req.actor!, slug(req), fields(req))));
+  app.delete(`${v1}/blueprints/:slug/images/:id`, async (req, reply) => {
+    await api.removeImage(req.actor!, slug(req), param(req, 'id'));
+    return reply.code(204).send();
+  });
 }

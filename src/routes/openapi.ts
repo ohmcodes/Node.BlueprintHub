@@ -2,6 +2,7 @@
 // compares its paths with the routes, so add both together.
 import type { Config } from '../config.ts';
 import { BLUEPRINT_TYPES, CLASS_TAGS, ENGINE_VERSIONS, EXPIRATIONS, VISIBILITIES } from '../functions/constants.ts';
+import { MAX_IMAGE_BYTES, MAX_IMAGES } from '../libs/images.ts';
 
 const string = { type: 'string' };
 const integer = { type: 'integer' };
@@ -81,6 +82,30 @@ export const openApi = (config: Config) => ({
     '/api/v1/blueprints/{slug}/star': {
       put: { summary: 'Star', security: locked, parameters: [slug], responses: answers(200, 'starred: true') },
       delete: { summary: 'Remove your star', security: locked, parameters: [slug], responses: answers(200, 'starred: false') },
+    },
+    '/api/v1/blueprints/{slug}/images': {
+      get: {
+        summary: 'List the images', parameters: [slug],
+        responses: answers(200, 'images, oldest first: id, url, markdown. A private image opens only in a signed-in browser.'),
+      },
+      post: {
+        summary: `Upload an image (${MAX_IMAGES} per blueprint)`, security: locked, parameters: [slug],
+        requestBody: {
+          required: true,
+          content: { 'application/json': { schema: { type: 'object', required: ['data'], properties: { data: {
+            ...string, contentEncoding: 'base64',
+            description: `A PNG, JPEG or WebP file up to ${MAX_IMAGE_BYTES / 1_000_000} MB.`,
+          } } } } },
+        },
+        responses: answers(201, 'images, the new one last'),
+      },
+    },
+    '/api/v1/blueprints/{slug}/images/{id}': {
+      delete: {
+        summary: 'Remove an image', security: locked,
+        parameters: [slug, { name: 'id', in: 'path', required: true, schema: integer }],
+        responses: answers(204, 'Removed'),
+      },
     },
     '/api/v1/me/blueprints': {
       get: { summary: 'List your blueprints', security: locked, responses: answers(200, 'results, up to 500') },

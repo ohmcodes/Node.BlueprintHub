@@ -129,7 +129,9 @@ Create a key under **Settings > API keys**. It is shown once, so copy it then. A
 password revokes all of them. Guests need an account first.
 
 The **API** link at the bottom of every page shows how to connect an AI assistant (MCP) and lists the REST requests.
-Blueprints posted this way are private unless the request says otherwise. Changes are limited to 30 every 10 minutes.
+Blueprints posted this way are private unless the request says otherwise. You can also add and remove images, with
+the same limits as on the site. An AI assistant can only send small images, so use the site or the REST API for others.
+Changes are limited to 30 every 10 minutes.
 
 ## Appearance
 The sun button switches dark and light. The color square sets the accent. **Settings** has the icon color.

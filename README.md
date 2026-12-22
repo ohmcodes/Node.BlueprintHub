@@ -51,6 +51,8 @@ Create a key in **Settings**, then use the REST API under `/api/v1` or connect a
 claude mcp add --transport http blueprinthub http://localhost:3024/mcp --header "Authorization: Bearer bph_your_key"
 ```
 
+Both can also upload, list and remove a blueprint's images.
+
 The running site explains both at `/api`; the OpenAPI description is at `/api/openapi.json`.
 
 ## Run locally

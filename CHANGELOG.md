@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Connect your own tools and AI assistants: create an API key in Settings, then search, read, post, edit, fork and star blueprints through the REST API or the MCP server. See [API and MCP](/api).
+- Connect your own tools and AI assistants: create an API key in Settings, then search, read, post, edit, fork and star blueprints, and add or remove their images, through the REST API or the MCP server. See [API and MCP](/api).
 - Paste Control Rig graphs: nodes, pins and their parts, wires, reroutes and comments are drawn like any other graph, with Copy nodes to take them back into Unreal. They are view only for now.
 - Give functions inputs and outputs: while editing, press Edit inputs or Edit outputs on the function's entry, Return or custom event node to add, rename, retype and remove them, or add a Return node.
 - Split Vector, Rotator and Transform pins into their parts, as in Unreal: right-click the pin (or press and hold it), and recombine them the same way. Pasted graphs with split pins show Unreal's pin names.

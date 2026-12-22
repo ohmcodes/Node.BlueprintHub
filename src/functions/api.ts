@@ -3,6 +3,7 @@
 import type { Config } from '../config.ts';
 import type { Db, Row } from '../libs/db.ts';
 import { AppError, forbidden, notFound } from '../libs/errors.ts';
+import { MAX_IMAGE_BYTES } from '../libs/images.ts';
 import { failureLimiter } from '../libs/limiter.ts';
 import type { Actor } from './api-keys.ts';
 import {
@@ -10,6 +11,7 @@ import {
   search, SecretsFound, updateBlueprint, type BlueprintInput,
 } from './blueprints.ts';
 import { VISIBILITIES } from './constants.ts';
+import { addImage, listImages, removeImage } from './extras.ts';
 import { star, unstar } from './social.ts';
 import { listWorkspaces } from './workspaces.ts';
 
@@ -17,6 +19,9 @@ import { listWorkspaces } from './workspaces.ts';
 export type Fields = Record<string, unknown>;
 
 const WRITES_PER_10_MIN = 30;
+/** Room for the largest image as base64 in a JSON body, whatever the paste limit is set to. */
+export const imageBodyLimit = (config: Config) =>
+  Math.max(config.maxPasteBytes * 3, Math.ceil(MAX_IMAGE_BYTES * 4 / 3)) + 200_000;
 
 function text(input: Fields, name: string): string | undefined {
   const value = input[name];
@@ -26,6 +31,14 @@ function text(input: Fields, name: string): string | undefined {
 }
 
 const lines = (value: string | undefined) => value?.replace(/\r\n/g, '\n');
+
+/** An uploaded file sent as base64, with or without a "data:...;base64," prefix. */
+function fileBytes(input: Fields) {
+  const value = (text(input, 'data') ?? '').replace(/^data:[^,]*;base64,/, '').replace(/\s/g, '');
+  if (!value) throw new AppError('Send "data": the image file as base64.');
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(value)) throw new AppError('"data" is not valid base64.');
+  return Buffer.from(value, 'base64');
+}
 
 function tagText(input: Fields) {
   const { tags } = input;
@@ -101,8 +114,33 @@ export function apiService(db: Db, config: Config) {
     }
   }
 
+  async function images(actor: Actor, slug: string) {
+    const bp = await getBlueprint(db, slug, actor.user);
+    return {
+      images: (await listImages(db, bp.id)).map(({ id }) => {
+        const path = `/blueprint/${bp.slug}/images/${id}`;
+        // `markdown` shows the image inside the description.
+        return { id, url: config.baseUrl + path, markdown: `![screenshot](${path})` };
+      }),
+    };
+  }
+
   return {
     get,
+    images,
+
+    async addImage(actor: Actor, slug: string, input: Fields) {
+      const user = writer(actor);
+      const bp = await getBlueprint(db, slug, user);
+      if (user.is_guest) throw new AppError('Create an account to add images.', 403);
+      await addImage(db, config, bp, fileBytes(input));
+      return images(actor, slug);
+    },
+
+    async removeImage(actor: Actor, slug: string, id: unknown) {
+      const bp = await getBlueprint(db, slug, writer(actor));
+      await removeImage(db, config, bp, Number(id));
+    },
 
     async search(_actor: Actor, input: Fields) {
       const found = await search(db, {

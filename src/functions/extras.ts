@@ -114,7 +114,14 @@ export async function addImage(db: Db, config: Config, bp: Row, data: Buffer) {
   const file = imageName(data);
   if (await count(db, 'images', bp.id) >= MAX_IMAGES) throw tooMany();
   await writeFile(join(config.mediaDir, file), data);
-  await db.run('INSERT INTO images (blueprint_id, file, created_at) VALUES (?,?,?)', bp.id, file, Date.now());
+  // Counted again in the insert: uploads sent together all pass the check above.
+  const added = await db.run(`INSERT INTO images (blueprint_id, file, created_at)
+    SELECT ?,?,? WHERE (SELECT COUNT(*) FROM images WHERE blueprint_id=?) < ?`,
+    bp.id, file, Date.now(), bp.id, MAX_IMAGES);
+  if (!added.changes) {
+    await rm(join(config.mediaDir, file), { force: true });
+    throw tooMany();
+  }
 }
 
 export async function getImage(db: Db, blueprintId: number, id: number) {

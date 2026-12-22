@@ -40,7 +40,7 @@
 
 **API keys**: up to ten per account, read-only or read and write, shown once, revocable.
 
-**REST API**: search, read, versions, create, edit, delete, fork and star under `/api/v1`, described at `/api/openapi.json`.
+**REST API**: search, read, versions, create, edit, delete, fork, star and images (upload, list, remove) under `/api/v1`, described at `/api/openapi.json`.
 
 **MCP server**: `/mcp`, so an AI assistant can do the same. The tools it is offered depend on the key.
 

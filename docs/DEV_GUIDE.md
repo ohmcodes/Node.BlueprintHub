@@ -238,6 +238,10 @@ a line in `routes/openapi.ts` (a test compares it with the routes) and a tool.
 - Creating through the API defaults to private, unlike the web form.
 - `update` merges the fields sent into the stored ones and passes the revision it read, so a save in between is refused
   rather than undone.
+- Images arrive as base64 in JSON (`data`), the one form both REST and MCP can carry. `imageBodyLimit` raises the body
+  limit on those two routes so a lowered `MAX_PASTE_BYTES` cannot block a 1 MB image. The rules are `extras.ts`'s, and
+  `addImage` counts again inside the insert, so parallel uploads cannot pass five. The image address the API returns is
+  the web route, which reads the session cookie: a key cannot download a private image.
 - MCP uses `@modelcontextprotocol/server` 2.x (`createMcpHandler`), stateless, so it serves the 2026-07-28 protocol and
   the older handshake. A request with an `Origin` other than `BASE_URL`'s is refused (DNS rebinding); programs send
   none. A browser page testing `/mcp` on localhost therefore gets 403 when `BASE_URL` is the public address.

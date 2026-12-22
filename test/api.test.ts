@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { keyActor } from '../src/functions/api-keys.ts';
@@ -17,6 +18,8 @@ const call = (app: App, method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE', url
   app.inject({ method, url, payload, headers: key ? { authorization: `Bearer ${key}` } : {} });
 
 const input = { title: 'From a script', content: graph, ue_version: '5.9' };
+/** Only the first bytes decide the type, so this passes as a PNG. */
+const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]);
 
 test('a key is shown once, stored hashed, and can be revoked', async () => {
   const { app, db, close } = await setup();
@@ -121,6 +124,55 @@ test('a key never carries maintainer powers, and stops when its owner is banned'
   await close();
 });
 
+test('images are uploaded, listed and removed under the same rules as the web', async () => {
+  const { app, config, db, close } = await setup();
+  const ann = await registered(app, 'ann');
+  const [key, reading] = [await newKey(ann), await newKey(ann, false)];
+  const bob = await newKey(await registered(app, 'bob'));
+  const slug = (await call(app, 'POST', '/api/v1/blueprints', key, input)).json().slug;
+  const url = `/api/v1/blueprints/${slug}/images`;
+  const data = png.toString('base64');
+
+  // Private: others cannot tell it exists.
+  assert.equal((await call(app, 'GET', url, bob)).statusCode, 404);
+  assert.equal((await call(app, 'POST', url, bob, { data })).statusCode, 404);
+  assert.equal((await call(app, 'POST', url, reading, { data })).statusCode, 403);
+  assert.equal((await call(app, 'POST', url, undefined, { data })).statusCode, 401);
+
+  for (const bad of [{}, { data: 'not base64!' }, { data: Buffer.from('<svg/>').toString('base64') }]) {
+    assert.equal((await call(app, 'POST', url, key, bad)).statusCode, 400);
+  }
+  const large = Buffer.concat([png, Buffer.alloc(1_000_000)]).toString('base64');
+  assert.match((await call(app, 'POST', url, key, { data: large })).json().error, /up to 1 MB/);
+
+  const made = await call(app, 'POST', url, key, { data: `data:image/png;base64,${data}` });
+  assert.equal(made.statusCode, 201, made.body);
+  const [image] = made.json().images;
+  assert.equal(image.url, `${config.baseUrl}/blueprint/${slug}/images/${image.id}`);
+  assert.equal((await ann.get(`/blueprint/${slug}/images/${image.id}`)).statusCode, 200);
+
+  // Sent together, still no more than five.
+  const more = await Promise.all(Array.from({ length: 6 }, () => call(app, 'POST', url, key, { data })));
+  assert.deepEqual(more.map((r) => r.statusCode).sort(), [201, 201, 201, 201, 400, 400]);
+  assert.equal((await call(app, 'GET', url, reading)).json().images.length, 5);
+  assert.equal(readdirSync(config.mediaDir).length, 5);
+
+  // Public: anyone lists, only an editor changes.
+  await call(app, 'PATCH', `/api/v1/blueprints/${slug}`, key, { base_version: 1, visibility: 'public' });
+  assert.equal((await call(app, 'GET', url)).json().images.length, 5);
+  assert.equal((await call(app, 'DELETE', `${url}/${image.id}`, bob)).statusCode, 403);
+  assert.equal((await call(app, 'DELETE', `${url}/${image.id}`, reading)).statusCode, 403);
+  assert.equal((await call(app, 'DELETE', `${url}/${image.id}`, key)).statusCode, 204);
+  assert.equal((await call(app, 'DELETE', `${url}/${image.id}`, key)).statusCode, 404);
+  assert.equal(readdirSync(config.mediaDir).length, 4);
+
+  // A collaborator may, as on the web.
+  const { id } = (await db.get<{ id: number }>('SELECT id FROM blueprints WHERE slug=?', slug))!;
+  await db.run("INSERT INTO collaborators (blueprint_id, user_id, created_at) SELECT ?, id, 1 FROM users WHERE username='bob'", id);
+  assert.equal((await call(app, 'POST', url, bob, { data })).statusCode, 201);
+  await close();
+});
+
 test('changes are limited per account, not per key', async () => {
   const { app, close } = await setup({ RATE_LIMIT: 'on' });
   const ann = await registered(app, 'ann');
@@ -130,6 +182,8 @@ test('changes are limited per account, not per key', async () => {
     assert.equal((await call(app, 'PUT', `/api/v1/blueprints/${slug}/star`, i % 2 ? one : two)).statusCode, 200);
   }
   assert.equal((await call(app, 'PUT', `/api/v1/blueprints/${slug}/star`, two)).statusCode, 429);
+  const upload = await call(app, 'POST', `/api/v1/blueprints/${slug}/images`, one, { data: png.toString('base64') });
+  assert.equal(upload.statusCode, 429);
   assert.equal((await call(app, 'GET', `/api/v1/blueprints/${slug}`, two)).statusCode, 200);
   await close();
 });
@@ -138,7 +192,7 @@ test('the description lists every route that exists', async () => {
   const { app, config, close } = await setup();
   for (const [path, methods] of Object.entries(openApi(config).paths)) {
     for (const method of Object.keys(methods)) {
-      assert.ok(app.hasRoute({ method: method.toUpperCase() as 'GET', url: path.replace('{slug}', ':slug') }), `${method} ${path}`);
+      assert.ok(app.hasRoute({ method: method.toUpperCase() as 'GET', url: path.replace(/\{(\w+)\}/g, ':$1') }), `${method} ${path}`);
     }
   }
   assert.equal((await call(app, 'GET', '/api/openapi.json')).json().openapi, '3.1.0');
@@ -169,11 +223,12 @@ test('an MCP client can use the tools its key allows', async () => {
   // Both the older handshake and the newer protocol.
   for (const options of [{}, { versionNegotiation: { mode: 'auto' } }]) {
     const anonymous = await connect(undefined, options);
-    assert.deepEqual(await names(anonymous), ['search_blueprints', 'get_blueprint']);
+    assert.deepEqual(await names(anonymous), ['search_blueprints', 'get_blueprint', 'list_images']);
     await anonymous.close();
 
     const reader = await connect(reading, options);
     assert.equal((await names(reader)).includes('create_blueprint'), false);
+    assert.equal((await names(reader)).includes('add_image'), false);
     await reader.close();
 
     const writer = await connect(key, options);
@@ -185,6 +240,11 @@ test('an MCP client can use the tools its key allows', async () => {
     const saved = await run(writer, 'update_blueprint', { slug: bp.slug, base_version: 1, title: 'By MCP' });
     assert.equal(JSON.parse(saved.text).title, 'By MCP');
     assert.match((await run(writer, 'search_blueprints', { q: 'MCP' })).text, new RegExp(bp.slug));
+    const added = await run(writer, 'add_image', { slug: bp.slug, data: png.toString('base64') });
+    assert.equal(added.error, false, added.text);
+    const [image] = JSON.parse(added.text).images;
+    assert.equal((await run(writer, 'remove_image', { slug: bp.slug, id: image.id })).error, false);
+    assert.deepEqual(JSON.parse((await run(writer, 'list_images', { slug: bp.slug })).text), { images: [] });
     assert.equal((await run(writer, 'delete_blueprint', { slug: bp.slug })).error, false);
     const gone = await run(writer, 'get_blueprint', { slug: bp.slug });
     assert.deepEqual(gone, { error: true, text: 'Not found' });

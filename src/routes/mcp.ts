@@ -6,7 +6,7 @@ import { createMcpHandler, McpServer, type CallToolResult } from '@modelcontextp
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { Actor } from '../functions/api-keys.ts';
-import type { ApiService } from '../functions/api.ts';
+import { imageBodyLimit, type ApiService } from '../functions/api.ts';
 import { BLUEPRINT_TYPES, CLASS_TAGS, ENGINE_VERSIONS, VISIBILITIES } from '../functions/constants.ts';
 import { AppError } from '../libs/errors.ts';
 import type { Ctx } from '../libs/web.ts';
@@ -55,6 +55,11 @@ function buildServer(api: ApiService, actor: Actor) {
     annotations: read,
   }, (args) => answer(() => api.get(actor, args.slug, args.version)));
 
+  server.registerTool('list_images', {
+    description: 'List the images of a blueprint: id, address and the Markdown that shows one in the description.',
+    inputSchema: z.object({ slug }), annotations: read,
+  }, (args) => answer(() => api.images(actor, args.slug)));
+
   if (!actor.user) return server;
 
   server.registerTool('list_my_blueprints', {
@@ -98,6 +103,17 @@ function buildServer(api: ApiService, actor: Actor) {
     inputSchema: z.object({ slug, starred: z.boolean().optional() }),
   }, (args) => answer(() => api.star(actor, args.slug, args.starred !== false)));
 
+  server.registerTool('add_image', {
+    description: 'Upload a screenshot to a blueprint you own or collaborate on: PNG, JPEG or WebP up to 1 MB, 5 per blueprint.',
+    inputSchema: z.object({ slug, data: z.string().describe('The image file as base64. Never make up or retype it.') }),
+    annotations: { destructiveHint: false },
+  }, (args) => answer(() => api.addImage(actor, args.slug, args)));
+
+  server.registerTool('remove_image', {
+    description: 'Remove an image from a blueprint, by its id from list_images.',
+    inputSchema: z.object({ slug, id: z.number().int() }), annotations: { destructiveHint: true },
+  }, (args) => answer(() => api.removeImage(actor, args.slug, args.id)));
+
   return server;
 }
 
@@ -111,6 +127,7 @@ export default function mcpRoutes(app: FastifyInstance, { config }: Ctx, api: Ap
   app.route({
     method: ['GET', 'POST', 'DELETE'],
     url: '/mcp',
+    bodyLimit: imageBodyLimit(config),
     async handler(req, reply) {
       // A browser on another site sends its own Origin; programs send none. Stops DNS rebinding.
       if (req.headers.origin && req.headers.origin !== origin) throw new AppError('Wrong origin.', 403);
