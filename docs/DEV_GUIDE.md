@@ -77,6 +77,10 @@ find it like any other. `thumbnail.ts` places the same dot by its own numbers: k
 variable list's set and map icons. A Map is two layers, key colour and value colour. `resolveWildcards` (`kinds.js`)
 gives unresolved wildcard pins the wired type on the parsed pins only, never in the text; `thumbnail.ts` calls it too.
 
+**Advanced pins** (`shownPins` in `kinds.js`, used by the viewer and `thumbnail.ts`) follow the node's
+`AdvancedPinDisplay` line. The arrow only changes the view, never the text, so copy and Unreal paste are unaffected.
+The starter Print String in `catalog.js` mirrors the engine export; `test/advanced-pins.test.ts` compares the two.
+
 **Reroutes** are plain CSS (`.gv-knot` in `viewer.css`), not an engine image: the node box is the pill and
 `.gv-dot` in its middle is both the wire end and the handle `editor.js` connects from. Drag the pill to move it.
 

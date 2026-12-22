@@ -69,6 +69,13 @@
   font: inherit; cursor: pointer; }
 .gv-add-pin::after { content: ' \2295'; }
 .gv-add-pin:hover { color: #fff; }
+/* Unreal's striped warning strip and the chevron that folds the advanced pins. */
+.gv-devonly { margin: 0 2px 2px; padding: 0 8px; text-align: center; color: #fff; text-shadow: 1px 1px #000; font-size: .85em;
+  background: repeating-linear-gradient(-45deg, rgb(255 230 0 / .3) 0 8px, rgb(255 230 0 / .08) 8px 16px); }
+.gv-advanced { display: block; width: 100%; height: 14px; padding: 0; border: 0; background: none; color: #bbb; cursor: pointer; }
+.gv-advanced::before { content: ''; display: inline-block; width: 6px; height: 6px; border: solid currentColor; border-width: 0 2px 2px 0; translate: 0 -2px; rotate: 45deg; }
+.gv-advanced.gv-open::before { translate: 0 1px; rotate: 225deg; }
+.gv-advanced:hover { color: #fff; }
 
 .gv-comment { display: flex; flex-direction: column; border: 1px solid rgb(var(--comment) / .75);
   background: rgb(var(--comment) / .16); border-radius: 4px; white-space: pre-wrap; overflow: hidden; }

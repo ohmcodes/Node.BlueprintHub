@@ -21,11 +21,22 @@ export const words = (/** @type {string} */ name) => name
   .replace(/_/g, ' ')
   .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
   .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+  // As in the editor, small words in the middle of a name are not capitalised: "Print to Screen".
+  .replace(/(?<=\S )(In|As|To|Or|At|On|If|Be|By|The|For|And|With|When|From)(?= )/g, (word) => word.toLowerCase())
   .trim();
 
 export const property = (/** @type {GraphNode} */ node, /** @type {string} */ key) => {
   const line = node.lines.find((l) => l.startsWith(`${key}=`));
   return line ? line.slice(key.length + 1).replace(/^"|"$/g, '') : '';
+};
+
+/**
+ * The pins a node draws. As in the editor, advanced pins fold away while the section is closed,
+ * but never one that holds a wire.
+ */
+export const shownPins = (/** @type {GraphNode} */ node, open = property(node, 'AdvancedPinDisplay') === 'Shown') => {
+  const folds = property(node, 'AdvancedPinDisplay') !== '' && !open;
+  return node.pins.filter((p) => !p.hidden && !(folds && p.advanced && !p.links.length));
 };
 
 export const member = (/** @type {GraphNode} */ node, /** @type {string} */ key) =>
