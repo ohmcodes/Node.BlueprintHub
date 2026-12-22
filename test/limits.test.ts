@@ -27,6 +27,7 @@ describe('rate limiting', () => {
     ['/contact', 5, { message: 'hi', email: 'a@example.test' }],
     ['/create', 20, {}],
     ['/blueprint/none/report', 5, { reason: 'x' }],
+    ['/blueprint/none/copy', 30, {}],
   ] as const) {
     it(`limits ${url}`, async () => {
       const c = client(t.app);

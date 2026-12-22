@@ -293,6 +293,23 @@ export const listVersions = (db: Db, blueprintId: number) => db.all(
 
 export const countView = (db: Db, id: number) => db.run('UPDATE blueprints SET views = views + 1 WHERE id=?', id);
 
+// Who has been counted lately, so pressing Copy again adds nothing. In memory only: a restart forgets it.
+const COPY_WINDOW_MS = 24 * 60 * 60_000;
+const copiers = new WeakMap<Db, Map<string, number>>();
+
+/** Counts a use of a copy button, once a day per address and never for the owner. Returns the new total. */
+export async function countCopy(db: Db, bp: Row, address: string): Promise<number> {
+  const seen = copiers.get(db) ?? new Map<string, number>();
+  copiers.set(db, seen);
+  const key = `${bp.id} ${address}`;
+  if (bp.isOwner || (seen.get(key) ?? 0) > Date.now()) return bp.copies;
+  // ponytail: forgets everyone when full; an LRU if real traffic ever gets near this.
+  if (seen.size >= 100_000) seen.clear();
+  seen.set(key, Date.now() + COPY_WINDOW_MS);
+  await db.run('UPDATE blueprints SET copies = copies + 1 WHERE id=?', bp.id);
+  return bp.copies + 1;
+}
+
 export async function deleteBlueprint(db: Db, user: User, slug: string) {
   const r = await db.run('UPDATE blueprints SET deleted_at=? WHERE slug=? AND user_id=? AND deleted_at IS NULL',
     Date.now(), slug, user.id);

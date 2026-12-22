@@ -64,6 +64,18 @@
     for (const view of views()) view.style.height = full ? '' : `${height}px`;
   });
 
+  // Tells the server a copy button was used; it decides whether that counts.
+  async function count() {
+    const { count: url, csrf } = copy.dataset;
+    try {
+      const response = await fetch(url, { method: 'POST', keepalive: true, body: csrf ? new URLSearchParams({ _csrf: csrf }) : undefined });
+      const total = document.getElementById('copy-count');
+      if (total && response.ok) total.textContent = (await response.json()).copies;
+    } catch { /* the copy itself worked */ }
+  }
+  // The Copy node button in a node's popup.
+  holder.addEventListener('click', (event) => { if (event.target.closest('.gv-copy-node')) count(); });
+
   copy.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(shown);
@@ -75,6 +87,7 @@
       document.execCommand('copy');
       box.remove();
     }
+    count();
     copy.textContent = 'Copied';
     setTimeout(() => { copy.textContent = copyLabel; }, 1500);
   });

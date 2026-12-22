@@ -14,7 +14,7 @@
   <div class="embed-bar">
     <a href="/blueprint/<%= it.bp.slug %>" target="_blank" rel="noopener"><%= it.bp.title %></a>
     <span class="hint">by <%= it.bp.author %> · UE <%= it.bp.ue_version %></span>
-    <button type="button" class="btn small" id="copy-graph">Copy nodes</button>
+    <button type="button" class="btn small" id="copy-graph" data-count="/embed/<%= it.bp.slug %>/copy">Copy nodes</button>
   </div>
   <script src="/static/js/graph-viewer.js"></script>
 </body>

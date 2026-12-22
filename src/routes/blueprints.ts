@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import {
-  countView, deleteBlueprint, forkSource, getBlueprint, getVersion, listVersions, report,
+  countCopy, countView, deleteBlueprint, forkSource, getBlueprint, getVersion, listVersions, report,
   updateBlueprint, VersionConflict, type BlueprintInput,
 } from '../functions/blueprints.ts';
 import { listWorkspaces } from '../functions/workspaces.ts';
@@ -116,6 +116,14 @@ export default function blueprintRoutes(app: FastifyInstance, { db, config }: Ct
       } : undefined,
     });
   });
+
+  // Sent by the copy buttons. An embed has no cookies, so it posts without a token and as a signed-out visitor.
+  for (const path of ['/blueprint/:slug/copy', '/embed/:slug/copy']) {
+    app.post(path, tight(30, '1 minute'), async (req, reply) => {
+      const bp = await getBlueprint(db, param(req, 'slug'), req.user);
+      return reply.send({ copies: await countCopy(db, bp, req.ip) });
+    });
+  }
 
   app.get('/blueprint/:slug/edit', async (req, reply) => {
     const user = requireUser(req);

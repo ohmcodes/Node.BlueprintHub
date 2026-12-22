@@ -84,6 +84,12 @@ gives unresolved wildcard pins the wired type on the parsed pins only, never in 
 on a canvas. Such an image may load nothing, so styles and engine pictures are inlined first. A new CSS file
 address works by itself; a web font or cross-origin picture would not.
 
+**Copy counts** (`countCopy` in `functions/blueprints.ts`). The copy buttons post to `/blueprint/:slug/copy`, or
+`/embed/:slug/copy` from an embed, which has no cookies and so no CSRF token and sees only what a signed-out visitor
+may. The route is rate limited, and one address counts once a day per blueprint (in memory, so a restart forgets);
+the owner never counts. A new copy button for graph text needs the `gv-copy-node` class or its own call to `count()`
+in `graph-viewer.js`.
+
 **Embeds are anonymous.** `/embed/` sets no cookie, reads no session and is the only page other sites may frame.
 
 **Link preview thumbnails are drawn by us** (`functions/thumbnail.ts`, pixel shapes in `libs/canvas.ts`): no native
