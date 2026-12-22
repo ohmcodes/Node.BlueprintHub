@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Material blueprints no longer show replication settings, which materials do not have.
 - Each blueprint page shows its views and how many times it has been copied, beside the Star and Fork buttons.
 - Choose where an embedded graph starts: tick the box under Embed or share to use the view you are looking at.
 - Print String, line traces, Spawn Actor and other nodes fold their extra settings behind an arrow, as in Unreal, and development-only nodes say so.

@@ -3,7 +3,7 @@
 import { designerWidgets } from './viewer/catalog.js';
 import { designer } from './viewer/designer.js';
 import { keepHeight, resizeBar, savedHeight } from './viewer/height.js';
-import { guessGraph, joinGraphs, KINDS, MAX_GRAPHS, splitGraphs } from './viewer/graphs.js';
+import { canReplicate, guessGraph, isMaterial, joinGraphs, KINDS, MAX_GRAPHS, splitGraphs } from './viewer/graphs.js';
 import { mount } from './viewer/main.js';
 import { parseNodes } from './viewer/parse.js';
 
@@ -20,7 +20,6 @@ if (holder && field && form) {
   const readers = new Map();
   // "Material" is a choice on this form only: it is saved as a graph, and its nodes say what it is.
   const choices = ['graph', 'material', ...KINDS.filter((kind) => kind !== 'graph')];
-  const isMaterial = (text) => text.includes('MaterialGraphNode');
 
   // The hidden field carries the result, so it must not be "required" itself.
   field.required = false;
@@ -35,6 +34,8 @@ if (holder && field && form) {
     field.value = filled.length ? joinGraphs(filled) : '';
     for (const box of list.children) box.querySelector('.part-remove').hidden = list.children.length === 1;
     add.disabled = list.children.length >= MAX_GRAPHS;
+    // Hidden, not removed: what was typed there is still sent, so nothing stored is lost.
+    form.querySelector('input[name="replicated"]').closest('label').hidden = !canReplicate(parts());
   };
 
   /** A free name: NewFunction, NewFunction_2... */
@@ -125,7 +126,7 @@ if (holder && field && form) {
       sync();
     });
     remove.addEventListener('click', () => { box.remove(); readers.delete(box); sync(); });
-    readers.set(box, () => ({ kind: kind.value === 'material' ? 'graph' : kind.value,
+    readers.set(box, () => ({ kind: kind.value === 'material' ? 'graph' : kind.value, choice: kind.value,
       name: name.value.trim() || DEFAULTS[kind.value], text: text.value }));
     return box;
   }
