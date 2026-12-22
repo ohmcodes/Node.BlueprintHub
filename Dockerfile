@@ -13,5 +13,5 @@ RUN mkdir /blueprinthub && chown node:node /blueprinthub
 USER node
 VOLUME /blueprinthub
 EXPOSE 3024
-HEALTHCHECK CMD wget -qO- http://127.0.0.1:3024/health || exit 1
+HEALTHCHECK CMD wget -qO- http://127.0.0.1:3024/healthz || exit 1
 CMD ["node", "src/server.ts"]
