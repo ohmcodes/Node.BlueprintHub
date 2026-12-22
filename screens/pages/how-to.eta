@@ -52,6 +52,7 @@
     <li>Double right-click a variable node to mark it Replicated or RepNotify, and link the blueprint with its OnRep function.</li>
     <li>Double-click a variable node to give its default value. It shows under "What this graph needs".</li>
     <li>Right-click a comparison or math node to convert the operator or its pin type.</li>
+    <li>Right-click (or press and hold) a Vector, Rotator or Transform pin to split it into its parts, or to recombine them.</li>
   </ul>
   <h2>On a phone</h2>
   <p>Blueprint cards and the sections under a graph start folded; tap one to open it. Editing the graph needs a mouse and keyboard.</p>

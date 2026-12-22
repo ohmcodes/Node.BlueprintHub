@@ -7,6 +7,8 @@
   background-image: linear-gradient(var(--gv-grid-rule) 1px, transparent 1px), linear-gradient(90deg, var(--gv-grid-rule) 1px, transparent 1px),
     linear-gradient(var(--gv-grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--gv-grid-line) 1px, transparent 1px); }
 .gv:active { cursor: grabbing; }
+/* Holding a finger on a pin opens our menu, not the system's. */
+.gv { -webkit-touch-callout: none; }
 .gv-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .gv-wires { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; fill: none; pointer-events: none; }
 .gv-tools { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; }

@@ -83,6 +83,15 @@ The starter Print String in `catalog.js` mirrors the engine export; `test/advanc
 
 **Colour pins** (`swatch.js`): a `LinearColor` pin draws as `.gv-swatch`; the click in `editor.js` opens an `<input type=color>` and writes the pick through `setValue`, keeping the alpha. Values are linear, the swatch is sRGB.
 
+**Split pins** (`splitPin` and `recombinePin` in `edit.js`) follow `UEdGraphSchema_K2::SplitPin`: the parent gets
+`bHidden=True` and `SubPins=(Node PinId,...)`, and the parts follow it with `ParentPin=Node PinId`, a
+`LOCGEN_FORMAT_NAMED` display name (read by `readText` in `parse.js`) and defaults split from the parent. A Rotator's
+value is written Pitch, Yaw, Roll but its parts are Roll, Pitch, Yaw. A Transform's parts start from
+`MakeTransform`'s own defaults and are not put back into its value on recombine, as in the engine. Code that asks
+"what type is this Get or Set" uses `variablePin`, since the parts are numbers. `pasteNodes` renames the node inside
+both lists. Only Vector, Rotator and Transform are offered; other structs' parts are not in the pasted text.
+Checked 2026-12-21: UE 5.9 imports the text (inputs, outputs, nested, wired parts) with the same pins as its own split.
+
 **Reroutes** are plain CSS (`.gv-knot` in `viewer.css`), not an engine image: the node box is the pill and
 `.gv-dot` in its middle is both the wire end and the handle `editor.js` connects from. Drag the pill to move it.
 

@@ -1,7 +1,8 @@
 // Changes to graph text. Every function takes clipboard text and returns new clipboard text,
 // touching only the lines it has to, so the result still pastes into Unreal.
 import { conversionBetween } from './catalog.js';
-import { parseNodes, TEXT_VALUE } from './parse.js';
+import { look, words } from './kinds.js';
+import { parseNodes, readText, TEXT_VALUE } from './parse.js';
 
 /** @typedef {import('./parse.js').GraphNode} GraphNode */
 /** @typedef {import('./parse.js').Pin} Pin */
@@ -12,16 +13,22 @@ export const MAX_EDIT_NODES = 1000;
 const escape = (/** @type {string} */ text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const join = (/** @type {string[]} */ blocks) => (blocks.length ? `${blocks.join('\n')}\n` : '');
 
+/** Puts `Key=value,` into a pin line ahead of the first of `before`, else at its end. */
+function insert(/** @type {string} */ line, /** @type {string} */ part, /** @type {RegExp} */ before) {
+  const next = before.exec(line);
+  return next ? line.slice(0, next.index) + part + line.slice(next.index) : line.replace(/,?\)\s*$/, () => `,${part})`);
+}
+
+/** The line of one pin in a node block. */
+const pinLine = (/** @type {string} */ pin) => new RegExp(`^[ \\t]*CustomProperties Pin \\(PinId=${escape(pin)},.*$`, 'm');
+
 /** Rewrites one pin's `LinkedTo` in a node block. */
 function writeLinks(/** @type {string} */ block, /** @type {string} */ pin, /** @type {End[]} */ links) {
-  const line = new RegExp(`^[ \\t]*CustomProperties Pin \\(PinId=${escape(pin)},.*$`, 'm');
-  return block.replace(line, (found) => {
+  return block.replace(pinLine(pin), (found) => {
     const bare = found.replace(/LinkedTo=\([^)]*\),?/, '');
     if (!links.length) return bare;
     const linked = `LinkedTo=(${links.map((l) => `${l.node} ${l.pin},`).join('')}),`;
-    return bare.includes('PersistentGuid=')
-      ? bare.replace('PersistentGuid=', () => `${linked}PersistentGuid=`)
-      : bare.replace(/,?\)\s*$/, () => `,${linked})`);
+    return insert(bare, linked, /SubPins=\(|ParentPin=|PersistentGuid=/);
   });
 }
 
@@ -231,14 +238,16 @@ const guid = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.
 export function addPin(/** @type {string} */ content, /** @type {string} */ name) {
   return join(parseNodes(content).map((node) => {
     if (node.name !== name || !/^K2Node_Make(Array|Set|Map)$/.test(node.cls) || node.pins.length > 60) return node.raw;
-    const inputs = node.pins.filter((p) => !p.output && !p.hidden);
+    // Whole elements only: a split one is its hidden parent, not the parts.
+    const inputs = node.pins.filter((p) => !p.output && !p.parent && (!p.hidden || p.subPins.length));
     const map = node.cls === 'K2Node_MakeMap';
     const last = inputs.slice(map ? -2 : -1);
     const index = Math.max(-1, ...inputs.map((p) => Number(/\d+/.exec(p.name)?.[0] ?? -1))) + 1;
     const lines = last.map((pin, i) => {
       const line = new RegExp(`^[ \\t]*CustomProperties Pin \\(PinId=${escape(pin.id)},.*$`, 'm').exec(node.raw)?.[0] ?? '';
       const called = map ? `${i ? 'Value' : 'Key'} ${index}` : `[${index}]`;
-      return line.replace(/\r$/, '').replace(/LinkedTo=\([^)]*\),?/, '').replace(pin.id, guid())
+      return line.replace(/\r$/, '').replace(/LinkedTo=\([^)]*\),?/, '').replace(/SubPins=\([^)]*\),?/, '')
+        .replace('bHidden=True', 'bHidden=False').replace(pin.id, guid())
         .replace(/PinName="[^"]*"/, () => `PinName="${called}"`);
     }).filter(Boolean);
     return lines.length ? node.raw.replace(/\n([ \t]*End Object)$/, (_, end) => `\n${lines.join('\n')}\n${end}`) : node.raw;
@@ -276,6 +285,11 @@ export function pasteNodes(/** @type {string} */ content, /** @type {string} */ 
         ? [{ node: /** @type {string} */ (names.get(target)), pin: pin.linkIds[i] }] : []));
       block = writeLinks(block, pin.id, links);
     }
+    if (name !== node.name) {
+      // A split pin and its parts name their own node.
+      const own = new RegExp(`([(,=])${escape(node.name)} (?=[0-9A-Fa-f]+[,)])`, 'g');
+      block = block.replace(/SubPins=\([^)]*\)|ParentPin=[^,)]*[,)]/g, (found) => found.replace(own, (_, before) => `${before}${name} `));
+    }
     if (/^[ \t]*NodeGuid=/m.test(block)) block = writeValue(block, 'NodeGuid', guid());
     return writeValue(writeValue(block, 'NodePosX', Math.round(node.x - left + x)), 'NodePosY', Math.round(node.y - top + y));
   });
@@ -305,7 +319,7 @@ const typed = (/** @type {GraphNode} */ node) => node.pins.filter((p) => !p.hidd
  * @param {GraphNode} node
  */
 export function conversions(node) {
-  if (node.cls !== 'K2Node_PromotableOperator') return null;
+  if (node.cls !== 'K2Node_PromotableOperator' || node.pins.some((p) => p.parent)) return null;
   const op = operation(node);
   const first = typed(node).find((p) => !p.output);
   if (!first || !(isComparison(op) || ARITHMETIC.includes(op))) return null;
@@ -376,4 +390,129 @@ export function replaceNode(/** @type {string} */ content, /** @type {string} */
   }
   if (found[0].name !== name) return { content, error: `Keep the node's name, ${name}: its wires point to it.` };
   return { content: join(parseNodes(content).map((node) => (node.name === name ? found[0].raw : node.raw))), error: '' };
+}
+
+// "Split Struct Pin" and "Recombine Struct Pin", after UEdGraphSchema_K2. The split pin stays, hidden, and
+// lists its parts in `SubPins`; they follow it, each naming it in `ParentPin`.
+
+/** @typedef {{ name: string, label: string, category: 'real' | 'struct', sub: string, object: string, value: string }} Part */
+
+/** The parts of each struct, as the pins of its Make and Break functions in KismetMathLibrary. */
+const axes = (/** @type {string} */ sub, /** @type {string[][]} */ names) => names.map(([name, label]) => (
+  /** @type {Part} */ ({ name, label, category: 'real', sub, object: '', value: '0.0' })));
+const part = (/** @type {string} */ name, /** @type {string} */ object, /** @type {string} */ value) => (
+  /** @type {Part} */ ({ name, label: name, category: 'struct', sub: '', object, value }));
+const PARTS = /** @type {Record<string, Part[]>} */ ({
+  Vector: axes('double', [['X', 'X'], ['Y', 'Y'], ['Z', 'Z']]),
+  Rotator: axes('float', [['Roll', 'X (Roll)'], ['Pitch', 'Y (Pitch)'], ['Yaw', 'Z (Yaw)']]),
+  Transform: [part('Location', 'Vector', '0, 0, 0'), part('Rotation', 'Rotator', '0, 0, 0'), part('Scale', 'Vector', '1.000000,1.000000,1.000000')],
+});
+
+/** Whether "Split Struct Pin" is offered: an unwired Vector, Rotator or Transform pin of a Blueprint node. */
+export function canSplit(/** @type {GraphNode} */ node, /** @type {Pin} */ pin) {
+  return node.cls.startsWith('K2Node_') && !['K2Node_Knot', 'K2Node_Copy', 'K2Node_SetFieldsInStruct'].includes(node.cls)
+    && pin.category === 'struct' && Object.hasOwn(PARTS, pin.subObject) && !pin.container
+    && !pin.hidden && !pin.unwirable && !pin.links.length && !pin.subPins.length;
+}
+
+/** As the engine writes a number in a split pin: `0.0`, `12.5`. */
+const decimal = (/** @type {string} */ text) => (Number.parseFloat(text) || 0).toFixed(6).replace(/0{1,5}$/, '');
+
+/** What each part of a pin starts with. A Rotator's value is written Pitch, Yaw, Roll. */
+function partValues(/** @type {string} */ type, /** @type {string} */ value) {
+  if (type === 'Transform') {
+    const found = value.split('|');
+    return PARTS.Transform.map((p, i) => (found.length === 3 ? found[i] : p.value));
+  }
+  const [a = '', b = '', c = ''] = value.split(',');
+  return (type === 'Rotator' ? [c, a, b] : [a, b, c]).map(decimal);
+}
+
+const setHidden = (/** @type {string} */ line, /** @type {boolean} */ hidden) => {
+  const set = `bHidden=${hidden ? 'True' : 'False'}`;
+  return /bHidden=(True|False)/.test(line) ? line.replace(/bHidden=(True|False)/, set) : insert(line, `${set},`, /bNotConnectable=/);
+};
+
+/** @returns {string} */
+export function splitPin(/** @type {string} */ content, /** @type {End} */ end) {
+  return join(parseNodes(content).map((node) => {
+    const pin = node.name === end.node ? node.pins.find((p) => p.id === end.pin) : undefined;
+    if (!pin || !canSplit(node, pin)) return node.raw;
+    return node.raw.replace(pinLine(pin.id), (found) => {
+      const indent = /^[ \t]*/.exec(found)?.[0] ?? '';
+      const parent = found.replace(/\r$/, '');
+      // The pin's own display name, kept as written; without one, the editor makes it from the name.
+      const at = parent.indexOf('PinFriendlyName=') + 'PinFriendlyName='.length;
+      const written = at >= 'PinFriendlyName='.length ? readText(parent, at) : undefined;
+      const display = written ? parent.slice(at, written.end) : JSON.stringify(pin.name === 'self' ? 'Target' : words(pin.name));
+      const path = /PinType\.PinSubCategoryObject=([^,]*)/.exec(parent)?.[1] ?? '';
+      const values = partValues(pin.subObject, pin.value);
+      const parts = PARTS[pin.subObject].map((p, i) => {
+        // Compact nodes name a part by itself.
+        const friendly = look(node).shape === 'compact' && !pin.parent ? `"${p.label}"`
+          : 'LOCGEN_FORMAT_NAMED(NSLOCTEXT("KismetSchema", "SplitPinFriendlyNameFormat", "{PinDisplayName} {ProtoPinDisplayName}"), '
+            + `"PinDisplayName", ${display}, "ProtoPinDisplayName", "${p.label}")`;
+        const object = p.object ? path.replace(`.${pin.subObject}`, () => `.${p.object}`) : 'None';
+        const id = guid();
+        const line = `CustomProperties Pin (PinId=${id},PinName="${pin.name}_${p.name}",PinFriendlyName=${friendly},`
+          + `${pin.output ? 'Direction="EGPD_Output",' : ''}PinType.PinCategory="${p.category}",PinType.PinSubCategory="${p.sub}",`
+          + `PinType.PinSubCategoryObject=${object},PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),`
+          + 'PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,'
+          + `PinType.bIsUObjectWrapper=False,DefaultValue="${values[i]}",AutogeneratedDefaultValue="${p.value}",`
+          + `ParentPin=${node.name} ${pin.id},PersistentGuid=00000000000000000000000000000000,bHidden=False,`
+          + 'bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)';
+        return { id, line: indent + line };
+      });
+      const listed = `SubPins=(${parts.map((p) => `${node.name} ${p.id},`).join('')}),`;
+      const hidden = setHidden(insert(parent, listed, /ParentPin=|PersistentGuid=/), true);
+      return [hidden, ...parts.map((p) => p.line)].join('\n');
+    });
+  }));
+}
+
+/**
+ * Puts a split pin back together, given one of its parts. Parts that were split further go too,
+ * and so do the wires on all of them.
+ * @returns {string}
+ */
+export function recombinePin(/** @type {string} */ content, /** @type {End} */ end) {
+  const graph = wiring(content);
+  const node = graph.nodes.find((n) => n.name === end.node);
+  const byId = new Map(node?.pins.map((p) => [p.id, p]));
+  const parent = byId.get(byId.get(end.pin)?.parent ?? '');
+  if (!node || !parent) return content;
+  /** @type {Set<string>} every part, however deep */
+  const gone = new Set();
+  /** A pin's value once its own parts are back in it. A Transform keeps the one it had. */
+  const whole = (/** @type {Pin} */ pin) => {
+    const children = node.pins.filter((p) => p.parent === pin.id);
+    /** @type {string[]} */
+    const values = children.map((child) => {
+      gone.add(child.id);
+      return whole(child);
+    });
+    if (values.length !== 3 || pin.output) return pin.value;
+    if (pin.subObject === 'Rotator') return [values[1], values[2], values[0]].join(',');
+    return pin.subObject === 'Vector' ? values.join(',') : pin.value;
+  };
+  const value = whole(parent);
+  for (const id of gone) {
+    const from = { node: node.name, pin: id };
+    for (const other of graph.links(from)) graph.cut(from, other);
+  }
+  return join(parseNodes(graph.text()).map((found) => {
+    if (found.name !== node.name) return found.raw;
+    let block = found.raw;
+    for (const id of gone) block = block.replace(new RegExp(`${pinLine(id).source}\\n?`, 'm'), '');
+    return block.replace(pinLine(parent.id), (line) => {
+      let back = setHidden(line.replace(/SubPins=\([^)]*\),?/, ''), false);
+      if (value !== parent.value) {
+        const set = `DefaultValue="${value}"`;
+        back = /[(,]DefaultValue="(?:\\.|[^"\\])*"/.test(back)
+          ? back.replace(/([(,])DefaultValue="(?:\\.|[^"\\])*"/, (_, before) => before + set)
+          : insert(back, `${set},`, /AutogeneratedDefaultValue=|LinkedTo=|PersistentGuid=/);
+      }
+      return back;
+    });
+  }));
 }

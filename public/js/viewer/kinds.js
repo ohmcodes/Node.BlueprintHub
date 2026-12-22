@@ -298,6 +298,13 @@ export function look(/** @type {GraphNode} */ node) {
   };
 }
 
+/**
+ * The pin that says what a Get or Set holds, of the side asked for. A split one is hidden,
+ * and its parts (X, Y, Z) have types of their own.
+ */
+export const variablePin = (/** @type {GraphNode} */ node, /** @type {boolean | undefined} */ output = undefined) => node.pins.find((p) => (
+  p.category !== 'exec' && !p.parent && (!p.hidden || p.subPins.length > 0) && (output === undefined || p.output === output)));
+
 /** The words beside a pin. The editor leaves the plain execution pins unnamed, and labels the Self node's output. */
 export const pinLabel = (/** @type {import('./parse.js').Pin} */ pin) => pin.label || (pin.name === 'self' && pin.output ? 'Self'
   // The editor writes a material pin's name as it is: "UVs", "BaseColor".

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { canvas, fit, mix, rgb, textWidth, type RGB } from '../libs/canvas.ts';
 import { parseNodes, type GraphNode, type Pin } from '../../public/js/viewer/parse.js';
 import { splitGraphs } from '../../public/js/viewer/graphs.js';
-import { addsPins, commentColour, look, member, pinColour, pinLabel, property, resolveWildcards, titlePin, unescape, valueColour, shownPins, inactive, materialValue, preview, wire } from '../../public/js/viewer/kinds.js';
+import { addsPins, commentColour, look, member, pinColour, pinLabel, property, resolveWildcards, titlePin, unescape, valueColour, shownPins, inactive, materialValue, preview, wire, variablePin } from '../../public/js/viewer/kinds.js';
 import { curved } from '../../public/js/viewer/wires.js';
 
 const W = 1200;
@@ -45,7 +45,7 @@ function measure(node: GraphNode) {
   const rows = Math.max(1, inputs.length, outputs.length);
   const header = kind.shape !== 'node' ? 0 : kind.subtitle ? 42 : 26;
   const side = (list: Pin[]) => Math.max(0, ...list.map((p) => 24
-    + (kind.shape === 'compact' ? 0 : textWidth(short(pinLabel(p)), 12))
+    + (kind.shape === 'compact' && !p.parent ? 0 : textWidth(short(pinLabel(p)), 12))
     + (p.output || p.links.length ? 0 : textWidth(typedValue(node, p), 11) + 10)));
   const middle = kind.shape === 'compact' ? textWidth(short(kind.title), 22) + 16 : 20;
   const heading = header ? Math.max(textWidth(short(kind.title), 14) + 34, textWidth(short(kind.subtitle ?? ''), 11) + 34) : 0;
@@ -218,14 +218,14 @@ export function thumbnail(content: string) {
     }
     const radius = S(kind.shape === 'node' ? 9 : 15);
     draw.box(x - 1, y - 1, w + 2, h + 2, radius, [8, 8, 8]);
-    const value = b.pins.find((p) => p.output) ?? b.pins[0];
+    const value = variablePin(node, true) ?? b.pins[0];
     if (kind.shape === 'variable') {
       const colour = rgb(kind.tint ?? (value ? pinColour(value) : '#888888'));
       draw.box(x, y, w, h, radius, (t) => mix(mix([17, 17, 17], colour, 0.45), [16, 16, 16], Math.min(1, t / 0.75)));
     } else draw.box(x, y, w, h, radius, [20, 22, 21]);
 
     if (b.header) {
-      const variable = node.pins.find((p) => p.category !== 'exec' && !p.hidden);
+      const variable = variablePin(node);
       const tint = kind.tone === 'variable' && variable ? rgb(pinColour(variable))
         : kind.tint ? rgb(kind.tint) : TINTS[kind.tone ?? 'other'] ?? TINTS.other;
       const shade = (t: number) => mix(BLACK, tint, 0.68 - 0.48 * t);
@@ -245,7 +245,7 @@ export function thumbnail(content: string) {
       const off = inactive(node, pin);
       if (!pin.unwirable) dot(off ? { ...pin, category: 'optional' } : pin, at);
       const size = S(12);
-      const label = kind.shape === 'compact' || (b.header && pin === titlePin(node)) ? '' : short(pinLabel(pin));
+      const label = (kind.shape === 'compact' && !pin.parent) || (b.header && pin === titlePin(node)) ? '' : short(pinLabel(pin));
       const middle = Y(at[1]) - size * 0.36;
       const room = Math.max(0, w - S(34));
       const name = label ? fit(label, size, room) : '';

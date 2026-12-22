@@ -19,6 +19,8 @@
  * @property {boolean} unwirable a material node's own setting, which takes no wire
  * @property {boolean} advanced folded away while the node's advanced section is closed
  * @property {string} tip PinToolTip as the editor wrote it, or empty
+ * @property {string[]} subPins ids of the pins this one is split into (Split Struct Pin)
+ * @property {string} parent id of the pin this one is a part of, or empty
  */
 
 /**
@@ -48,10 +50,56 @@ export const shortName = (/** @type {string} */ path) => {
 /** A text pin's default: what comes before the words, the words, and what follows. */
 export const TEXT_VALUE = /[(,]DefaultTextValue=((?:NSLOCTEXT\((?:"(?:\\.|[^"\\])*",\s*){2}|INVTEXT\()?)"?((?:(?<=")(?:\\.|[^"\\])*)?)"?\)?/;
 
+const STRING = /\s*"((?:\\.|[^"\\])*)"/y;
+const OPENING = /\s*(LOCGEN_FORMAT_NAMED|NSLOCTEXT|INVTEXT)\(/y;
+const COMMA = /\s*,/y;
+const CLOSING = /\s*\)/y;
+
+/** The match of a sticky pattern at exactly `from`. */
+const at = (/** @type {RegExp} */ pattern, /** @type {string} */ line, /** @type {number} */ from) => {
+  pattern.lastIndex = from;
+  return pattern.exec(line);
+};
+
+/**
+ * One exported FText starting at `from`: the words it shows and where it ends. A split pin's name is
+ * a format with its parts, which may be formats themselves. Undefined when it is not one of these.
+ * @returns {{ text: string, end: number } | undefined}
+ */
+export function readText(/** @type {string} */ line, /** @type {number} */ from, depth = 0) {
+  const opening = at(OPENING, line, from);
+  if (!opening) {
+    const string = at(STRING, line, from);
+    return string ? { text: string[1], end: STRING.lastIndex } : undefined;
+  }
+  if (depth > 8) return undefined;
+  /** @type {string[]} */
+  const parts = [];
+  let end = OPENING.lastIndex;
+  while (!at(CLOSING, line, end)) {
+    const part = readText(line, end, depth + 1);
+    if (!part) return undefined;
+    parts.push(part.text);
+    end = part.end;
+    if (at(COMMA, line, end)) end = COMMA.lastIndex;
+  }
+  end = CLOSING.lastIndex;
+  if (opening[1] !== 'LOCGEN_FORMAT_NAMED') return { text: parts.at(-1) ?? '', end };
+  const values = new Map();
+  for (let i = 1; i + 1 < parts.length; i += 2) values.set(parts[i], parts[i + 1]);
+  const text = (parts[0] ?? '').replace(/\{(\w+)\}/g, (all, key) => values.get(key) ?? all);
+  // Cut short: a crafted format could otherwise repeat its parts into a huge name.
+  return { text: text.slice(0, 200).trim(), end };
+}
+
+const PIN_REFERENCE = /(?:^|,)([^\s,]+) ([0-9A-Fa-f]+)/g;
+
 /** @returns {Pin} */
 function readPin(/** @type {string} */ line) {
-  const links = [...(/LinkedTo=\(([^)]*)\)/.exec(line)?.[1] ?? '').matchAll(/(?:^|,)([^\s,]+) ([0-9A-Fa-f]+)/g)];
-  const friendly = /PinFriendlyName=(?:NSLOCTEXT\((?:"(?:\\.|[^"\\])*",\s*){2})?"((?:\\.|[^"\\])*)"/.exec(line)?.[1];
+  const references = (/** @type {RegExp} */ list) => [...(list.exec(line)?.[1] ?? '').matchAll(PIN_REFERENCE)];
+  const links = references(/LinkedTo=\(([^)]*)\)/);
+  const named = line.indexOf('PinFriendlyName=');
+  const friendly = named < 0 ? undefined : readText(line, named + 'PinFriendlyName='.length)?.text;
   const container = field(line, 'PinType\\.ContainerType');
   return {
     name: field(line, 'PinName'),
@@ -71,6 +119,8 @@ function readPin(/** @type {string} */ line) {
     unwirable: line.includes('bNotConnectable=True'),
     advanced: line.includes('bAdvancedView=True'),
     tip: field(line, 'PinToolTip'),
+    subPins: references(/[(,]SubPins=\(([^)]*)\)/).map((m) => m[2]),
+    parent: /[(,]ParentPin=[^\s,)]+ ([0-9A-Fa-f]+)/.exec(line)?.[1] ?? '',
   };
 }
 

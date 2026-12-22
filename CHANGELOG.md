@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Split Vector, Rotator and Transform pins into their parts, as in Unreal: right-click the pin (or press and hold it), and recombine them the same way. Pasted graphs with split pins show Unreal's pin names.
 - Colour pins such as Print String's Text Color show a colour swatch; click it to pick another colour. Copied text keeps Unreal's format.
 - Set Actor Location, Delay and the player getters from the Add node menu now have every pin Unreal gives them (Sweep, Sweep Hit Result, Teleport and the hidden ones).
 - Material graphs look more like Unreal's: title colours and names per node, white wires, coloured RGB, R, G, B and A pins, values and colour previews, and comment boxes.
