@@ -17,7 +17,8 @@ Its default site, bphub.ohmcodes.com, works only once M3 is deployed.
 ## Queue (2026-12-22), in order
 1. Paste graphs edited or converted on the site back into Unreal.
 2. Paste Add node menu nodes and Designer widgets into Unreal.
-3. Click through in a browser: database restore, Designer save, image upload and Insert, account deletion, fullscreen.
+3. Done except fullscreen (2026-12-22): database restore, Designer save, image upload and Insert, account deletion
+   all work when clicked in a browser.
 4. Mostly done (see M3 above): only Claude Code's own tool calls remain.
 5. Done: image upload in the API and MCP server.
 
@@ -37,16 +38,14 @@ Since then: Add node menu with every core Blueprint and material node (`npm run 
 (`layout.js`, `designer.js`) and admin database restore.
 
 ## Not verified
-- Restore is tested by `test/admin.test.ts`, not clicked in a browser; neither is Save on a blueprint page's Designer.
 - Exported engine nodes, Designer-made widgets (add, move) and button click events have not been pasted into Unreal.
 - Nodes from the Add node menu (Blueprint and material, `catalog.js`) have not been pasted into Unreal. The material result node in particular may be skipped by Unreal.
 - Widget Designer text was only tested with a hand-written sample. Paste a real Hierarchy copy from UE 5.9,
   and a real function graph with its entry node.
 - Graphs edited or converted here have not been pasted back into Unreal. Do this first.
-- Fullscreen (did nothing in the Claude app browser; try a normal browser).
-- Account deletion was tested by `test/account.test.ts`, not clicked in a browser.
+- Fullscreen: click it by hand in a normal browser, on a single graph and on a blueprint with several graphs.
+  Automated browsers (Claude app pane, Edge and Chrome driven by script) refuse it even on a blank page.
 - Folding was checked at 375px in the Claude app browser, not on a real phone.
-- Image upload and the "Insert" button were not clicked in a browser.
 - Docker build, Google sign-in, real SMTP (Resend), a real authenticator app, preview cards on a public host.
 - Animation, Behavior Tree, Niagara, MetaSound and PCG rendering (no real samples).
 
@@ -70,3 +69,5 @@ Since then: Add node menu with every core Blueprint and material node (`npm run 
 - Git Bash on Windows rejects very long heredoc commands; write files with the editor tool.
 - `npm run dev` restarts on source changes; press Ctrl+F5 to reload viewer scripts.
 - `DATA_DIR/media` holds blueprint images; back it up with the database.
+- To click through on throwaway data, start `src/server.ts` from a script that sets `DATA_DIR`, `PORT` and
+  `BASE_URL` first; variables already set win over `.env`.
