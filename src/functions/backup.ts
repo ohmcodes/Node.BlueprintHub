@@ -67,8 +67,9 @@ export async function restoreBackup(db: Db, config: Config, name: string) {
     openDb(copy).close();
     const kept = await createBackup(db, config);
     await db.restore(copy);
-    // Old sign-ins must not come back to life.
+    // Old sign-ins and revoked API keys must not come back to life.
     await db.run('DELETE FROM sessions');
+    await db.run('DELETE FROM api_keys');
     return kept;
   } finally {
     for (const end of ['', '-wal', '-shm']) await rm(copy + end, { force: true });

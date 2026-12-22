@@ -7,7 +7,7 @@
 | `src/server.ts` | Boot and shutdown only |
 | `src/app.ts` | Fastify setup: security hooks, limits, views, route registration |
 | `src/routes/` | HTTP only: read the request, call a function, render |
-| `src/functions/` | All rules and SQL. The API and MCP server (M3) must call these, not repeat them |
+| `src/functions/` | All rules and SQL. The API and MCP server call these, not repeat them |
 | `src/libs/` | Database, crypto, errors, mail, markdown, image check, request helpers |
 | `screens/` | Eta templates |
 | `public/` | CSS, browser scripts, graph viewer |
@@ -222,6 +222,26 @@ and finds declarations with patterns, not a parser, so unusual formatting can mi
 **No third-party viewer.** Write viewer code from Unreal's clipboard text and editor behaviour, never from
 another site's source.
 
+## API and MCP
+
+`functions/api.ts` is the one place both speak through: input checks, the per-account write limit and the shape of
+answers. `routes/api.ts` (REST) and `routes/mcp.ts` only translate. A new operation goes in `api.ts`, then as a route,
+a line in `routes/openapi.ts` (a test compares it with the routes) and a tool.
+
+- **Keys, never cookies.** For `/api/...` and `/mcp` the hook in `app.ts` reads only the `Authorization` header and
+  skips CSRF. Do not let a session cookie count there: that would let any website act for a signed-in visitor.
+- A wrong key is 401 even on public reads, so a typo never quietly reads as a stranger.
+- `keyActor` sets the role to `user`: a maintainer's key has no maintainer powers, since a key skips two-factor.
+- Keys are stored as SHA-256. They are 256 random bits, so a slow hash would add nothing.
+- Password reset and database restore delete keys (restore would otherwise revive revoked ones).
+- Writes are counted per account in memory (30 per 10 minutes). Reads fall under the general per-address limit.
+- Creating through the API defaults to private, unlike the web form.
+- `update` merges the fields sent into the stored ones and passes the revision it read, so a save in between is refused
+  rather than undone.
+- MCP uses `@modelcontextprotocol/server` 2.x (`createMcpHandler`), stateless, so it serves the 2026-07-28 protocol and
+  the older handshake. A request with an `Origin` other than `BASE_URL`'s is refused (DNS rebinding); programs send
+  none. A browser page testing `/mcp` on localhost therefore gets 403 when `BASE_URL` is the public address.
+
 ## Known limits
 - Windows queues about 200 new connections at once; a burst larger than that is refused before reaching the app.
   Measured: 180 users saving at the same moment, 1,800 saves, none lost (local machine, 2026-12-16).
@@ -254,6 +274,12 @@ Designer changes on a blueprint page are watched in `viewer/blueprint.js`. The f
 Append a new entry to `libs/migrations.ts`. Never edit a shipped one.
 
 ## Upgrading a server
+
+After 0.3.0:
+
+- Run `npm ci`: the MCP server adds `@modelcontextprotocol/server` and `zod`. The database migrates itself (API keys).
+- AI clients connect to `<BASE_URL>/mcp`, so a proxy must pass `/mcp` and the `Authorization` header through.
+- The Docker health check now calls `/healthz`; it pointed at a page that did not exist.
 
 To 0.3.0:
 

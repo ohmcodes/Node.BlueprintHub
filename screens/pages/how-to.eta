@@ -56,6 +56,8 @@
   </ul>
   <h2>On a phone</h2>
   <p>Blueprint cards and the sections under a graph start folded; tap one to open it. Editing the graph needs a mouse and keyboard.</p>
+  <h2 id="api">Scripts and AI assistants</h2>
+  <p>Create a key in <a href="/portal/settings#api-keys">Settings</a> to search, read and post blueprints from your own tools or an AI assistant. See <a href="/api">API and MCP</a>.</p>
   <h2 id="data">Your data</h2>
   <p>In <a href="/portal/settings">Settings</a>, <strong>Download my data</strong> gives you one JSON file, and <strong>Delete my account</strong> removes your account and everything it owns. Deletion cannot be undone.</p>
 </article>

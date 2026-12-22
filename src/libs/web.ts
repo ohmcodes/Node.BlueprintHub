@@ -1,6 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { Config } from '../config.ts';
 import type { Db } from './db.ts';
+import type { Actor } from '../functions/api-keys.ts';
 import type { User } from '../functions/users.ts';
 import { createSession, destroySession, SESSION_MS } from '../functions/sessions.ts';
 import { safeEqual } from './crypto.ts';
@@ -8,7 +9,7 @@ import { AppError } from './errors.ts';
 
 declare module 'fastify' {
   interface FastifyContextConfig { multipart?: boolean; }
-  interface FastifyRequest { user?: User; csrf: string; sid: string; unread: number; }
+  interface FastifyRequest { user?: User; csrf: string; sid: string; unread: number; actor?: Actor; }
   interface FastifyReply { page(view: string, data?: Record<string, unknown>, status?: number): FastifyReply; }
 }
 

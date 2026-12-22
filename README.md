@@ -43,6 +43,16 @@ The home page:
 
 Graph screenshots include Unreal Engine node icons, which belong to Epic Games.
 
+## API and MCP
+
+Create a key in **Settings**, then use the REST API under `/api/v1` or connect an AI assistant to the MCP server:
+
+```powershell
+claude mcp add --transport http blueprinthub http://localhost:3024/mcp --header "Authorization: Bearer bph_your_key"
+```
+
+The running site explains both at `/api`; the OpenAPI description is at `/api/openapi.json`.
+
 ## Run locally
 
 Needs Node 24 or newer. No database server.

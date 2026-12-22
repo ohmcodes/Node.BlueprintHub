@@ -1,7 +1,8 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { deleteAccount, exportData } from '../functions/account.ts';
+import { createApiKey, listApiKeys, revokeApiKey } from '../functions/api-keys.ts';
 import { myBlueprints, search } from '../functions/blueprints.ts';
 import { getUserByName, ICON_COLORS, updateProfile, updateTheme } from '../functions/users.ts';
 import {
@@ -57,9 +58,26 @@ export default function portalRoutes(app: FastifyInstance, { db, config }: Ctx) 
     return reply.redirect(back, 303);
   });
 
+  const settings = async (req: FastifyRequest, reply: FastifyReply, data: Record<string, unknown> = {}) =>
+    reply.page('portal/settings', {
+      title: 'Settings', iconColors: ICON_COLORS, apiKeys: await listApiKeys(db, req.user!.id), ...data,
+    });
+
   app.get('/portal/settings', (req, reply) => {
     if (!req.user) return reply.redirect('/login?next=/portal/settings', 303);
-    return reply.page('portal/settings', { title: 'Settings', iconColors: ICON_COLORS, saved: query(req).saved === '1' });
+    return settings(req, reply, { saved: query(req).saved === '1' });
+  });
+
+  // No redirect: the key is shown on this one response and only its hash is kept.
+  app.post('/portal/api-keys', tight(10, '10 minutes'), async (req, reply) => {
+    const b = body(req);
+    const newKey = await createApiKey(db, requireUser(req), b.name ?? '', b.can_write === '1');
+    reply.header('Cache-Control', 'no-store');
+    return settings(req, reply, { newKey });
+  });
+  app.post('/portal/api-keys/:id/delete', tight(30, '10 minutes'), async (req, reply) => {
+    await revokeApiKey(db, requireUser(req).id, Number(param(req, 'id')));
+    return reply.redirect('/portal/settings#api-keys', 303);
   });
 
   app.post('/portal/profile', async (req, reply) => {

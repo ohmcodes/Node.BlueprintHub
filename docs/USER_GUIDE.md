@@ -123,6 +123,14 @@ Blueprint cards and the sections under a graph start folded; tap the arrow or th
 
 **Settings > Delete my account** asks for your username (and password, if you have one). It removes your blueprints, images, comments, stars, favorites, votes and collections at once and cannot be undone. Forks other people made stay theirs; changes you saved to their blueprints stay without your name. Backups keep a copy until they rotate out. The only maintainer must promote someone else first.
 
+## API and AI assistants
+Create a key under **Settings > API keys**. It is shown once, so copy it then. A key is read-only unless you tick
+**Can create, edit and delete**. Anyone holding it can act as you, so revoke any key you no longer use; resetting your
+password revokes all of them. Guests need an account first.
+
+The **API** link at the bottom of every page shows how to connect an AI assistant (MCP) and lists the REST requests.
+Blueprints posted this way are private unless the request says otherwise. Changes are limited to 30 every 10 minutes.
+
 ## Appearance
 The sun button switches dark and light. The color square sets the accent. **Settings** has the icon color.
 

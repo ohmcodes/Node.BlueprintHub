@@ -68,6 +68,7 @@
     </div>
     <div class="links">
       <a href="/how-to">How to</a>
+      <a href="/api">API</a>
       <a href="/feedback">Feedback</a>
       <a href="/contact">Contact us</a>
       <% if (it.config.discordUrl) { %><a href="<%= it.config.discordUrl %>" rel="noopener">Discord</a><% } %>

@@ -47,6 +47,7 @@ export async function exportData(db: Db, config: Config, user: User) {
       createdAt: user.created_at, theme: { mode: user.theme_mode, accent: user.theme_accent, icon: user.theme_icon },
       avatar: user.avatar ? { file: user.avatar, base64: await base64(config.uploadDir, user.avatar) } : null,
       signIns: await mine('SELECT provider, subject FROM identities WHERE user_id=?'),
+      apiKeys: await mine('SELECT name, hint, can_write, created_at, last_used_at FROM api_keys WHERE user_id=?'),
     },
     workspaces: await mine('SELECT * FROM workspaces WHERE user_id=?'),
     projects: await mine('SELECT p.* FROM projects p JOIN workspaces w ON w.id=p.workspace_id WHERE w.user_id=?'),

@@ -5,7 +5,7 @@ import { AppError } from './errors.ts';
  * so guessing one password from many addresses is also stopped. The window is short so
  * an attacker cannot lock a real user out for long.
  */
-export function failureLimiter(max = 10, windowMs = 15 * 60_000) {
+export function failureLimiter(max = 10, windowMs = 15 * 60_000, message = 'Too many failed attempts. Try again in a few minutes.') {
   const hits = new Map<string, { count: number; until: number }>();
   const current = (key: string) => {
     const entry = hits.get(key);
@@ -14,7 +14,7 @@ export function failureLimiter(max = 10, windowMs = 15 * 60_000) {
   };
   return {
     check(key: string) {
-      if ((current(key)?.count ?? 0) >= max) throw new AppError('Too many failed attempts. Try again in a few minutes.', 429);
+      if ((current(key)?.count ?? 0) >= max) throw new AppError(message, 429);
     },
     fail(key: string) {
       const entry = current(key);

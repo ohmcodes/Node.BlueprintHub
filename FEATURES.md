@@ -36,9 +36,15 @@
 
 **Viewer**: save the graph as a PNG, engine-style nodes, pin tooltips, comment bubbles, and a replication mark for replicated events and listed variables. Material graphs have the material editor's title colours, captions, pin colours, wires, values and colour previews. Control Rig graphs are drawn too (nodes, sub pins, wires, reroutes, comments), view only.
 
-## Planned
+## Done (Milestone 3)
 
-**M3 integrations**: API keys, REST CRUD with OpenAPI, MCP server.
+**API keys**: up to ten per account, read-only or read and write, shown once, revocable.
+
+**REST API**: search, read, versions, create, edit, delete, fork and star under `/api/v1`, described at `/api/openapi.json`.
+
+**MCP server**: `/mcp`, so an AI assistant can do the same. The tools it is offered depend on the key.
+
+## Planned
 
 **M4 Unreal plugin**: separate repository, UE 5.6-5.9, send selected nodes.
 

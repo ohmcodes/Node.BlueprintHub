@@ -8,7 +8,9 @@ import fastifyStatic from '@fastify/static';
 import { Eta } from 'eta';
 import Fastify from 'fastify';
 import type { Config } from './config.ts';
-import { analyseOldBlueprints } from './functions/blueprints.ts';
+import { analyseOldBlueprints, VersionConflict } from './functions/blueprints.ts';
+import { keyActor } from './functions/api-keys.ts';
+import { apiService } from './functions/api.ts';
 import { sessionUser } from './functions/sessions.ts';
 import { unreadCount } from './functions/social.ts';
 import * as constants from './functions/constants.ts';
@@ -18,6 +20,8 @@ import { AppError } from './libs/errors.ts';
 import { MAX_IMAGE_BYTES } from './libs/images.ts';
 import { body, checkCsrf, cookieOptions, type Ctx } from './libs/web.ts';
 import adminRoutes from './routes/admin.ts';
+import apiRoutes from './routes/api.ts';
+import mcpRoutes from './routes/mcp.ts';
 import authRoutes from './routes/auth.ts';
 import blueprintRoutes from './routes/blueprints.ts';
 import collectionRoutes from './routes/collections.ts';
@@ -67,6 +71,7 @@ export async function buildApp(config: Config, db: Db, options: { logger?: boole
   app.decorateRequest('csrf', '');
   app.decorateRequest('sid', '');
   app.decorateRequest('unread', 0);
+  app.decorateRequest('actor', undefined);
 
   app.decorateReply('page', function (view: string, data: Record<string, unknown> = {}, status = 200) {
     const req = this.request;
@@ -91,7 +96,14 @@ export async function buildApp(config: Config, db: Db, options: { logger?: boole
     return this.code(status).type('text/html; charset=utf-8').send(html);
   });
 
+  // Programs sign in with a key, never a cookie, so these paths need no anti-forgery token.
+  const isApi = (url: string) => /^\/(api\/|mcp($|\?))/.test(url);
+
   app.addHook('preHandler', async (req, reply) => {
+    if (isApi(req.url)) {
+      req.actor = await keyActor(db, req.headers.authorization);
+      return;
+    }
     // Embeds sit in other people's pages: no cookies, and always the signed-out view.
     if (req.url.startsWith('/static/') || req.url.startsWith('/uploads/') || req.url.startsWith('/embed/') || req.url.startsWith('/dev/')) return;
     req.sid = req.cookies.bh_s ?? '';
@@ -120,10 +132,17 @@ export async function buildApp(config: Config, db: Db, options: { logger?: boole
     const status = error instanceof AppError ? error.status : error.statusCode ?? 500;
     if (status >= 500) console.error(error);
     const message = status >= 500 ? 'Something went wrong.' : error.message;
+    if (isApi(req.url)) {
+      if (status === 401) reply.header('WWW-Authenticate', 'Bearer');
+      return reply.code(status).send({
+        error: message, ...(error instanceof VersionConflict && { current_version: error.currentVersion }),
+      });
+    }
     req.csrf ??= '';
     return reply.page('pages/error', { title: 'Error', message, status }, status);
   });
-  app.setNotFoundHandler((_req, reply) => reply.page('pages/error', { title: 'Not found', message: 'Page not found.', status: 404 }, 404));
+  app.setNotFoundHandler((req, reply) => (isApi(req.url) ? reply.code(404).send({ error: 'Not found' })
+    : reply.page('pages/error', { title: 'Not found', message: 'Page not found.', status: 404 }, 404)));
 
   if (!config.production) devReload(app, root);
   publicRoutes(app, ctx);
@@ -134,5 +153,9 @@ export async function buildApp(config: Config, db: Db, options: { logger?: boole
   collectionRoutes(app, ctx);
   extraRoutes(app, ctx);
   adminRoutes(app, ctx);
+  // One service, so REST and MCP share their rules and their write limit.
+  const api = apiService(db, config);
+  apiRoutes(app, ctx, api);
+  mcpRoutes(app, ctx, api);
   return app;
 }

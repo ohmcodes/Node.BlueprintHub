@@ -123,6 +123,8 @@ export async function resetPassword(db: Db, secret: string, password: string) {
     await q.run('UPDATE users SET password_hash = ? WHERE id = ?', hash, row.user_id);
     await q.run('DELETE FROM password_resets WHERE user_id = ?', row.user_id);
     await q.run('DELETE FROM sessions WHERE user_id = ?', row.user_id);
+    // Someone resetting a password may be locking out whoever had it, so their API keys stop too.
+    await q.run('DELETE FROM api_keys WHERE user_id = ?', row.user_id);
   });
 }
 

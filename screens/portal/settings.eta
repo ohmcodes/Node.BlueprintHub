@@ -31,6 +31,40 @@
     <% } %>
   </section>
 </div>
+<section class="panel" id="api-keys">
+  <h2>API keys</h2>
+  <% if (it.user.is_guest) { %><p><a href="/register">Create an account</a> to use the API.</p><% } else { %>
+    <p>A key lets a script or an AI assistant use BlueprintHub as you. See the <a href="/api">API and MCP guide</a>.</p>
+    <% if (it.newKey) { %>
+      <div class="notice">
+        <p>Copy this key now. It is not shown again.</p>
+        <p><input readonly value="<%= it.newKey %>" aria-label="New API key" size="50" autocomplete="off"></p>
+      </div>
+    <% } %>
+    <% if (it.apiKeys.length) { %>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Name</th><th>Ends in</th><th>Access</th><th>Created</th><th>Last used</th><th></th></tr></thead>
+        <tbody><% it.apiKeys.forEach((k) => { %><tr>
+          <td><%= k.name %></td>
+          <td><code><%= k.hint %></code></td>
+          <td><%= k.can_write ? 'read and write' : 'read only' %></td>
+          <td><%= it.date(k.created_at) %></td>
+          <td><%= k.last_used_at ? it.date(k.last_used_at) : 'never' %></td>
+          <td><form method="post" action="/portal/api-keys/<%= k.id %>/delete" data-confirm="Revoke this key? Anything using it stops working.">
+            <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+            <button class="btn danger">Revoke</button>
+          </form></td>
+        </tr><% }) %></tbody>
+      </table></div>
+    <% } %>
+    <form class="form" method="post" action="/portal/api-keys">
+      <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+      <label>Name <input name="name" required maxlength="40" placeholder="My laptop"></label>
+      <label class="check"><input type="checkbox" name="can_write" value="1"> Can create, edit and delete</label>
+      <button class="btn">Create key</button>
+    </form>
+  <% } %>
+</section>
 <div class="two">
   <section class="panel">
     <h2>Your data</h2>

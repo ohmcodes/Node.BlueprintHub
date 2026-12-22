@@ -1,4 +1,12 @@
-# Handoff (2026-12-17)
+# Handoff (2026-12-22)
+
+## M3 done (2026-12-22)
+API keys (Settings), REST API under `/api/v1`, OpenAPI at `/api/openapi.json`, MCP server at `/mcp`, guide page `/api`.
+Shared logic is `functions/api.ts`; see "API and MCP" in the dev guide. `test/api.test.ts` uses the official MCP client.
+Not verified: an outside client (Claude Code `claude mcp add`) and the live server behind its proxy.
+Images cannot be uploaded through the API or MCP.
+Next is M4, the Unreal plugin (separate local repo), which posts with an API key to `POST /api/v1/blueprints`.
+
 
 ## Done
 Core site (M1), social (M2), and our own graph viewer and editor in `public/js/viewer/`:
@@ -31,9 +39,6 @@ Since then: Add node menu with every core Blueprint and material node (`npm run 
 ## Next
 - Later, owner said not now: export Animation, PCG, Behavior Tree, Niagara and MetaSound nodes (see `docs/PLAN.md`).
 - Live server needs `BASE_URL=https://bphub.ohmcodes.com` (fixes blank Discord previews).
-- M3 API + MCP, then M4 UE plugin (separate local repo). See `FEATURES.md` and `docs/PLAN.md`.
-- M3: call the functions in `src/functions/`; reads go through `getBlueprint`, `search` or `curatedList`.
-  New writes need rate limits per API key.
 - Terms and privacy text had no legal review; the privacy page names no operator. Owner to set `CONTACT_EMAIL`, `SMTP_PASS` (Resend) and `ADMIN_KEY`, enrol 2FA at `/admin/setup`, choose a licence.
 
 ## Decisions

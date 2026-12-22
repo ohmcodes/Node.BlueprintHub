@@ -1,13 +1,14 @@
 <% layout('/partials/layout') %>
 <article class="panel prose">
   <h1>Privacy policy</h1>
-  <p>Last updated 2026-12-17. This page says what the site stores, why, who can see it and what you can do about it. Questions and requests go through <a href="/contact">Contact us</a>.</p>
+  <p>Last updated 2026-12-22. This page says what the site stores, why, who can see it and what you can do about it. Questions and requests go through <a href="/contact">Contact us</a>.</p>
   <h2>What is stored</h2>
   <ul>
     <li>Account: username, email, a salted password hash, optional bio and avatar, and your theme. With Google sign-in: your Google account ID and email. Maintainers also have a two-factor key.</li>
     <li>Content you post, its history, images, comments, reports and messages you send through the contact form.</li>
     <li>Your stars, favorites, votes, forks, categories, collections, follows and notifications.</li>
     <li>Sign-in sessions and password reset requests, stored as hashes.</li>
+    <li>API keys you create: a hash, the name you gave, the last four characters and when the key was last used.</li>
     <li>Your network address is used in memory for rate limiting and may appear in server logs.</li>
     <li>View counts are a number per blueprint. They do not record who looked.</li>
     <li>Copy counts are too. So that pressing Copy again adds nothing, the server remembers the address that copied, in memory, for a day at most.</li>
@@ -29,6 +30,7 @@
   <ul>
     <li>Password reset mail passes through an email delivery provider.</li>
     <li>If you sign in with Google, Google learns that you did.</li>
+    <li>A script or AI assistant you give an API key can read and change what that key allows, private blueprints included. What it does with them is up to its provider.</li>
     <li>Images in a description that are hosted elsewhere are loaded from that host, which sees your network address.</li>
     <li>Feedback is a public GitHub issue, and Discord and other links lead to services with their own policies.</li>
   </ul>
