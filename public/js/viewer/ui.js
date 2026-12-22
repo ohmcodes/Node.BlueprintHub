@@ -76,6 +76,7 @@ export const EDITING = [
   ['Shift+click a pin, then another', 'Connect nodes far apart; Esc cancels'],
   ['Alt+click a pin', 'Break its wires'],
   ['Right-click empty space, or the + button', 'Add a new node'],
+  ['Edit inputs or Edit outputs on a function entry, Return or custom event node (or right-click it)', 'Add, rename, retype or remove its parameters'],
   ['Ctrl+V, or the paste button', 'Add nodes copied in Unreal'],
   ['Delete', 'Remove the selected nodes (Ctrl+A first for all)'],
   ['Select a node, then its speech bubble button', 'Add or change its comment (Enter keeps it, Shift+Enter starts a line, Esc cancels)'],

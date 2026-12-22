@@ -50,6 +50,7 @@
 - Mark variables as replicated or RepNotify, with a link to the OnRep function (not offered for material graphs)
 - Default values for variables, typed by the author: double-click a variable node, listed under "What this graph needs"
 - Right-click operator nodes to convert the comparison or the pin type
+- Add, rename, retype and remove a function's inputs and outputs and a custom event's inputs (common types and arrays); Add Return node; all Return nodes change together
 - Split Struct Pin and Recombine Struct Pin on Vector, Rotator and Transform pins, inputs and outputs (right-click or press and hold)
 - Tick and untick bool checkboxes on nodes with one click
 - Edit the value of an unwired pin in place; engine enums are dropdowns
