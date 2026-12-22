@@ -1,5 +1,5 @@
 // Reads Unreal clipboard text.
-import { splitGraphs } from '../../public/js/viewer/graphs.js';
+import { isRig, splitGraphs } from '../../public/js/viewer/graphs.js';
 
 const MARKERS: [string, string][] = [
   ['BehaviorTreeGraphNode_', 'behavior-tree'],
@@ -12,7 +12,8 @@ const MARKERS: [string, string][] = [
   ['K2Node_FunctionEntry', 'function'],
 ];
 
-const typeOf = (text: string) => MARKERS.find(([marker]) => text.includes(marker))?.[1] ?? 'blueprint';
+// Control Rig is told by its block classes, not by a word: a comment may mention it.
+const typeOf = (text: string) => (isRig(text) ? 'control-rig' : MARKERS.find(([marker]) => text.includes(marker))?.[1] ?? 'blueprint');
 
 /** A blueprint with several graphs is typed by its event graphs; its functions do not make it a function. */
 export function detectType(text: string, classTag = '') {

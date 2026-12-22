@@ -2,6 +2,10 @@
 // Unreal's own lines at column 0 are only "Begin Object" and "End Object", so a header cannot be mistaken.
 // Text without headers is a single event graph, which is every blueprint saved before this.
 
+import { isRig } from './rigvm.js';
+
+export { isRig };
+
 /** @typedef {'graph' | 'function' | 'macro' | 'widget' | 'cpp'} GraphKind */
 /** @typedef {{ kind: GraphKind, name: string, text: string }} Graph */
 
@@ -38,14 +42,14 @@ export function joinGraphs(/** @type {Graph[]} */ graphs) {
 export const isMaterial = (/** @type {string} */ text) => text.includes('MaterialGraphNode');
 
 /**
- * Whether the form's boxes hold anything that can have replicated variables: material graphs cannot.
- * `choice` is the kind picked on the box, "material" included. Empty boxes count only while all are empty.
+ * Whether the form's boxes hold anything that can have replicated variables: material and Control Rig graphs cannot.
+ * `choice` is the kind picked on the box, "material" and "control-rig" included. Empty boxes count only while all are empty.
  */
 export function canReplicate(/** @type {{ choice: string, text: string }[]} */ parts) {
   const filled = parts.filter((p) => p.text.trim());
   const used = (filled.length ? filled : parts).filter((p) => p.choice !== 'cpp');
   return !used.length || used.some((p) => p.choice === 'widget'
-    || (p.text.trim() ? !isMaterial(p.text) : p.choice !== 'material'));
+    || (p.text.trim() ? !isMaterial(p.text) && !isRig(p.text) : p.choice !== 'material' && p.choice !== 'control-rig'));
 }
 
 /** Why the graphs cannot be saved, or empty. */
@@ -69,6 +73,8 @@ export function graphProblem(/** @type {string} */ content) {
  * @returns {{ kind: GraphKind, name: string }}
  */
 export function guessGraph(/** @type {string} */ text) {
+  // A Control Rig copy names no graph, and its node names may look like C++.
+  if (isRig(text)) return { kind: 'graph', name: '' };
   if (/K2Node_FunctionEntry/.test(text)) {
     const entry = /K2Node_FunctionEntry[\s\S]*?FunctionReference=\([^\n]*?MemberName="([^"]+)"/.exec(text)?.[1];
     return { kind: 'function', name: cleanName(entry ?? '') };

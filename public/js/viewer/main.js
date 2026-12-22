@@ -48,12 +48,19 @@ function pinRow(/** @type {Pin} */ pin, /** @type {Map<string, HTMLElement>} */ 
   row.dataset.pin = pin.id;
   row.style.setProperty('--pin', pinColour(pin));
   row.dataset.tip = pinTip(pin).slice(0, 500);
+  if (pin.depth) row.style.setProperty(pin.output ? 'margin-right' : 'margin-left', `${pin.depth * 12}px`);
   const dot = el(`gv-dot${pin.category === 'exec' ? ' gv-exec' : ''}${pin.links.length ? ' gv-linked' : ''}${pin.container ? ` gv-many gv-pin-${pin.container.toLowerCase()}` : ''}${pin.category === 'delegate' ? ' gv-delegate' : ''}`);
   dot.style.setProperty('--pin', pinColour(pin));
   if (pin.container === 'Map') dot.style.setProperty('--pin-value', valueColour(pin));
   dots.set(key, dot);
   const label = bare ? '' : pinLabel(pin);
   row.append(dot, el('gv-label', label, 'span'));
+  // Control Rig values are only shown: nothing on the pin can be changed.
+  if (pin.rig) {
+    if (!pin.output && !pin.links.length && pin.category === 'bool') row.append(el(`gv-check gv-fixed${pin.value === 'true' ? ' gv-on' : ''}`, '', 'span'));
+    else if (!pin.output && !pin.links.length && pin.value) row.append(el('gv-value', pin.value, 'span'));
+    return row;
+  }
   // A free Target pin of a call on this Blueprint means itself, and the editor says so.
   if (self && pin.name === 'self' && !pin.output && !pin.links.length) row.append(el('gv-value', 'self', 'span'));
   else if (!pin.output && !pin.links.length && pin.category === 'optional') {
@@ -101,8 +108,8 @@ function drawNode(/** @type {GraphNode} */ node, /** @type {Map<string, HTMLElem
   };
 
   if (kind.shape === 'comment') {
-    box.style.width = `${Number(property(node, 'NodeWidth')) || 400}px`;
-    box.style.height = `${Number(property(node, 'NodeHeight')) || 200}px`;
+    box.style.width = `${node.rig?.width ?? (Number(property(node, 'NodeWidth')) || 400)}px`;
+    box.style.height = `${node.rig?.height ?? (Number(property(node, 'NodeHeight')) || 200)}px`;
     box.style.setProperty('--comment', commentColour(node).join(' '));
     box.append(el('gv-title', kind.title));
     return box;
@@ -366,6 +373,9 @@ function rawDialog({ links, keyOf, mode, defaults, target: leadsTo, apply, edit,
       shown = node.name;
       title.textContent = brief ? member(node, 'VariableReference') : node.name;
       text.hidden = change.hidden = copy.hidden = brief;
+      // Control Rig text is not rewritten here.
+      text.readOnly = Boolean(node.rig);
+      if (node.rig) change.hidden = true;
       text.value = node.raw;
       if (keeps) text.dataset.was = text.value;
       change.disabled = true;
@@ -423,7 +433,8 @@ export function mount(/** @type {string} */ content, /** @type {HTMLElement} */ 
   const tools = el('gv-tools');
   tools.append(wireButton, reset, snapshot, full, help);
   // The graph's kind in the corner, as the editor writes it.
-  const kindName = () => (nodes.some((n) => n.cls.startsWith('MaterialGraphNode')) ? 'material' : options.type ?? 'blueprint')
+  const kindName = () => (nodes.some((n) => n.rig) ? 'control-rig'
+    : nodes.some((n) => n.cls.startsWith('MaterialGraphNode')) ? 'material' : options.type ?? 'blueprint')
     .replace(/-/g, ' ').toUpperCase();
   const mark = el('gv-watermark', kindName());
   mark.setAttribute('aria-hidden', 'true');
@@ -787,6 +798,7 @@ export function mount(/** @type {string} */ content, /** @type {HTMLElement} */ 
     return node ? node.pins.find((p) => p.id === row.dataset.pin) : undefined;
   };
   const openMenu = (/** @type {GraphNode} */ node, /** @type {{ clientX: number, clientY: number }} */ event) => {
+    if (node.rig) return;
     const offers = conversions(node);
     const pin = pinAt(event);
     const split = Boolean(pin && canSplit(node, pin));

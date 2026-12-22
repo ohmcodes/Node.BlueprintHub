@@ -1,0 +1,1300 @@
+Begin Object Class=/Script/RigVMDeveloper.RigVMUnitNode Name="Begin" ExportPath="/Script/RigVMDeveloper.RigVMUnitNode'/Game/CR_Sample.CR_Sample:RigVMModel.Begin'"
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="ExecutePin" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Begin.ExecutePin'"
+   End Object
+   Begin Object Name="ExecutePin" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Begin.ExecutePin'"
+      Direction=Output
+      CPPType="FRigVMExecuteContext"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/RigVM.RigVMExecuteContext'"
+      CPPTypeObjectPath="/Script/RigVM.RigVMExecuteContext"
+      DefaultValue="()"
+   End Object
+   ResolvedFunctionName="FRigUnit_BeginExecution::Execute"
+   NodeTitle="Forwards Solve"
+   NodeColor=(R=1.000000,G=0.000000,B=0.000000,A=1.000000)
+   Pins(0)="/Script/RigVMDeveloper.RigVMPin'ExecutePin'"
+End Object
+Begin Object Class=/Script/RigVMDeveloper.RigVMUnitNode Name="GetXf" ExportPath="/Script/RigVMDeveloper.RigVMUnitNode'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf'"
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Item" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.Item'"
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Type" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.Item.Type'"
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Name" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.Item.Name'"
+      End Object
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Space" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.Space'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="bInitial" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.bInitial'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Transform" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.Transform'"
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Rotation" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.Transform.Rotation'"
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Translation" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.Transform.Translation'"
+         Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="X" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.Transform.Translation.X'"
+         End Object
+         Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Y" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.Transform.Translation.Y'"
+         End Object
+         Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Z" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.Transform.Translation.Z'"
+         End Object
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Scale3D" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.Transform.Scale3D'"
+         Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="X" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.Transform.Scale3D.X'"
+         End Object
+         Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Y" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.Transform.Scale3D.Y'"
+         End Object
+         Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Z" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.Transform.Scale3D.Z'"
+         End Object
+      End Object
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="CachedIndex" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.CachedIndex'"
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Key" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.CachedIndex.Key'"
+         Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Type" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.CachedIndex.Key.Type'"
+         End Object
+         Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Name" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.CachedIndex.Key.Name'"
+         End Object
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Index" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.CachedIndex.Index'"
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="ContainerVersion" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.CachedIndex.ContainerVersion'"
+      End Object
+   End Object
+   Begin Object Name="Item" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.Item'"
+      Begin Object Name="Type" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.Item.Type'"
+         Direction=Input
+         CPPType="ERigElementType"
+         CPPTypeObject="/Script/CoreUObject.Enum'/Script/ControlRig.ERigElementType'"
+         CPPTypeObjectPath="/Script/ControlRig.ERigElementType"
+         DefaultValue="Bone"
+      End Object
+      Begin Object Name="Name" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.Item.Name'"
+         Direction=Input
+         CPPType="FName"
+         DefaultValue="None"
+         CustomWidgetName="ElementName"
+      End Object
+      Direction=Input
+      bIsExpanded=True
+      CPPType="FRigElementKey"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/ControlRig.RigElementKey'"
+      CPPTypeObjectPath="/Script/ControlRig.RigElementKey"
+      SubPins(0)="/Script/RigVMDeveloper.RigVMPin'Type'"
+      SubPins(1)="/Script/RigVMDeveloper.RigVMPin'Name'"
+   End Object
+   Begin Object Name="Space" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.Space'"
+      Direction=Input
+      CPPType="ERigVMTransformSpace"
+      CPPTypeObject="/Script/CoreUObject.Enum'/Script/RigVM.ERigVMTransformSpace'"
+      CPPTypeObjectPath="/Script/RigVM.ERigVMTransformSpace"
+      DefaultValue="GlobalSpace"
+   End Object
+   Begin Object Name="bInitial" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.bInitial'"
+      Direction=Input
+      CPPType="bool"
+      DefaultValue="False"
+   End Object
+   Begin Object Name="Transform" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.Transform'"
+      Begin Object Name="Rotation" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.Transform.Rotation'"
+         Direction=Output
+         CPPType="FQuat"
+         CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.Quat'"
+         CPPTypeObjectPath="/Script/CoreUObject.Quat"
+         DefaultValue="(X=0.000000,Y=0.000000,Z=0.000000,W=1.000000)"
+      End Object
+      Begin Object Name="Translation" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.Transform.Translation'"
+         Begin Object Name="X" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.Transform.Translation.X'"
+            Direction=Output
+            CPPType="double"
+            DefaultValue="0.000000"
+         End Object
+         Begin Object Name="Y" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.Transform.Translation.Y'"
+            Direction=Output
+            CPPType="double"
+            DefaultValue="0.000000"
+         End Object
+         Begin Object Name="Z" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.Transform.Translation.Z'"
+            Direction=Output
+            CPPType="double"
+            DefaultValue="0.000000"
+         End Object
+         Direction=Output
+         CPPType="FVector"
+         CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.Vector'"
+         CPPTypeObjectPath="/Script/CoreUObject.Vector"
+         SubPins(0)="/Script/RigVMDeveloper.RigVMPin'X'"
+         SubPins(1)="/Script/RigVMDeveloper.RigVMPin'Y'"
+         SubPins(2)="/Script/RigVMDeveloper.RigVMPin'Z'"
+      End Object
+      Begin Object Name="Scale3D" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.Transform.Scale3D'"
+         Begin Object Name="X" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.Transform.Scale3D.X'"
+            Direction=Output
+            CPPType="double"
+            DefaultValue="1.000000"
+         End Object
+         Begin Object Name="Y" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.Transform.Scale3D.Y'"
+            Direction=Output
+            CPPType="double"
+            DefaultValue="1.000000"
+         End Object
+         Begin Object Name="Z" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.Transform.Scale3D.Z'"
+            Direction=Output
+            CPPType="double"
+            DefaultValue="1.000000"
+         End Object
+         Direction=Output
+         CPPType="FVector"
+         CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.Vector'"
+         CPPTypeObjectPath="/Script/CoreUObject.Vector"
+         SubPins(0)="/Script/RigVMDeveloper.RigVMPin'X'"
+         SubPins(1)="/Script/RigVMDeveloper.RigVMPin'Y'"
+         SubPins(2)="/Script/RigVMDeveloper.RigVMPin'Z'"
+      End Object
+      Direction=Output
+      bIsExpanded=True
+      CPPType="FTransform"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.Transform'"
+      CPPTypeObjectPath="/Script/CoreUObject.Transform"
+      SubPins(0)="/Script/RigVMDeveloper.RigVMPin'Rotation'"
+      SubPins(1)="/Script/RigVMDeveloper.RigVMPin'Translation'"
+      SubPins(2)="/Script/RigVMDeveloper.RigVMPin'Scale3D'"
+   End Object
+   Begin Object Name="CachedIndex" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.CachedIndex'"
+      Begin Object Name="Key" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.CachedIndex.Key'"
+         Begin Object Name="Type" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.CachedIndex.Key.Type'"
+            Direction=Hidden
+            bIsDynamicArray=True
+            CPPType="ERigElementType"
+            CPPTypeObject="/Script/CoreUObject.Enum'/Script/ControlRig.ERigElementType'"
+            CPPTypeObjectPath="/Script/ControlRig.ERigElementType"
+            DefaultValue="None"
+         End Object
+         Begin Object Name="Name" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.CachedIndex.Key.Name'"
+            Direction=Hidden
+            bIsDynamicArray=True
+            CPPType="FName"
+            DefaultValue="None"
+            CustomWidgetName="ElementName"
+         End Object
+         Direction=Hidden
+         bIsDynamicArray=True
+         CPPType="FRigElementKey"
+         CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/ControlRig.RigElementKey'"
+         CPPTypeObjectPath="/Script/ControlRig.RigElementKey"
+         SubPins(0)="/Script/RigVMDeveloper.RigVMPin'Type'"
+         SubPins(1)="/Script/RigVMDeveloper.RigVMPin'Name'"
+      End Object
+      Begin Object Name="Index" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.CachedIndex.Index'"
+         Direction=Hidden
+         bIsDynamicArray=True
+         CPPType="uint16"
+         DefaultValue="65535"
+      End Object
+      Begin Object Name="ContainerVersion" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetXf.CachedIndex.ContainerVersion'"
+         Direction=Hidden
+         bIsDynamicArray=True
+         CPPType="int32"
+         DefaultValue="-1"
+      End Object
+      Direction=Hidden
+      bIsDynamicArray=True
+      CPPType="FCachedRigElement"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/ControlRig.CachedRigElement'"
+      CPPTypeObjectPath="/Script/ControlRig.CachedRigElement"
+      SubPins(0)="/Script/RigVMDeveloper.RigVMPin'Key'"
+      SubPins(1)="/Script/RigVMDeveloper.RigVMPin'Index'"
+      SubPins(2)="/Script/RigVMDeveloper.RigVMPin'ContainerVersion'"
+   End Object
+   ResolvedFunctionName="FRigUnit_GetTransform::Execute"
+   NodeTitle="Get Transform"
+   Position=(X=0.000000,Y=250.000000)
+   NodeColor=(R=0.462745,G=1.000000,B=0.329412,A=1.000000)
+   Pins(0)="/Script/RigVMDeveloper.RigVMPin'Item'"
+   Pins(1)="/Script/RigVMDeveloper.RigVMPin'Space'"
+   Pins(2)="/Script/RigVMDeveloper.RigVMPin'bInitial'"
+   Pins(3)="/Script/RigVMDeveloper.RigVMPin'Transform'"
+   Pins(4)="/Script/RigVMDeveloper.RigVMPin'CachedIndex'"
+End Object
+Begin Object Class=/Script/RigVMDeveloper.RigVMUnitNode Name="SetXf" ExportPath="/Script/RigVMDeveloper.RigVMUnitNode'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf'"
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="ExecutePin" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.ExecutePin'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Item" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Item'"
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Type" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Item.Type'"
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Name" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Item.Name'"
+      End Object
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Space" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Space'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="bInitial" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.bInitial'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Value" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Value'"
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Rotation" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Value.Rotation'"
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Translation" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Value.Translation'"
+         Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="X" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Value.Translation.X'"
+         End Object
+         Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Y" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Value.Translation.Y'"
+         End Object
+         Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Z" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Value.Translation.Z'"
+         End Object
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Scale3D" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Value.Scale3D'"
+         Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="X" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Value.Scale3D.X'"
+         End Object
+         Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Y" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Value.Scale3D.Y'"
+         End Object
+         Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Z" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Value.Scale3D.Z'"
+         End Object
+      End Object
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Weight" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Weight'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="bPropagateToChildren" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.bPropagateToChildren'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="CachedIndex" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.CachedIndex'"
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Key" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.CachedIndex.Key'"
+         Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Type" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.CachedIndex.Key.Type'"
+         End Object
+         Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Name" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.CachedIndex.Key.Name'"
+         End Object
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Index" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.CachedIndex.Index'"
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="ContainerVersion" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.CachedIndex.ContainerVersion'"
+      End Object
+   End Object
+   Begin Object Name="ExecutePin" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.ExecutePin'"
+      DisplayName="Execute"
+      Direction=IO
+      CPPType="FRigVMExecuteContext"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/RigVM.RigVMExecuteContext'"
+      CPPTypeObjectPath="/Script/RigVM.RigVMExecuteContext"
+   End Object
+   Begin Object Name="Item" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Item'"
+      Begin Object Name="Type" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Item.Type'"
+         Direction=Input
+         CPPType="ERigElementType"
+         CPPTypeObject="/Script/CoreUObject.Enum'/Script/ControlRig.ERigElementType'"
+         CPPTypeObjectPath="/Script/ControlRig.ERigElementType"
+         DefaultValue="Bone"
+      End Object
+      Begin Object Name="Name" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Item.Name'"
+         Direction=Input
+         CPPType="FName"
+         DefaultValue="spine_01"
+         CustomWidgetName="ElementName"
+      End Object
+      Direction=Input
+      CPPType="FRigElementKey"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/ControlRig.RigElementKey'"
+      CPPTypeObjectPath="/Script/ControlRig.RigElementKey"
+      SubPins(0)="/Script/RigVMDeveloper.RigVMPin'Type'"
+      SubPins(1)="/Script/RigVMDeveloper.RigVMPin'Name'"
+   End Object
+   Begin Object Name="Space" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Space'"
+      Direction=Input
+      CPPType="ERigVMTransformSpace"
+      CPPTypeObject="/Script/CoreUObject.Enum'/Script/RigVM.ERigVMTransformSpace'"
+      CPPTypeObjectPath="/Script/RigVM.ERigVMTransformSpace"
+      DefaultValue="GlobalSpace"
+   End Object
+   Begin Object Name="bInitial" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.bInitial'"
+      DisplayName="Initial"
+      Direction=Input
+      CPPType="bool"
+      DefaultValue="False"
+   End Object
+   Begin Object Name="Value" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Value'"
+      Begin Object Name="Rotation" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Value.Rotation'"
+         Direction=Input
+         CPPType="FQuat"
+         CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.Quat'"
+         CPPTypeObjectPath="/Script/CoreUObject.Quat"
+         DefaultValue="(X=0.000000,Y=0.000000,Z=0.000000,W=1.000000)"
+      End Object
+      Begin Object Name="Translation" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Value.Translation'"
+         Begin Object Name="X" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Value.Translation.X'"
+            Direction=Input
+            CPPType="double"
+            DefaultValue="0.000000"
+         End Object
+         Begin Object Name="Y" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Value.Translation.Y'"
+            Direction=Input
+            CPPType="double"
+            DefaultValue="0.000000"
+         End Object
+         Begin Object Name="Z" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Value.Translation.Z'"
+            Direction=Input
+            CPPType="double"
+            DefaultValue="0.000000"
+         End Object
+         Direction=Input
+         CPPType="FVector"
+         CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.Vector'"
+         CPPTypeObjectPath="/Script/CoreUObject.Vector"
+         SubPins(0)="/Script/RigVMDeveloper.RigVMPin'X'"
+         SubPins(1)="/Script/RigVMDeveloper.RigVMPin'Y'"
+         SubPins(2)="/Script/RigVMDeveloper.RigVMPin'Z'"
+      End Object
+      Begin Object Name="Scale3D" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Value.Scale3D'"
+         Begin Object Name="X" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Value.Scale3D.X'"
+            Direction=Input
+            CPPType="double"
+            DefaultValue="1.000000"
+         End Object
+         Begin Object Name="Y" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Value.Scale3D.Y'"
+            Direction=Input
+            CPPType="double"
+            DefaultValue="1.000000"
+         End Object
+         Begin Object Name="Z" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Value.Scale3D.Z'"
+            Direction=Input
+            CPPType="double"
+            DefaultValue="1.000000"
+         End Object
+         Direction=Input
+         CPPType="FVector"
+         CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.Vector'"
+         CPPTypeObjectPath="/Script/CoreUObject.Vector"
+         SubPins(0)="/Script/RigVMDeveloper.RigVMPin'X'"
+         SubPins(1)="/Script/RigVMDeveloper.RigVMPin'Y'"
+         SubPins(2)="/Script/RigVMDeveloper.RigVMPin'Z'"
+      End Object
+      Direction=Input
+      bIsExpanded=True
+      CPPType="FTransform"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.Transform'"
+      CPPTypeObjectPath="/Script/CoreUObject.Transform"
+      DefaultValue="(Rotation=(X=0.000000,Y=0.000000,Z=0.000000,W=1.000000),Translation=(X=0.000000,Y=0.000000,Z=0.000000),Scale3D=(X=1.000000,Y=1.000000,Z=1.000000))"
+      SubPins(0)="/Script/RigVMDeveloper.RigVMPin'Rotation'"
+      SubPins(1)="/Script/RigVMDeveloper.RigVMPin'Translation'"
+      SubPins(2)="/Script/RigVMDeveloper.RigVMPin'Scale3D'"
+   End Object
+   Begin Object Name="Weight" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.Weight'"
+      Direction=Input
+      CPPType="float"
+      DefaultValue="1.000000"
+   End Object
+   Begin Object Name="bPropagateToChildren" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.bPropagateToChildren'"
+      DisplayName="Propagate to Children"
+      Direction=Input
+      CPPType="bool"
+      DefaultValue="True"
+   End Object
+   Begin Object Name="CachedIndex" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.CachedIndex'"
+      Begin Object Name="Key" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.CachedIndex.Key'"
+         Begin Object Name="Type" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.CachedIndex.Key.Type'"
+            Direction=Hidden
+            bIsDynamicArray=True
+            CPPType="ERigElementType"
+            CPPTypeObject="/Script/CoreUObject.Enum'/Script/ControlRig.ERigElementType'"
+            CPPTypeObjectPath="/Script/ControlRig.ERigElementType"
+            DefaultValue="None"
+         End Object
+         Begin Object Name="Name" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.CachedIndex.Key.Name'"
+            Direction=Hidden
+            bIsDynamicArray=True
+            CPPType="FName"
+            DefaultValue="None"
+            CustomWidgetName="ElementName"
+         End Object
+         Direction=Hidden
+         bIsDynamicArray=True
+         CPPType="FRigElementKey"
+         CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/ControlRig.RigElementKey'"
+         CPPTypeObjectPath="/Script/ControlRig.RigElementKey"
+         SubPins(0)="/Script/RigVMDeveloper.RigVMPin'Type'"
+         SubPins(1)="/Script/RigVMDeveloper.RigVMPin'Name'"
+      End Object
+      Begin Object Name="Index" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.CachedIndex.Index'"
+         Direction=Hidden
+         bIsDynamicArray=True
+         CPPType="uint16"
+         DefaultValue="65535"
+      End Object
+      Begin Object Name="ContainerVersion" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetXf.CachedIndex.ContainerVersion'"
+         Direction=Hidden
+         bIsDynamicArray=True
+         CPPType="int32"
+         DefaultValue="-1"
+      End Object
+      Direction=Hidden
+      bIsDynamicArray=True
+      CPPType="FCachedRigElement"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/ControlRig.CachedRigElement'"
+      CPPTypeObjectPath="/Script/ControlRig.CachedRigElement"
+      SubPins(0)="/Script/RigVMDeveloper.RigVMPin'Key'"
+      SubPins(1)="/Script/RigVMDeveloper.RigVMPin'Index'"
+      SubPins(2)="/Script/RigVMDeveloper.RigVMPin'ContainerVersion'"
+   End Object
+   TemplateNotation="Set Transform::Execute(in Item,in Space,in bInitial,in Value,in Weight,in bPropagateToChildren)"
+   ResolvedFunctionName="FRigUnit_SetTransform::Execute"
+   Position=(X=600.000000,Y=0.000000)
+   NodeColor=(R=0.000000,G=0.364706,B=1.000000,A=1.000000)
+   Pins(0)="/Script/RigVMDeveloper.RigVMPin'ExecutePin'"
+   Pins(1)="/Script/RigVMDeveloper.RigVMPin'Item'"
+   Pins(2)="/Script/RigVMDeveloper.RigVMPin'Space'"
+   Pins(3)="/Script/RigVMDeveloper.RigVMPin'bInitial'"
+   Pins(4)="/Script/RigVMDeveloper.RigVMPin'Value'"
+   Pins(5)="/Script/RigVMDeveloper.RigVMPin'Weight'"
+   Pins(6)="/Script/RigVMDeveloper.RigVMPin'bPropagateToChildren'"
+   Pins(7)="/Script/RigVMDeveloper.RigVMPin'CachedIndex'"
+End Object
+Begin Object Class=/Script/RigVMDeveloper.RigVMUnitNode Name="Seq" ExportPath="/Script/RigVMDeveloper.RigVMUnitNode'/Game/CR_Sample.CR_Sample:RigVMModel.Seq'"
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="ExecuteContext" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Seq.ExecuteContext'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="A" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Seq.A'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="B" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Seq.B'"
+   End Object
+   Begin Object Name="ExecuteContext" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Seq.ExecuteContext'"
+      Direction=Input
+      CPPType="FRigVMExecuteContext"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/RigVM.RigVMExecuteContext'"
+      CPPTypeObjectPath="/Script/RigVM.RigVMExecuteContext"
+      DefaultValue="()"
+   End Object
+   Begin Object Name="A" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Seq.A'"
+      Direction=Output
+      CPPType="FRigVMExecuteContext"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/RigVM.RigVMExecuteContext'"
+      CPPTypeObjectPath="/Script/RigVM.RigVMExecuteContext"
+      DefaultValue="()"
+   End Object
+   Begin Object Name="B" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Seq.B'"
+      Direction=Output
+      CPPType="FRigVMExecuteContext"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/RigVM.RigVMExecuteContext'"
+      CPPTypeObjectPath="/Script/RigVM.RigVMExecuteContext"
+      DefaultValue="()"
+   End Object
+   ResolvedFunctionName="FRigVMFunction_Sequence::Execute"
+   NodeTitle="Sequence"
+   Position=(X=250.000000,Y=0.000000)
+   Pins(0)="/Script/RigVMDeveloper.RigVMPin'ExecuteContext'"
+   Pins(1)="/Script/RigVMDeveloper.RigVMPin'A'"
+   Pins(2)="/Script/RigVMDeveloper.RigVMPin'B'"
+End Object
+Begin Object Class=/Script/RigVMDeveloper.RigVMUnitNode Name="Mul" ExportPath="/Script/RigVMDeveloper.RigVMUnitNode'/Game/CR_Sample.CR_Sample:RigVMModel.Mul'"
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="A" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Mul.A'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="B" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Mul.B'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Result" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Mul.Result'"
+   End Object
+   Begin Object Name="A" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Mul.A'"
+      Direction=Input
+      CPPType="float"
+      DefaultValue="1.000000"
+   End Object
+   Begin Object Name="B" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Mul.B'"
+      Direction=Input
+      CPPType="float"
+      DefaultValue="3.5"
+   End Object
+   Begin Object Name="Result" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Mul.Result'"
+      Direction=Output
+      CPPType="float"
+      DefaultValue="0.000000"
+   End Object
+   TemplateNotation="Multiply::Execute(in A,in B,out Result)"
+   ResolvedFunctionName="FRigVMFunction_MathFloatMul::Execute"
+   Position=(X=250.000000,Y=500.000000)
+   NodeColor=(R=0.050000,G=0.250000,B=0.050000,A=1.000000)
+   Pins(0)="/Script/RigVMDeveloper.RigVMPin'A'"
+   Pins(1)="/Script/RigVMDeveloper.RigVMPin'B'"
+   Pins(2)="/Script/RigVMDeveloper.RigVMPin'Result'"
+End Object
+Begin Object Class=/Script/RigVMDeveloper.RigVMUnitNode Name="VAdd" ExportPath="/Script/RigVMDeveloper.RigVMUnitNode'/Game/CR_Sample.CR_Sample:RigVMModel.VAdd'"
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="A" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.VAdd.A'"
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="X" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.VAdd.A.X'"
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Y" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.VAdd.A.Y'"
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Z" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.VAdd.A.Z'"
+      End Object
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="B" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.VAdd.B'"
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="X" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.VAdd.B.X'"
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Y" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.VAdd.B.Y'"
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Z" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.VAdd.B.Z'"
+      End Object
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Result" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.VAdd.Result'"
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="X" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.VAdd.Result.X'"
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Y" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.VAdd.Result.Y'"
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Z" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.VAdd.Result.Z'"
+      End Object
+   End Object
+   Begin Object Name="A" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.VAdd.A'"
+      Begin Object Name="X" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.VAdd.A.X'"
+         Direction=Input
+         CPPType="double"
+         DefaultValue="0.000000"
+      End Object
+      Begin Object Name="Y" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.VAdd.A.Y'"
+         Direction=Input
+         CPPType="double"
+         DefaultValue="0.000000"
+      End Object
+      Begin Object Name="Z" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.VAdd.A.Z'"
+         Direction=Input
+         CPPType="double"
+         DefaultValue="0.000000"
+      End Object
+      Direction=Input
+      bIsExpanded=True
+      CPPType="FVector"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.Vector'"
+      CPPTypeObjectPath="/Script/CoreUObject.Vector"
+      DefaultValue="(X=0.000000,Y=0.000000,Z=0.000000)"
+      SubPins(0)="/Script/RigVMDeveloper.RigVMPin'X'"
+      SubPins(1)="/Script/RigVMDeveloper.RigVMPin'Y'"
+      SubPins(2)="/Script/RigVMDeveloper.RigVMPin'Z'"
+   End Object
+   Begin Object Name="B" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.VAdd.B'"
+      Begin Object Name="X" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.VAdd.B.X'"
+         Direction=Input
+         CPPType="double"
+         DefaultValue="0.000000"
+      End Object
+      Begin Object Name="Y" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.VAdd.B.Y'"
+         Direction=Input
+         CPPType="double"
+         DefaultValue="0.000000"
+      End Object
+      Begin Object Name="Z" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.VAdd.B.Z'"
+         Direction=Input
+         CPPType="double"
+         DefaultValue="0.000000"
+      End Object
+      Direction=Input
+      CPPType="FVector"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.Vector'"
+      CPPTypeObjectPath="/Script/CoreUObject.Vector"
+      DefaultValue="(X=0.000000,Y=0.000000,Z=0.000000)"
+      SubPins(0)="/Script/RigVMDeveloper.RigVMPin'X'"
+      SubPins(1)="/Script/RigVMDeveloper.RigVMPin'Y'"
+      SubPins(2)="/Script/RigVMDeveloper.RigVMPin'Z'"
+   End Object
+   Begin Object Name="Result" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.VAdd.Result'"
+      Begin Object Name="X" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.VAdd.Result.X'"
+         Direction=Output
+         CPPType="double"
+         DefaultValue="0.000000"
+      End Object
+      Begin Object Name="Y" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.VAdd.Result.Y'"
+         Direction=Output
+         CPPType="double"
+         DefaultValue="0.000000"
+      End Object
+      Begin Object Name="Z" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.VAdd.Result.Z'"
+         Direction=Output
+         CPPType="double"
+         DefaultValue="0.000000"
+      End Object
+      Direction=Output
+      CPPType="FVector"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.Vector'"
+      CPPTypeObjectPath="/Script/CoreUObject.Vector"
+      DefaultValue="(X=0.000000,Y=0.000000,Z=0.000000)"
+      SubPins(0)="/Script/RigVMDeveloper.RigVMPin'X'"
+      SubPins(1)="/Script/RigVMDeveloper.RigVMPin'Y'"
+      SubPins(2)="/Script/RigVMDeveloper.RigVMPin'Z'"
+   End Object
+   TemplateNotation="Add::Execute(in A,in B,out Result)"
+   ResolvedFunctionName="FRigVMFunction_MathVectorAdd::Execute"
+   Position=(X=500.000000,Y=500.000000)
+   NodeColor=(R=0.050000,G=0.250000,B=0.050000,A=1.000000)
+   Pins(0)="/Script/RigVMDeveloper.RigVMPin'A'"
+   Pins(1)="/Script/RigVMDeveloper.RigVMPin'B'"
+   Pins(2)="/Script/RigVMDeveloper.RigVMPin'Result'"
+End Object
+Begin Object Class=/Script/RigVMDeveloper.RigVMUnitNode Name="Branch" ExportPath="/Script/RigVMDeveloper.RigVMUnitNode'/Game/CR_Sample.CR_Sample:RigVMModel.Branch'"
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="ExecuteContext" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Branch.ExecuteContext'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Condition" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Branch.Condition'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="True" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Branch.True'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="False" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Branch.False'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Completed" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Branch.Completed'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="BlockToRun" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Branch.BlockToRun'"
+   End Object
+   Begin Object Name="ExecuteContext" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Branch.ExecuteContext'"
+      Direction=Input
+      CPPType="FRigVMExecuteContext"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/RigVM.RigVMExecuteContext'"
+      CPPTypeObjectPath="/Script/RigVM.RigVMExecuteContext"
+      DefaultValue="()"
+   End Object
+   Begin Object Name="Condition" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Branch.Condition'"
+      Direction=Input
+      CPPType="bool"
+      DefaultValue="False"
+   End Object
+   Begin Object Name="True" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Branch.True'"
+      Direction=Output
+      CPPType="FRigVMExecuteContext"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/RigVM.RigVMExecuteContext'"
+      CPPTypeObjectPath="/Script/RigVM.RigVMExecuteContext"
+      DefaultValue="()"
+   End Object
+   Begin Object Name="False" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Branch.False'"
+      Direction=Output
+      CPPType="FRigVMExecuteContext"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/RigVM.RigVMExecuteContext'"
+      CPPTypeObjectPath="/Script/RigVM.RigVMExecuteContext"
+      DefaultValue="()"
+   End Object
+   Begin Object Name="Completed" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Branch.Completed'"
+      Direction=Output
+      CPPType="FRigVMExecuteContext"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/RigVM.RigVMExecuteContext'"
+      CPPTypeObjectPath="/Script/RigVM.RigVMExecuteContext"
+      DefaultValue="()"
+   End Object
+   Begin Object Name="BlockToRun" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Branch.BlockToRun'"
+      Direction=Hidden
+      CPPType="FName"
+      DefaultValue="None"
+      DefaultValueType=Unset
+   End Object
+   ResolvedFunctionName="FRigVMFunction_ControlFlowBranch::Execute"
+   NodeTitle="Branch"
+   Position=(X=1100.000000,Y=0.000000)
+   NodeColor=(R=0.000000,G=0.000000,B=0.000000,A=1.000000)
+   Pins(0)="/Script/RigVMDeveloper.RigVMPin'ExecuteContext'"
+   Pins(1)="/Script/RigVMDeveloper.RigVMPin'Condition'"
+   Pins(2)="/Script/RigVMDeveloper.RigVMPin'True'"
+   Pins(3)="/Script/RigVMDeveloper.RigVMPin'False'"
+   Pins(4)="/Script/RigVMDeveloper.RigVMPin'Completed'"
+   Pins(5)="/Script/RigVMDeveloper.RigVMPin'BlockToRun'"
+End Object
+Begin Object Class=/Script/RigVMDeveloper.RigVMUnitNode Name="Dbg" ExportPath="/Script/RigVMDeveloper.RigVMUnitNode'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg'"
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="ExecutePin" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.ExecutePin'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="DebugDrawSettings" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.DebugDrawSettings'"
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="DepthPriority" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.DebugDrawSettings.DepthPriority'"
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Lifetime" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.DebugDrawSettings.Lifetime'"
+      End Object
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="A" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.A'"
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="X" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.A.X'"
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Y" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.A.Y'"
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Z" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.A.Z'"
+      End Object
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="B" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.B'"
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="X" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.B.X'"
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Y" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.B.Y'"
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Z" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.B.Z'"
+      End Object
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Color" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.Color'"
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="R" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.Color.R'"
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="G" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.Color.G'"
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="B" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.Color.B'"
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="A" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.Color.A'"
+      End Object
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Thickness" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.Thickness'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="WorldOffset" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.WorldOffset'"
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Rotation" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.WorldOffset.Rotation'"
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Translation" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.WorldOffset.Translation'"
+         Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="X" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.WorldOffset.Translation.X'"
+         End Object
+         Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Y" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.WorldOffset.Translation.Y'"
+         End Object
+         Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Z" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.WorldOffset.Translation.Z'"
+         End Object
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Scale3D" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.WorldOffset.Scale3D'"
+         Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="X" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.WorldOffset.Scale3D.X'"
+         End Object
+         Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Y" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.WorldOffset.Scale3D.Y'"
+         End Object
+         Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Z" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.WorldOffset.Scale3D.Z'"
+         End Object
+      End Object
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="bEnabled" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.bEnabled'"
+   End Object
+   Begin Object Name="ExecutePin" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.ExecutePin'"
+      Direction=IO
+      CPPType="FRigVMExecuteContext"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/RigVM.RigVMExecuteContext'"
+      CPPTypeObjectPath="/Script/RigVM.RigVMExecuteContext"
+      DefaultValue="()"
+   End Object
+   Begin Object Name="DebugDrawSettings" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.DebugDrawSettings'"
+      Begin Object Name="DepthPriority" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.DebugDrawSettings.DepthPriority'"
+         Direction=Input
+         CPPType="ESceneDepthPriorityGroup"
+         CPPTypeObject="/Script/CoreUObject.Enum'/Script/Engine.ESceneDepthPriorityGroup'"
+         CPPTypeObjectPath="/Script/Engine.ESceneDepthPriorityGroup"
+         DefaultValue="SDPG_Foreground"
+      End Object
+      Begin Object Name="Lifetime" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.DebugDrawSettings.Lifetime'"
+         Direction=Input
+         CPPType="float"
+         DefaultValue="-1.000000"
+      End Object
+      Direction=Input
+      CPPType="FRigVMDebugDrawSettings"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/RigVM.RigVMDebugDrawSettings'"
+      CPPTypeObjectPath="/Script/RigVM.RigVMDebugDrawSettings"
+      SubPins(0)="/Script/RigVMDeveloper.RigVMPin'DepthPriority'"
+      SubPins(1)="/Script/RigVMDeveloper.RigVMPin'Lifetime'"
+   End Object
+   Begin Object Name="A" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.A'"
+      Begin Object Name="X" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.A.X'"
+         Direction=Input
+         CPPType="double"
+         DefaultValue="0.000000"
+      End Object
+      Begin Object Name="Y" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.A.Y'"
+         Direction=Input
+         CPPType="double"
+         DefaultValue="0.000000"
+      End Object
+      Begin Object Name="Z" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.A.Z'"
+         Direction=Input
+         CPPType="double"
+         DefaultValue="0.000000"
+      End Object
+      Direction=Input
+      CPPType="FVector"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.Vector'"
+      CPPTypeObjectPath="/Script/CoreUObject.Vector"
+      SubPins(0)="/Script/RigVMDeveloper.RigVMPin'X'"
+      SubPins(1)="/Script/RigVMDeveloper.RigVMPin'Y'"
+      SubPins(2)="/Script/RigVMDeveloper.RigVMPin'Z'"
+   End Object
+   Begin Object Name="B" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.B'"
+      Begin Object Name="X" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.B.X'"
+         Direction=Input
+         CPPType="double"
+         DefaultValue="0.000000"
+      End Object
+      Begin Object Name="Y" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.B.Y'"
+         Direction=Input
+         CPPType="double"
+         DefaultValue="0.000000"
+      End Object
+      Begin Object Name="Z" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.B.Z'"
+         Direction=Input
+         CPPType="double"
+         DefaultValue="0.000000"
+      End Object
+      Direction=Input
+      CPPType="FVector"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.Vector'"
+      CPPTypeObjectPath="/Script/CoreUObject.Vector"
+      SubPins(0)="/Script/RigVMDeveloper.RigVMPin'X'"
+      SubPins(1)="/Script/RigVMDeveloper.RigVMPin'Y'"
+      SubPins(2)="/Script/RigVMDeveloper.RigVMPin'Z'"
+   End Object
+   Begin Object Name="Color" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.Color'"
+      Begin Object Name="R" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.Color.R'"
+         Direction=Input
+         CPPType="float"
+         DefaultValue="1.000000"
+      End Object
+      Begin Object Name="G" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.Color.G'"
+         Direction=Input
+         CPPType="float"
+         DefaultValue="0.000000"
+      End Object
+      Begin Object Name="B" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.Color.B'"
+         Direction=Input
+         CPPType="float"
+         DefaultValue="0.000000"
+      End Object
+      Begin Object Name="A" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.Color.A'"
+         Direction=Input
+         CPPType="float"
+         DefaultValue="1.000000"
+      End Object
+      Direction=Input
+      CPPType="FLinearColor"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.LinearColor'"
+      CPPTypeObjectPath="/Script/CoreUObject.LinearColor"
+      SubPins(0)="/Script/RigVMDeveloper.RigVMPin'R'"
+      SubPins(1)="/Script/RigVMDeveloper.RigVMPin'G'"
+      SubPins(2)="/Script/RigVMDeveloper.RigVMPin'B'"
+      SubPins(3)="/Script/RigVMDeveloper.RigVMPin'A'"
+   End Object
+   Begin Object Name="Thickness" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.Thickness'"
+      Direction=Input
+      CPPType="float"
+      DefaultValue="0.000000"
+   End Object
+   Begin Object Name="WorldOffset" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.WorldOffset'"
+      Begin Object Name="Rotation" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.WorldOffset.Rotation'"
+         Direction=Input
+         CPPType="FQuat"
+         CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.Quat'"
+         CPPTypeObjectPath="/Script/CoreUObject.Quat"
+         DefaultValue="(X=0.000000,Y=0.000000,Z=0.000000,W=1.000000)"
+      End Object
+      Begin Object Name="Translation" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.WorldOffset.Translation'"
+         Begin Object Name="X" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.WorldOffset.Translation.X'"
+            Direction=Input
+            CPPType="double"
+            DefaultValue="0.000000"
+         End Object
+         Begin Object Name="Y" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.WorldOffset.Translation.Y'"
+            Direction=Input
+            CPPType="double"
+            DefaultValue="0.000000"
+         End Object
+         Begin Object Name="Z" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.WorldOffset.Translation.Z'"
+            Direction=Input
+            CPPType="double"
+            DefaultValue="0.000000"
+         End Object
+         Direction=Input
+         CPPType="FVector"
+         CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.Vector'"
+         CPPTypeObjectPath="/Script/CoreUObject.Vector"
+         SubPins(0)="/Script/RigVMDeveloper.RigVMPin'X'"
+         SubPins(1)="/Script/RigVMDeveloper.RigVMPin'Y'"
+         SubPins(2)="/Script/RigVMDeveloper.RigVMPin'Z'"
+      End Object
+      Begin Object Name="Scale3D" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.WorldOffset.Scale3D'"
+         Begin Object Name="X" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.WorldOffset.Scale3D.X'"
+            Direction=Input
+            CPPType="double"
+            DefaultValue="1.000000"
+         End Object
+         Begin Object Name="Y" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.WorldOffset.Scale3D.Y'"
+            Direction=Input
+            CPPType="double"
+            DefaultValue="1.000000"
+         End Object
+         Begin Object Name="Z" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.WorldOffset.Scale3D.Z'"
+            Direction=Input
+            CPPType="double"
+            DefaultValue="1.000000"
+         End Object
+         Direction=Input
+         CPPType="FVector"
+         CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.Vector'"
+         CPPTypeObjectPath="/Script/CoreUObject.Vector"
+         SubPins(0)="/Script/RigVMDeveloper.RigVMPin'X'"
+         SubPins(1)="/Script/RigVMDeveloper.RigVMPin'Y'"
+         SubPins(2)="/Script/RigVMDeveloper.RigVMPin'Z'"
+      End Object
+      Direction=Input
+      CPPType="FTransform"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.Transform'"
+      CPPTypeObjectPath="/Script/CoreUObject.Transform"
+      SubPins(0)="/Script/RigVMDeveloper.RigVMPin'Rotation'"
+      SubPins(1)="/Script/RigVMDeveloper.RigVMPin'Translation'"
+      SubPins(2)="/Script/RigVMDeveloper.RigVMPin'Scale3D'"
+   End Object
+   Begin Object Name="bEnabled" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Dbg.bEnabled'"
+      Direction=Input
+      CPPType="bool"
+      DefaultValue="True"
+   End Object
+   ResolvedFunctionName="FRigVMFunction_DebugLineNoSpace::Execute"
+   NodeTitle="Draw Line"
+   Position=(X=1400.000000,Y=0.000000)
+   NodeColor=(R=0.830770,G=0.846873,B=0.049707,A=1.000000)
+   Pins(0)="/Script/RigVMDeveloper.RigVMPin'ExecutePin'"
+   Pins(1)="/Script/RigVMDeveloper.RigVMPin'DebugDrawSettings'"
+   Pins(2)="/Script/RigVMDeveloper.RigVMPin'A'"
+   Pins(3)="/Script/RigVMDeveloper.RigVMPin'B'"
+   Pins(4)="/Script/RigVMDeveloper.RigVMPin'Color'"
+   Pins(5)="/Script/RigVMDeveloper.RigVMPin'Thickness'"
+   Pins(6)="/Script/RigVMDeveloper.RigVMPin'WorldOffset'"
+   Pins(7)="/Script/RigVMDeveloper.RigVMPin'bEnabled'"
+End Object
+Begin Object Class=/Script/RigVMDeveloper.RigVMUnitNode Name="QMul" ExportPath="/Script/RigVMDeveloper.RigVMUnitNode'/Game/CR_Sample.CR_Sample:RigVMModel.QMul'"
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="A" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.QMul.A'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="B" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.QMul.B'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Result" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.QMul.Result'"
+   End Object
+   Begin Object Name="A" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.QMul.A'"
+      Direction=Input
+      CPPType="FQuat"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.Quat'"
+      CPPTypeObjectPath="/Script/CoreUObject.Quat"
+      DefaultValue="(X=0.000000,Y=0.000000,Z=0.000000,W=1.000000)"
+   End Object
+   Begin Object Name="B" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.QMul.B'"
+      Direction=Input
+      CPPType="FQuat"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.Quat'"
+      CPPTypeObjectPath="/Script/CoreUObject.Quat"
+      DefaultValue="(X=0.000000,Y=0.000000,Z=0.000000,W=1.000000)"
+   End Object
+   Begin Object Name="Result" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.QMul.Result'"
+      Direction=Output
+      CPPType="FQuat"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.Quat'"
+      CPPTypeObjectPath="/Script/CoreUObject.Quat"
+      DefaultValue="(X=0.000000,Y=0.000000,Z=0.000000,W=1.000000)"
+   End Object
+   TemplateNotation="Multiply::Execute(in A,in B,out Result)"
+   ResolvedFunctionName="FRigVMFunction_MathQuaternionMul::Execute"
+   Position=(X=800.000000,Y=700.000000)
+   NodeColor=(R=0.050000,G=0.250000,B=0.050000,A=1.000000)
+   Pins(0)="/Script/RigVMDeveloper.RigVMPin'A'"
+   Pins(1)="/Script/RigVMDeveloper.RigVMPin'B'"
+   Pins(2)="/Script/RigVMDeveloper.RigVMPin'Result'"
+End Object
+Begin Object Class=/Script/RigVMDeveloper.RigVMVariableNode Name="GetSpeed" ExportPath="/Script/RigVMDeveloper.RigVMVariableNode'/Game/CR_Sample.CR_Sample:RigVMModel.GetSpeed'"
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Value" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetSpeed.Value'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Variable" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetSpeed.Variable'"
+   End Object
+   Begin Object Name="Value" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetSpeed.Value'"
+      Direction=Output
+      CPPType="float"
+      DefaultValueType=Unset
+   End Object
+   Begin Object Name="Variable" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.GetSpeed.Variable'"
+      Direction=Hidden
+      CPPType="FName"
+      DefaultValue="Speed"
+      CustomWidgetName="VariableName"
+   End Object
+   VariableGuid=E55C7D704BDF1B95E2ED0CA6DCE211E6
+   Position=(X=0.000000,Y=500.000000)
+   Pins(0)="/Script/RigVMDeveloper.RigVMPin'Variable'"
+   Pins(1)="/Script/RigVMDeveloper.RigVMPin'Value'"
+End Object
+Begin Object Class=/Script/RigVMDeveloper.RigVMVariableNode Name="SetSpeed" ExportPath="/Script/RigVMDeveloper.RigVMVariableNode'/Game/CR_Sample.CR_Sample:RigVMModel.SetSpeed'"
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Value" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetSpeed.Value'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Variable" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetSpeed.Variable'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="ExecuteContext" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetSpeed.ExecuteContext'"
+   End Object
+   Begin Object Name="Value" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetSpeed.Value'"
+      Direction=Input
+      CPPType="float"
+      DefaultValueType=Unset
+   End Object
+   Begin Object Name="Variable" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetSpeed.Variable'"
+      Direction=Hidden
+      CPPType="FName"
+      DefaultValue="Speed"
+      CustomWidgetName="VariableName"
+   End Object
+   Begin Object Name="ExecuteContext" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.SetSpeed.ExecuteContext'"
+      DisplayName="Execute"
+      Direction=IO
+      CPPType="FRigVMExecuteContext"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/RigVM.RigVMExecuteContext'"
+      CPPTypeObjectPath="/Script/RigVM.RigVMExecuteContext"
+   End Object
+   VariableGuid=E55C7D704BDF1B95E2ED0CA6DCE211E6
+   Position=(X=1400.000000,Y=300.000000)
+   Pins(0)="/Script/RigVMDeveloper.RigVMPin'ExecuteContext'"
+   Pins(1)="/Script/RigVMDeveloper.RigVMPin'Variable'"
+   Pins(2)="/Script/RigVMDeveloper.RigVMPin'Value'"
+End Object
+Begin Object Class=/Script/RigVMDeveloper.RigVMRerouteNode Name="Reroute" ExportPath="/Script/RigVMDeveloper.RigVMRerouteNode'/Game/CR_Sample.CR_Sample:RigVMModel.Reroute'"
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Value" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Reroute.Value'"
+   End Object
+   Begin Object Name="Value" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Reroute.Value'"
+      Direction=IO
+      bIsExpanded=True
+      CPPType="FTransform"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.Transform'"
+      CPPTypeObjectPath="/Script/CoreUObject.Transform"
+      DefaultValue="(Rotation=(X=0.000000,Y=0.000000,Z=0.000000,W=1.000000),Translation=(X=0.000000,Y=0.000000,Z=0.000000),Scale3D=(X=1.000000,Y=1.000000,Z=1.000000))"
+   End Object
+   Position=(X=400.000000,Y=250.000000)
+   Pins(0)="/Script/RigVMDeveloper.RigVMPin'Value'"
+End Object
+Begin Object Class=/Script/RigVMDeveloper.RigVMRerouteNode Name="FreeKnot" ExportPath="/Script/RigVMDeveloper.RigVMRerouteNode'/Game/CR_Sample.CR_Sample:RigVMModel.FreeKnot'"
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Value" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.FreeKnot.Value'"
+   End Object
+   Begin Object Name="Value" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.FreeKnot.Value'"
+      Direction=IO
+      CPPType="float"
+      DefaultValue="1.0"
+   End Object
+   Position=(X=700.000000,Y=800.000000)
+   Pins(0)="/Script/RigVMDeveloper.RigVMPin'Value'"
+End Object
+Begin Object Class=/Script/RigVMDeveloper.RigVMCommentNode Name="Note" ExportPath="/Script/RigVMDeveloper.RigVMCommentNode'/Game/CR_Sample.CR_Sample:RigVMModel.Note'"
+   CommentText="Move the spine"
+   Position=(X=-50.000000,Y=-100.000000)
+   Size=(X=900.000000,Y=450.000000)
+   NodeColor=(R=0.100000,G=0.300000,B=0.600000,A=1.000000)
+   NodeColorType=UserDefined
+End Object
+Begin Object Class=/Script/RigVMDeveloper.RigVMDispatchNode Name="Each" ExportPath="/Script/RigVMDeveloper.RigVMDispatchNode'/Game/CR_Sample.CR_Sample:RigVMModel.Each'"
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Completed" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Each.Completed'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="BlockToRun" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Each.BlockToRun'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Ratio" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Each.Ratio'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Count" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Each.Count'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Index" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Each.Index'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Element" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Each.Element'"
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Z" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Each.Element.Z'"
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Y" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Each.Element.Y'"
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="X" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Each.Element.X'"
+      End Object
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Array" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Each.Array'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="ExecuteContext" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Each.ExecuteContext'"
+   End Object
+   Begin Object Name="Completed" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Each.Completed'"
+      Direction=Output
+      CPPType="FRigVMExecuteContext"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/RigVM.RigVMExecuteContext'"
+      CPPTypeObjectPath="/Script/RigVM.RigVMExecuteContext"
+   End Object
+   Begin Object Name="BlockToRun" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Each.BlockToRun'"
+      Direction=Hidden
+      CPPType="FName"
+      DefaultValue="None"
+   End Object
+   Begin Object Name="Ratio" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Each.Ratio'"
+      Direction=Output
+      CPPType="float"
+      DefaultValue="0.000000"
+   End Object
+   Begin Object Name="Count" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Each.Count'"
+      Direction=Output
+      CPPType="int32"
+      DefaultValue="0"
+   End Object
+   Begin Object Name="Index" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Each.Index'"
+      Direction=Output
+      CPPType="int32"
+      DefaultValue="0"
+   End Object
+   Begin Object Name="Element" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Each.Element'"
+      Begin Object Name="Z" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Each.Element.Z'"
+         Direction=Output
+         CPPType="double"
+         DefaultValue="0.000000"
+      End Object
+      Begin Object Name="Y" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Each.Element.Y'"
+         Direction=Output
+         CPPType="double"
+         DefaultValue="0.000000"
+      End Object
+      Begin Object Name="X" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Each.Element.X'"
+         Direction=Output
+         CPPType="double"
+         DefaultValue="0.000000"
+      End Object
+      Direction=Output
+      CPPType="FVector"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.Vector'"
+      CPPTypeObjectPath="/Script/CoreUObject.Vector"
+      DefaultValue="(X=0.000000,Y=0.000000,Z=0.000000)"
+      SubPins(0)="/Script/RigVMDeveloper.RigVMPin'X'"
+      SubPins(1)="/Script/RigVMDeveloper.RigVMPin'Y'"
+      SubPins(2)="/Script/RigVMDeveloper.RigVMPin'Z'"
+   End Object
+   Begin Object Name="Array" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Each.Array'"
+      Direction=Input
+      bIsDynamicArray=True
+      CPPType="TArray<FVector>"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.Vector'"
+      CPPTypeObjectPath="/Script/CoreUObject.Vector"
+      DefaultValue="()"
+   End Object
+   Begin Object Name="ExecuteContext" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Each.ExecuteContext'"
+      DisplayName="Execute"
+      Direction=IO
+      CPPType="FRigVMExecuteContext"
+      CPPTypeObject="/Script/CoreUObject.ScriptStruct'/Script/RigVM.RigVMExecuteContext'"
+      CPPTypeObjectPath="/Script/RigVM.RigVMExecuteContext"
+   End Object
+   TemplateNotation="DISPATCH_RigVMDispatch_ArrayIterator(in Array,out Element,out Index,out Count,out Ratio)"
+   ResolvedFunctionName="DISPATCH_RigVMDispatch_ArrayIterator::Array:TArray<FVector>,Element:FVector,Index:int32,Count:int32,Ratio:float,BlockToRun:FName"
+   Position=(X=1700.000000,Y=0.000000)
+   Pins(0)="/Script/RigVMDeveloper.RigVMPin'ExecuteContext'"
+   Pins(1)="/Script/RigVMDeveloper.RigVMPin'Array'"
+   Pins(2)="/Script/RigVMDeveloper.RigVMPin'Element'"
+   Pins(3)="/Script/RigVMDeveloper.RigVMPin'Index'"
+   Pins(4)="/Script/RigVMDeveloper.RigVMPin'Count'"
+   Pins(5)="/Script/RigVMDeveloper.RigVMPin'Ratio'"
+   Pins(6)="/Script/RigVMDeveloper.RigVMPin'BlockToRun'"
+   Pins(7)="/Script/RigVMDeveloper.RigVMPin'Completed'"
+End Object
+Begin Object Class=/Script/RigVMDeveloper.RigVMEnumNode Name="Enum" ExportPath="/Script/RigVMDeveloper.RigVMEnumNode'/Game/CR_Sample.CR_Sample:RigVMModel.Enum'"
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="EnumIndex" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Enum.EnumIndex'"
+   End Object
+   Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="EnumValue" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Enum.EnumValue'"
+   End Object
+   Begin Object Name="EnumIndex" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Enum.EnumIndex'"
+      DisplayName="Result"
+      Direction=Output
+      CPPType="int32"
+      DefaultValueType=Unset
+   End Object
+   Begin Object Name="EnumValue" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Enum.EnumValue'"
+      Direction=Visible
+      CPPType="ERigElementType"
+      CPPTypeObject="/Script/CoreUObject.Enum'/Script/ControlRig.ERigElementType'"
+      CPPTypeObjectPath="/Script/ControlRig.ERigElementType"
+      DefaultValue="None"
+   End Object
+   Position=(X=300.000000,Y=1300.000000)
+   Pins(0)="/Script/RigVMDeveloper.RigVMPin'EnumValue'"
+   Pins(1)="/Script/RigVMDeveloper.RigVMPin'EnumIndex'"
+End Object
+Begin Object Class=/Script/RigVMDeveloper.RigVMCollapseNode Name="Grouped" ExportPath="/Script/RigVMDeveloper.RigVMCollapseNode'/Game/CR_Sample.CR_Sample:RigVMModel.Grouped'"
+   Begin Object Class=/Script/RigVMDeveloper.RigVMGraph Name="Grouped_ContainedGraph" ExportPath="/Script/RigVMDeveloper.RigVMGraph'/Game/CR_Sample.CR_Sample:RigVMModel.Grouped.Grouped_ContainedGraph'"
+      Begin Object Class=/Script/RigVMDeveloper.RigVMLink Name="RigVMLink_10" ExportPath="/Script/RigVMDeveloper.RigVMLink'/Game/CR_Sample.CR_Sample:RigVMModel.Grouped.Grouped_ContainedGraph.RigVMLink_10'"
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMUnitNode Name="Sub1" ExportPath="/Script/RigVMDeveloper.RigVMUnitNode'/Game/CR_Sample.CR_Sample:RigVMModel.Grouped.Grouped_ContainedGraph.Sub1'"
+         Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="A" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Grouped.Grouped_ContainedGraph.Sub1.A'"
+         End Object
+         Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="B" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Grouped.Grouped_ContainedGraph.Sub1.B'"
+         End Object
+         Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Result" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Grouped.Grouped_ContainedGraph.Sub1.Result'"
+         End Object
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMUnitNode Name="Add1" ExportPath="/Script/RigVMDeveloper.RigVMUnitNode'/Game/CR_Sample.CR_Sample:RigVMModel.Grouped.Grouped_ContainedGraph.Add1'"
+         Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="A" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Grouped.Grouped_ContainedGraph.Add1.A'"
+         End Object
+         Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="B" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Grouped.Grouped_ContainedGraph.Add1.B'"
+         End Object
+         Begin Object Class=/Script/RigVMDeveloper.RigVMPin Name="Result" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Grouped.Grouped_ContainedGraph.Add1.Result'"
+         End Object
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMFunctionReturnNode Name="Return" ExportPath="/Script/RigVMDeveloper.RigVMFunctionReturnNode'/Game/CR_Sample.CR_Sample:RigVMModel.Grouped.Grouped_ContainedGraph.Return'"
+      End Object
+      Begin Object Class=/Script/RigVMDeveloper.RigVMFunctionEntryNode Name="Entry" ExportPath="/Script/RigVMDeveloper.RigVMFunctionEntryNode'/Game/CR_Sample.CR_Sample:RigVMModel.Grouped.Grouped_ContainedGraph.Entry'"
+      End Object
+   End Object
+   Begin Object Name="Grouped_ContainedGraph" ExportPath="/Script/RigVMDeveloper.RigVMGraph'/Game/CR_Sample.CR_Sample:RigVMModel.Grouped.Grouped_ContainedGraph'"
+      Begin Object Name="RigVMLink_10" ExportPath="/Script/RigVMDeveloper.RigVMLink'/Game/CR_Sample.CR_Sample:RigVMModel.Grouped.Grouped_ContainedGraph.RigVMLink_10'"
+         SourcePinPath="Add1.Result"
+         TargetPinPath="Sub1.A"
+      End Object
+      Begin Object Name="Sub1" ExportPath="/Script/RigVMDeveloper.RigVMUnitNode'/Game/CR_Sample.CR_Sample:RigVMModel.Grouped.Grouped_ContainedGraph.Sub1'"
+         Begin Object Name="A" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Grouped.Grouped_ContainedGraph.Sub1.A'"
+            Direction=Input
+            CPPType="float"
+            DefaultValue="0.000000"
+         End Object
+         Begin Object Name="B" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Grouped.Grouped_ContainedGraph.Sub1.B'"
+            Direction=Input
+            CPPType="float"
+            DefaultValue="0.000000"
+         End Object
+         Begin Object Name="Result" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Grouped.Grouped_ContainedGraph.Sub1.Result'"
+            Direction=Output
+            CPPType="float"
+            DefaultValue="0.000000"
+         End Object
+         TemplateNotation="Subtract::Execute(in A,in B,out Result)"
+         ResolvedFunctionName="FRigVMFunction_MathFloatSub::Execute"
+         Position=(X=150.000000,Y=0.000000)
+         NodeColor=(R=0.050000,G=0.250000,B=0.050000,A=1.000000)
+         Pins(0)="/Script/RigVMDeveloper.RigVMPin'A'"
+         Pins(1)="/Script/RigVMDeveloper.RigVMPin'B'"
+         Pins(2)="/Script/RigVMDeveloper.RigVMPin'Result'"
+      End Object
+      Begin Object Name="Add1" ExportPath="/Script/RigVMDeveloper.RigVMUnitNode'/Game/CR_Sample.CR_Sample:RigVMModel.Grouped.Grouped_ContainedGraph.Add1'"
+         Begin Object Name="A" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Grouped.Grouped_ContainedGraph.Add1.A'"
+            Direction=Input
+            CPPType="float"
+            DefaultValue="0.000000"
+         End Object
+         Begin Object Name="B" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Grouped.Grouped_ContainedGraph.Add1.B'"
+            Direction=Input
+            CPPType="float"
+            DefaultValue="0.000000"
+         End Object
+         Begin Object Name="Result" ExportPath="/Script/RigVMDeveloper.RigVMPin'/Game/CR_Sample.CR_Sample:RigVMModel.Grouped.Grouped_ContainedGraph.Add1.Result'"
+            Direction=Output
+            CPPType="float"
+            DefaultValue="0.000000"
+         End Object
+         TemplateNotation="Add::Execute(in A,in B,out Result)"
+         ResolvedFunctionName="FRigVMFunction_MathFloatAdd::Execute"
+         Position=(X=-150.000000,Y=0.000000)
+         NodeColor=(R=0.050000,G=0.250000,B=0.050000,A=1.000000)
+         Pins(0)="/Script/RigVMDeveloper.RigVMPin'A'"
+         Pins(1)="/Script/RigVMDeveloper.RigVMPin'B'"
+         Pins(2)="/Script/RigVMDeveloper.RigVMPin'Result'"
+      End Object
+      Begin Object Name="Return" ExportPath="/Script/RigVMDeveloper.RigVMFunctionReturnNode'/Game/CR_Sample.CR_Sample:RigVMModel.Grouped.Grouped_ContainedGraph.Return'"
+         Position=(X=450.000000,Y=0.000000)
+      End Object
+      Begin Object Name="Entry" ExportPath="/Script/RigVMDeveloper.RigVMFunctionEntryNode'/Game/CR_Sample.CR_Sample:RigVMModel.Grouped.Grouped_ContainedGraph.Entry'"
+         Position=(X=-400.000000,Y=-0.000000)
+      End Object
+      Nodes(0)="/Script/RigVMDeveloper.RigVMFunctionEntryNode'Entry'"
+      Nodes(1)="/Script/RigVMDeveloper.RigVMFunctionReturnNode'Return'"
+      Nodes(2)="/Script/RigVMDeveloper.RigVMUnitNode'Add1'"
+      Nodes(3)="/Script/RigVMDeveloper.RigVMUnitNode'Sub1'"
+      Links(0)="/Script/RigVMDeveloper.RigVMLink'RigVMLink_10'"
+      SchemaClass="/Script/CoreUObject.Class'/Script/ControlRigDeveloper.ControlRigSchema'"
+   End Object
+   ContainedGraph="/Script/RigVMDeveloper.RigVMGraph'Grouped_ContainedGraph'"
+   Position=(X=950.000000,Y=900.000000)
+End Object
+Begin Object Class=/Script/RigVMDeveloper.RigVMLink Name="RigVMLink_0" ExportPath="/Script/RigVMDeveloper.RigVMLink'/Game/CR_Sample.CR_Sample:RigVMModel.RigVMLink_0'"
+   SourcePinPath="Begin.ExecutePin"
+   TargetPinPath="Seq.ExecuteContext"
+End Object
+Begin Object Class=/Script/RigVMDeveloper.RigVMLink Name="RigVMLink_1" ExportPath="/Script/RigVMDeveloper.RigVMLink'/Game/CR_Sample.CR_Sample:RigVMModel.RigVMLink_1'"
+   SourcePinPath="Seq.A"
+   TargetPinPath="SetXf.ExecutePin"
+End Object
+Begin Object Class=/Script/RigVMDeveloper.RigVMLink Name="RigVMLink_2" ExportPath="/Script/RigVMDeveloper.RigVMLink'/Game/CR_Sample.CR_Sample:RigVMModel.RigVMLink_2'"
+   SourcePinPath="SetXf.ExecutePin"
+   TargetPinPath="Branch.ExecuteContext"
+End Object
+Begin Object Class=/Script/RigVMDeveloper.RigVMLink Name="RigVMLink_4" ExportPath="/Script/RigVMDeveloper.RigVMLink'/Game/CR_Sample.CR_Sample:RigVMModel.RigVMLink_4'"
+   SourcePinPath="GetSpeed.Value"
+   TargetPinPath="Mul.A"
+End Object
+Begin Object Class=/Script/RigVMDeveloper.RigVMLink Name="RigVMLink_5" ExportPath="/Script/RigVMDeveloper.RigVMLink'/Game/CR_Sample.CR_Sample:RigVMModel.RigVMLink_5'"
+   SourcePinPath="Mul.Result"
+   TargetPinPath="VAdd.A.X"
+End Object
+Begin Object Class=/Script/RigVMDeveloper.RigVMLink Name="RigVMLink_6" ExportPath="/Script/RigVMDeveloper.RigVMLink'/Game/CR_Sample.CR_Sample:RigVMModel.RigVMLink_6'"
+   SourcePinPath="GetXf.Transform.Translation"
+   TargetPinPath="VAdd.B"
+End Object
+Begin Object Class=/Script/RigVMDeveloper.RigVMLink Name="RigVMLink_7" ExportPath="/Script/RigVMDeveloper.RigVMLink'/Game/CR_Sample.CR_Sample:RigVMModel.RigVMLink_7'"
+   SourcePinPath="Mul.Result"
+   TargetPinPath="SetSpeed.Value"
+End Object
+Begin Object Class=/Script/RigVMDeveloper.RigVMLink Name="RigVMLink_8" ExportPath="/Script/RigVMDeveloper.RigVMLink'/Game/CR_Sample.CR_Sample:RigVMModel.RigVMLink_8'"
+   SourcePinPath="Reroute.Value"
+   TargetPinPath="SetXf.Value"
+End Object
+Begin Object Class=/Script/RigVMDeveloper.RigVMLink Name="RigVMLink_9" ExportPath="/Script/RigVMDeveloper.RigVMLink'/Game/CR_Sample.CR_Sample:RigVMModel.RigVMLink_9'"
+   SourcePinPath="GetXf.Transform"
+   TargetPinPath="Reroute.Value"
+End Object

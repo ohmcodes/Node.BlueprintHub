@@ -77,6 +77,16 @@ find it like any other. `thumbnail.ts` places the same dot by its own numbers: k
 variable list's set and map icons. A Map is two layers, key colour and value colour. `resolveWildcards` (`kinds.js`)
 gives unresolved wildcard pins the wired type on the parsed pins only, never in the text; `thumbnail.ts` calls it too.
 
+**Control Rig graphs** (`public/js/viewer/rigvm.js`) use a different text from Blueprints: UObject export of
+`URigVMController::ExportNodesToText`. Every pin is its own nested block, sub pins inside, each written twice (an empty
+`Class=` declaration, then the values); wires are `RigVMLink` blocks naming pin paths (`GetXf.Transform.Translation`);
+order comes from the `Pins(n)` and `SubPins(n)` lists. `parseNodes` hands such text to `parseRig`, which returns the
+same nodes and pins as a Blueprint, so the summary, diff, thumbnail and viewer need little of their own. A pin that goes
+both ways (execute, reroute) becomes two, the output one with `>` on its id. A sub pin shows when its parent is expanded
+or it is wired. The graph is view only (`rigged` in `editor.js`): the editor's operations rewrite Blueprint lines.
+Not drawn: the inside of collapsed nodes, function bodies. `test/fixtures/control-rig.txt` is real UE 5.9 output, made
+with a headless `-run=pythonscript` that builds a Control Rig and calls `export_nodes_to_text`.
+
 **Advanced pins** (`shownPins` in `kinds.js`, used by the viewer and `thumbnail.ts`) follow the node's
 `AdvancedPinDisplay` line. The arrow only changes the view, never the text, so copy and Unreal paste are unaffected.
 The starter Print String in `catalog.js` mirrors the engine export; `test/advanced-pins.test.ts` compares the two. `test/engine-pins.test.ts` does the same pin-name check for Set Actor Location, Delay, Get Player Character and Integer64 To String; add a node there when you hand-write another.

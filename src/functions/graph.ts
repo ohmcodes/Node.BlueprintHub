@@ -30,6 +30,16 @@ export function summarize(content: string) {
       entry.type ||= pin ? [pin.category, pin.container.toLowerCase()].filter(Boolean).join(' ') : '';
       variables.set(variable, entry);
     }
+    // A Control Rig node says these itself: a variable it gets or sets, an event it starts, the unit it runs.
+    if (node.rig?.variable) {
+      const entry = variables.get(node.rig.variable) ?? { type: '', get: 0, set: 0 };
+      const pin = node.pins.find((p) => p.name === 'Value');
+      entry[pin?.output ? 'get' : 'set']++;
+      entry.type ||= pin ? [pin.category, pin.container.toLowerCase()].filter(Boolean).join(' ') : '';
+      variables.set(node.rig.variable, entry);
+    }
+    if (node.rig?.event) events.add(node.rig.title);
+    else if (node.rig?.call) count(functions, node.rig.title);
     const key = linkKey(node);
     if (key.startsWith('call:')) count(functions, key.slice(5));
     if (key.startsWith('cast:')) count(casts, key.slice(5));
@@ -94,7 +104,7 @@ function diffFiles(before: string, after: string): NodeChange[] {
 export function diffGraphs(before: string, after: string): NodeChange[] {
   const old = new Map(placed(before).map((p) => [p.key, p]));
   const changes: NodeChange[] = [];
-  const position = /^NodePos[XY]=/;
+  const position = /^(NodePos[XY]|Position)=/;
   for (const { node, graph, key } of placed(after)) {
     const was = old.get(key)?.node;
     old.delete(key);

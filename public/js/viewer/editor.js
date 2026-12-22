@@ -1,5 +1,6 @@
 // The mouse and keyboard side of editing. The changes themselves are in edit.js.
 import { takesNodes } from './catalog.js';
+import { isRig } from './graphs.js';
 import { connect, disconnect, MAX_COMMENT, moveNodes, pasteNodes, removeNodes, setComment, setValue } from './edit.js';
 import { property, unescape } from './kinds.js';
 import { isWidgetText } from './layout.js';
@@ -40,6 +41,8 @@ export function editor(graph) {
   const selected = new Set();
   // Unsaved work in any graph of the blueprint counts: one save stores them all.
   const dirty = () => graph.changed();
+  // A Control Rig graph is view only: its text is shaped differently, and nothing here rewrites it.
+  const rigged = () => graph.nodes().some((n) => n.rig);
 
   /** @typedef {{ node: string, pin: string }[]} Ends */
   /** A connection started with Shift+click, waiting for its other end. @type {Ends | null} */
@@ -87,9 +90,10 @@ export function editor(graph) {
     undo.disabled = !undone.length;
     redo.disabled = !redone.length;
     save.disabled = !dirty();
+    if (rigged()) for (const item of [toggle, create, paste, undo, redo, save]) item.hidden = true;
     toggle.classList.toggle('gv-on', on);
     toggle.setAttribute('aria-pressed', String(on));
-    frame.classList.toggle('gv-editing', on);
+    frame.classList.toggle('gv-editing', on && !rigged());
     // The graph may have been redrawn, or the starting node removed.
     if (pending) {
       const from = on ? elementOf(pending) : null;
@@ -124,6 +128,13 @@ export function editor(graph) {
     return { x: (clientX - r.left - view.x) / view.scale, y: (clientY - r.top - view.y) / view.scale };
   };
   const add = (/** @type {string} */ text) => {
+    if (rigged()) return notice('Control Rig graphs are view only. Change the raw text to replace this one.');
+    if (isRig(text)) {
+      // Only an empty paste box takes one, as copied.
+      if (graph.nodes().length || !local) return notice('A Control Rig graph goes in a box of its own.');
+      commit(text.replace(/\r\n/g, '\n'));
+      return graph.fit();
+    }
     // A graph with nothing else around it may still turn into the Designer; otherwise widgets do not go here.
     if (isWidgetText(text) && (graph.nodes().length || graph.designed?.() || !local)) {
       return notice('Those are widgets. Paste them on the Designer.');
@@ -230,6 +241,8 @@ export function editor(graph) {
   });
   frame.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && pending) return drop();
+    // Only the empty box's own paste can be undone on a Control Rig graph; nothing selects or deletes there.
+    if (rigged() && !['z', 'y'].includes(event.key.toLowerCase())) return;
     const key = event.key.toLowerCase();
     const command = event.ctrlKey || event.metaKey;
     const deleting = (key === 'delete' || key === 'backspace') && canEdit && selected.size > 0;
@@ -531,7 +544,7 @@ export function editor(graph) {
     change,
     /** Takes over a left press on a pin or node while editing; false leaves it to panning. */
     pointerdown(/** @type {PointerEvent} */ event) {
-      if (event.button !== 0) return false;
+      if (event.button !== 0 || rigged()) return false;
       // A bool's checkbox ticks with one click, with or without the pencil.
       const check = document.elementFromPoint(event.clientX, event.clientY)?.closest('.gv-check');
       const row = /** @type {HTMLElement | null | undefined} */ (check?.closest('.gv-pin'));

@@ -1,4 +1,5 @@
 // Unreal clipboard text to nodes and pins. Used by the browser viewer and by the server.
+import { isRig, parseRig } from './rigvm.js';
 
 /**
  * @typedef {object} Pin
@@ -21,6 +22,9 @@
  * @property {string} tip PinToolTip as the editor wrote it, or empty
  * @property {string[]} subPins ids of the pins this one is split into (Split Struct Pin)
  * @property {string} parent id of the pin this one is a part of, or empty
+ * @property {boolean} [rig] a Control Rig pin
+ * @property {boolean} [mirror] the output side of a Control Rig pin that goes both ways; it has no label of its own
+ * @property {number} [depth] how many pins a Control Rig sub pin sits under
  */
 
 /**
@@ -33,7 +37,11 @@
  * @property {string[]} lines every line of the block, trimmed, nested objects included
  * @property {Pin[]} pins
  * @property {string} raw the whole block as pasted, so it can be read and pasted back into the editor
+ * @property {RigLook} [rig] set on Control Rig nodes: what they show, read from their text
  */
+
+/** @typedef {{ shape: 'node' | 'comment' | 'knot' | 'variable', title: string, subtitle: string, tint: string,
+ *   colour: number[], width: number, height: number, variable: string, event: boolean, call: boolean }} RigLook */
 
 /** The value of `key="..."` or `key=word` on a line. */
 const field = (/** @type {string} */ line, /** @type {string} */ key) => {
@@ -126,6 +134,8 @@ function readPin(/** @type {string} */ line) {
 
 /** @returns {GraphNode[]} */
 export function parseNodes(/** @type {string} */ content) {
+  // Control Rig copies are a different text, read by its own module.
+  if (isRig(content)) return parseRig(content);
   /** @type {GraphNode[]} */
   const nodes = [];
   let depth = 0;
