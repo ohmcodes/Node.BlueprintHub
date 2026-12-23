@@ -70,7 +70,7 @@ the code is accepted; in between it holds only a signed five-minute cookie. `ses
 without a totp key as a normal user, so no route needs its own check. `ADMIN_KEY` enrols but never resets:
 a stolen key cannot take over an enrolled account. Keys are stored in the database, so backups hold them.
 
-**An event's delegate pin** is a normal pin row placed in the header (`titlePin` in `kinds.js`), so wires and the editor
+**An event's delegate pin** (menu events in `catalog.js` write it too; `check:paste` wires one to a timer) is a normal pin row placed in the header (`titlePin` in `kinds.js`), so wires and the editor
 find it like any other. `thumbnail.ts` places the same dot by its own numbers: keep them equal to `.gv-title-pin`.
 
 **Container pins** use the engine's `Graph/ArrayPin_*` pictures (not the `_VarA` ones, which are arrowheads) and the

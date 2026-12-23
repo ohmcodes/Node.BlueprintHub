@@ -65,6 +65,8 @@ const k2 = (/** @type {string} */ cls, /** @type {string[]} */ lines, /** @type 
 
 const execIn = { ...EXEC, name: 'execute' };
 const execOut = { ...EXEC, name: 'then', out: true };
+// An event's own delegate, drawn in its title bar: wire it to Set Timer by Event and the like.
+const delegateOut = { category: 'delegate', name: 'OutputDelegate', out: true };
 
 /** A call to an engine function. A library's own target pin is hidden, as the editor hides it. */
 function call(/** @type {string} */ owner, /** @type {string} */ fn, /** @type {Spec[]} */ pins, { pure = false, self = false, lines = /** @type {string[]} */ ([]) } = {}) {
@@ -76,7 +78,7 @@ function call(/** @type {string} */ owner, /** @type {string} */ fn, /** @type {
 
 const event = (/** @type {string} */ member, /** @type {Spec[]} */ pins = []) => k2('K2Node_Event',
   [`EventReference=(MemberParent=${library('Actor')},MemberName="${member}")`, 'bOverrideFunction=True'],
-  [{ ...execOut }, ...pins]);
+  [delegateOut, { ...execOut }, ...pins]);
 
 /** An operator on two doubles; right-click it to change the type. */
 function operator(/** @type {string} */ op, /** @type {Type} */ result) {
@@ -230,7 +232,7 @@ export const NODES = [
   { id: 'tick', group: 'Events', label: 'Event Tick', event: true,
     build: () => event('ReceiveTick', [{ ...FLOAT, name: 'DeltaSeconds', out: true }]) },
   { id: 'custom', group: 'Events', label: 'Custom Event', event: true, asks: 'name',
-    build: (name) => k2('K2Node_CustomEvent', [`CustomFunctionName="${quoted(name)}"`], [execOut]) },
+    build: (name) => k2('K2Node_CustomEvent', [`CustomFunctionName="${quoted(name)}"`], [delegateOut, execOut]) },
 
   { id: 'branch', group: 'Flow', label: 'Branch', build: () => k2('K2Node_IfThenElse', [], [execIn,
     { ...BOOL, name: 'Condition', value: 'true' }, { ...execOut, label: 'true' }, { ...EXEC, name: 'else', label: 'false', out: true }]) },

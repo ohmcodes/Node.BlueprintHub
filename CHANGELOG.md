@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Events added from the Add node menu (Custom Event, BeginPlay, Tick) now have their delegate pin, so you can wire them to Set Timer by Event and the like.
 - The editor no longer lets you make wires Unreal would refuse: mismatched enums, a plain Object into a more specific class, and a single value where an array belongs.
 - Widgets added or pasted on the Designer now stay inside their canvas when you copy them into Unreal.
 - Connect your own tools and AI assistants: create an API key in Settings, then search, read, post, edit, fork and star blueprints, and add or remove their images, through the REST API or the MCP server. See [API and MCP](/api).

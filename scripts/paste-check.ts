@@ -113,6 +113,18 @@ cases.push({ id: 'wired:operators', target: 'actor', compile: true, text: wired(
   ['tick', 'DeltaSeconds', 'add', 'A'], ['branch', 'then', 'delay', 'execute'], ['add', 'ReturnValue', 'delay', 'Duration'],
 ]) });
 
+// A menu event's delegate wired into an engine node, as for a timer.
+{
+  const data = JSON.parse(gunzipSync(readFileSync(join(root, 'public', 'nodes', 'blueprint.json.gz'))).toString());
+  const timer = (data.nodes as [string, string, string][]).find((n) => n[0] === 'Set Timer by Event')!;
+  const content = pasteNodes(NODES.find((n) => n.id === 'custom')!.build('OnTimer', ''), fromExport(timer, false).build(), 0, 200).content;
+  const [event, call] = parseNodes(content);
+  const end = (of: typeof event, name: string) => ({ node: of.name, pin: of.pins.find((p) => p.name === name)!.id });
+  const result = connect(content, end(event, 'OutputDelegate'), end(call, 'Delegate'));
+  if (result.error) throw new Error(result.error);
+  cases.push({ id: 'wired:timer', target: 'actor', compile: true, text: result.content });
+}
+
 // Widgets made on the Designer, and the nodes of those widgets.
 const sample = unreal(join(work, 'sample.txt'), '-Sample').replace(/\r\n/g, '\n');
 writeFileSync(join(root, 'test', 'fixtures', 'designer-copy.txt'), sample);

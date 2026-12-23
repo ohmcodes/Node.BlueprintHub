@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import { NODES } from '../public/js/viewer/catalog.js';
-import { setValue } from '../public/js/viewer/edit.js';
+import { connect, pasteNodes, setValue } from '../public/js/viewer/edit.js';
 import { colourText, cssColour, hexOf, isColour, parseColour } from '../public/js/viewer/swatch.js';
 import { parseNodes } from '../public/js/viewer/parse.js';
 
@@ -14,7 +14,8 @@ const names = (node: ReturnType<typeof mine>) => node.pins.map((p) => `${p.outpu
 
 test('hand-written nodes carry every pin the engine node has', () => {
   for (const [id, name] of [['move', 'Set Actor Location'], ['delay', 'Delay'], ['player', 'GetPlayerCharacter'],
-    ['int64-to-string', 'To String (Integer64)']]) {
+    ['int64-to-string', 'To String (Integer64)'],
+    ['begin', 'Event BeginPlay'], ['tick', 'Event Tick'], ['custom', 'CustomEvent']]) {
     assert.deepEqual(names(mine(id)).sort(), names(engine(name)).sort(), id);
   }
 });
@@ -46,4 +47,14 @@ test('Print String\'s Text Color is a colour pin that still takes a typed value'
   const next = setValue(content, { node: node.name, pin: pin.id }, colourText('#ff0000', pin.value));
   assert.equal(next.error, '');
   assert.equal(parseNodes(next.content)[0].pins.find((p) => p.name === 'TextColor')!.value, '(R=1.000000,G=0.000000,B=0.000000,A=1.000000)');
+});
+
+test('a new Custom Event can be wired to Set Timer by Event', () => {
+  const timer = exported.nodes.find((n: string[]) => n[0] === 'Set Timer by Event')[2];
+  const content = pasteNodes(NODES.find((n) => n.id === 'custom')!.build('OnTimer', ''), timer, 0, 200).content;
+  const [event, call] = parseNodes(content);
+  const end = (node: typeof event, name: string) => ({ node: node.name, pin: node.pins.find((p) => p.name === name)!.id });
+  const wired = connect(content, end(event, 'OutputDelegate'), end(call, 'Delegate'));
+  assert.equal(wired.error, '');
+  assert.equal(parseNodes(wired.content)[0].pins.find((p) => p.name === 'OutputDelegate')!.links.length, 1);
 });
